@@ -9,7 +9,7 @@ if (!jobsSecret || jobsSecret.length < 32)
   throw new Error("Set an isolated test JOBS_SECRET (32+ characters)");
 const trialLimit = Number(process.env.FREE_TRIAL_LIMIT || "3");
 assert.ok(Number.isInteger(trialLimit) && trialLimit >= 1 && trialLimit <= 10);
-let cookie = "";
+const cookies = new Map();
 async function call(
   path,
   { method = "GET", data, owner = false, headers = {} } = {},
@@ -18,15 +18,25 @@ async function call(
     method,
     headers: {
       ...(method !== "GET" ? { Origin: origin } : {}),
-      ...(owner && cookie ? { Cookie: cookie } : {}),
+      ...(owner && cookies.size
+        ? { Cookie: [...cookies.values()].join("; ") }
+        : {}),
       ...(data ? { "Content-Type": "application/json" } : {}),
       ...headers,
     },
     body: data ? JSON.stringify(data) : undefined,
     redirect: "manual",
   });
-  const setCookie = res.headers.get("set-cookie");
-  if (owner && setCookie) cookie = setCookie.split(";")[0];
+  // Publishing may set a device cookie without rotating the guest session.
+  if (owner) {
+    for (const header of res.headers.getSetCookie()) {
+      const pair = header.split(";")[0];
+      const key = pair.slice(0, pair.indexOf("="));
+      if (pair === key + "=" || /;\s*max-age=0(?:;|$)/i.test(header))
+        cookies.delete(key);
+      else cookies.set(key, pair);
+    }
+  }
   const raw = await res.text();
   let value;
   try {
@@ -64,6 +74,7 @@ async function verify() {
   assert.equal(newVisitorTrials.status, 200);
   assert.match(newVisitorTrials.headers.get("cache-control"), /no-store/);
   assert.deepEqual(newVisitorTrials.value, {
+    letterCost: 10,
     limit: trialLimit,
     used: 0,
     remaining: trialLimit,
@@ -72,19 +83,25 @@ async function verify() {
   assert.match(creator.value, /<a[^>]*href="\/dashboard"/);
   const firstEntry = await call("/create?source=recipient");
   const secondEntry = await call("/create?source=recipient");
-  for (const entry of [firstEntry, secondEntry]) {
-    assert.equal(entry.status, 307);
+  // A streaming response can send the redirect as a refresh tag after headers.
+  function draftLocation(entry) {
     assert.match(entry.headers.get("cache-control"), /no-store/);
-    assert.match(
-      entry.headers.get("location"),
-      /^\/create\?draft=[a-f0-9-]{36}&source=recipient$/,
-    );
+    let location = entry.headers.get("location");
+    if (entry.status === 200) {
+      const tag = entry.value.match(
+        /<meta\b[^>]*http-equiv="refresh"[^>]*>/i,
+      )?.[0];
+      assert.ok(tag, "Missing streamed draft redirect");
+      location = tag
+        .match(/content="\d+;\s*url=([^"]+)"/i)?.[1]
+        ?.replaceAll("&amp;", "&");
+    } else assert.equal(entry.status, 307);
+    assert.match(location, /^\/create\?draft=[a-f0-9-]{36}&source=recipient$/);
+    return location;
   }
-  assert.notEqual(
-    firstEntry.headers.get("location"),
-    secondEntry.headers.get("location"),
-  );
-  const freshEditor = await call(firstEntry.headers.get("location"));
+  const firstDraft = draftLocation(firstEntry);
+  assert.notEqual(firstDraft, draftLocation(secondEntry));
+  const freshEditor = await call(firstDraft);
   assert.equal(freshEditor.status, 200);
   assert.doesNotMatch(freshEditor.value, /Your letter is already sent/);
 
@@ -202,6 +219,11 @@ async function verify() {
   assert.equal((await call("/api/ready")).status, 200);
   const catalogue = await call("/api/catalogue");
   assert.deepEqual(catalogue.value, {
+    offers: [],
+    walletEnabled: false,
+    extensionDays: 0,
+    sampleCheckout: false,
+    processors: [],
     items: [],
     checkoutEnabled: false,
     market: null,
@@ -258,6 +280,8 @@ async function verify() {
   assert.match(draft.headers.get("set-cookie"), /SameSite=Lax/i);
   assert.match(draft.headers.get("x-request-id"), /^[a-f0-9-]{36}$/i);
   const id = draft.value.letter.id;
+  const cookie = cookies.get("dearly_guest");
+  assert.ok(cookie);
   const forgedCookie = cookie + "; dearly_account=" + "a".repeat(43);
   const expiredAccount = await call("/api/account", {
     headers: { Cookie: forgedCookie },
@@ -357,8 +381,16 @@ async function verify() {
   const ownerReader = await call(path, { owner: true });
   assertRecipientShell(ownerReader.value);
   assert.match(html.headers.get("cache-control"), /no-store/);
-  assert.ok(/Something for[^<]*<em>Synthetic receiver/.test(html.value));
-  assert.ok(html.value.includes("<noscript>"));
+  const headings = Array.from(
+    html.value.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi),
+    (m) => m[1].replace(/<[^>]*>/g, "").trim(),
+  );
+  assert.ok(
+    headings.includes("Something for Synthetic receiver"),
+    JSON.stringify(headings),
+  );
+  assert.ok(html.value.includes('class="recipient-text recipient-fallback"'));
+  assert.ok(html.value.includes('href="' + path + '/text"'));
   assert.ok(html.value.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
   assert.ok(!html.value.includes("<script>alert(1)</script>"));
   const textOnly = await call(path + "/text");
@@ -399,6 +431,7 @@ async function verify() {
   }
   assert.equal((await call("/api/public/letters/" + token)).status, 200);
   assert.deepEqual((await call("/api/trials", { owner: true })).value, {
+    letterCost: 10,
     limit: trialLimit,
     used: 1,
     remaining: trialLimit - 1,
@@ -426,6 +459,7 @@ async function verify() {
     }
   }
   assert.deepEqual((await call("/api/trials", { owner: true })).value, {
+    letterCost: 10,
     limit: trialLimit,
     used: trialLimit,
     remaining: 0,
@@ -437,6 +471,7 @@ async function verify() {
     /no-store/,
   );
   assert.deepEqual(independentVisitorTrials.value, {
+    letterCost: 10,
     limit: trialLimit,
     used: 0,
     remaining: trialLimit,
