@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { templateInfo, type CatalogueItem } from "@/lib/contracts";
 export type CatalogueResponse = {
+  live?: boolean;
   extensionDays?: number;
   walletEnabled?: boolean;
   sampleCheckout?: boolean;

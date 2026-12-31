@@ -1,3 +1,4 @@
+import { livePaymentsReady } from "@/shared/infrastructure/paystack-mode";
 import "server-only";
 import { DomainError } from "@/shared/domain/errors";
 import { configuredTrialLimit } from "./trial-limit";
@@ -48,7 +49,11 @@ export function configurationReady(
   if (env.GUEST_TOKEN_SECRET && env.GUEST_TOKEN_SECRET.length < 32)
     return false;
   if (env.JOBS_SECRET && env.JOBS_SECRET.length < 32) return false;
-  if (!["", "disabled", "test"].includes(env.PAYSTACK_MODE || "")) return false;
+  if (
+    !livePaymentsReady(env) &&
+    !["", "disabled", "test"].includes(env.PAYSTACK_MODE || "")
+  )
+    return false;
   if (
     !["", "disabled", "test"].includes(env.FLUTTERWAVE_MODE || "") ||
     !["", "paystack", "flutterwave"].includes(
@@ -64,7 +69,8 @@ export function configurationReady(
   if (
     environment === "production" &&
     (env.PRODUCTION_RELEASE_APPROVED !== "true" ||
-      !["", "disabled"].includes(env.PAYSTACK_MODE || ""))
+      (!livePaymentsReady(env) &&
+        !["", "disabled"].includes(env.PAYSTACK_MODE || "")))
   )
     return false;
   if (

@@ -42,7 +42,7 @@ test("member buys points without a letter draft on mobile", async ({
         })),
         nextCursor: null,
       },
-      "/api/trials": { limit: 1, used: 0, remaining: 1, credits: 3 },
+      "/api/trials": { limit: 1, used: 0, remaining: 1, credits: 30 },
       "/api/catalogue": {
         walletEnabled: true,
         checkoutEnabled: true,
@@ -54,15 +54,15 @@ test("member buys points without a letter draft on mobile", async ({
             code: "wax-five",
             currency: "NGN",
             amountMinor: 300000,
-            credits: 5,
+            credits: 50,
             durationDays: 30,
             memberPaidNoExpiry: true,
           },
         ],
       },
       "/api/wallet": {
-        points: 3,
-        bonus: 1,
+        points: 30,
+        bonus: 10,
         history: [{ kind: "purchase", date: "2026-12-24T12:00:00Z", delta: 2 }],
         pending: null,
       },
@@ -71,6 +71,7 @@ test("member buys points without a letter draft on mobile", async ({
     await route.fulfill({ json: fixtures[path] ?? { ok: true } });
   });
   await page.goto("/dashboard");
+  await expect(page.getByRole("heading",{name:"My letters",exact:true})).toBeVisible();
   if (
     await page
       .getByRole("main")
@@ -113,14 +114,14 @@ test("member buys points without a letter draft on mobile", async ({
   await expect(
     wallet.getByText("Enough for 3 Wax-Sealed Letters"),
   ).toBeVisible();
-  await expect(wallet.getByText("2 purchased · 1 promotional")).toBeVisible();
+  await expect(wallet.getByText("20 purchased · 10 promotional")).toBeVisible();
   await wallet.getByText("Recent activity").click();
-  await expect(wallet.getByText("Points added")).toBeVisible();
-  await wallet.getByText("Add points").click();
+  await expect(wallet.getByText("Credits added")).toBeVisible();
+  await wallet.getByText("Buy credits").click();
   await expect(
-    wallet.getByText(/5 letters.*No automatic expiry/),
+    wallet.getByText(/5 basic letters/),
   ).toBeVisible();
-  await wallet.getByRole("button", { name: /5 points/ }).click();
+  await wallet.getByRole("button", { name: /Choose 50 credits/ }).click();
   await wallet.getByLabel("Checkout email").fill("fixture@example.org");
   expect(
     await wallet.evaluate((el) => el.scrollWidth <= el.clientWidth + 1),

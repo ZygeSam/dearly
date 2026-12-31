@@ -37,7 +37,8 @@
     "202612310035_group_links.sql",
     "202612310036_mail_routing.sql",
     "202612310037_admin_console.sql",
-    "202612310038_admin_contact_labels.sql"
+    "202612310038_admin_contact_labels.sql",
+    "202612310039_infrastructure.sql"
   ],
   "columns": [
     {
@@ -7710,6 +7711,11 @@
       "proname": "app_group_links_v35",
       "arguments": "p_action text, p_payload jsonb",
       "security_definer": false
+    },
+    {
+      "proname": "app_infrastructure_v39",
+      "arguments": "p_admin uuid",
+      "security_definer": true
     },
     {
       "proname": "app_letter",

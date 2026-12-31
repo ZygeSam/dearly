@@ -1,3 +1,4 @@
+import { livePaymentsReady } from "@/shared/infrastructure/paystack-mode";
 import { api, reply } from "@/lib/http";
 import { body, ApiError, sha } from "@/lib/security";
 import { verifySignature } from "@/composition/commerce";
@@ -11,8 +12,9 @@ const eventSchema = z.object({
 });
 export const POST = api(async (req) => {
   if (
-    process.env.PAYSTACK_MODE !== "test" ||
-    process.env.APP_ENV === "production"
+    !livePaymentsReady() &&
+    (process.env.PAYSTACK_MODE !== "test" ||
+      process.env.APP_ENV === "production")
   )
     throw new ApiError(401, "invalid_signature");
   const raw = await body(req, 256000);

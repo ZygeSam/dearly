@@ -266,7 +266,11 @@ export default function Pricing() {
               ))}
             </select>
           </label>
-          <p>Sandbox checkout. Use test payment details only.</p>
+          <p>
+            {data?.live
+              ? "Your payment method will be charged."
+              : "Sandbox checkout. Use test payment details only."}
+          </p>
           <button disabled={busy} className="btn btn-primary">
             Continue to checkout
           </button>

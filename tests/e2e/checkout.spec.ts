@@ -5,11 +5,12 @@ test("member reviews a pack, chooses a processor and returns to the original pre
   await page.setViewportSize({ width: 390, height: 844 });
   const letterId = "31ec16e8-1679-4d7a-9c35-2cc243bbb823",
     priceVersionId = "31ec16e8-1679-4d7a-9c35-2cc243bbb824";
+  page.on("dialog",d=>d.accept());
   let paid = false;
   const item = {
     code: "wax-five",
     template: "wax-seal",
-    credits: 5,
+    credits: 50,
     currency: "NGN",
     amountMinor: 300000,
     durationDays: 30,
@@ -54,20 +55,20 @@ test("member reviews a pack, chooses a processor and returns to the original pre
         processors: ["paystack", "flutterwave"],
       },
       "/api/policy": { maxChars: 3000, freeDurationSeconds: 604800 },
-      "/api/payments/verify": { status: "paid", letterId, credits: 5 },
+      "/api/payments/verify": { status: "paid", letterId, credits: 50 },
       "/api/trials": {
         limit: 1,
         used: 1,
         remaining: 0,
-        credits: paid ? 5 : 0,
-        purchasedPoints: paid ? 5 : undefined,
+        credits: paid ? 50 : 0,
+        purchasedPoints: paid ? 50 : undefined,
       },
     };
     await route.fulfill({ json: fixtures[path] ?? { ok: true } });
   });
   await page.goto("/pricing");
   await page
-    .locator(".plan-menu")
+    .locator("main")
     .getByRole("link", { name: "Write a letter" })
     .click();
   await page.getByRole("button", { name: "Continue", exact: true }).click();
@@ -88,21 +89,21 @@ test("member reviews a pack, chooses a processor and returns to the original pre
   await page.getByRole("link", { name: "Return to preview" }).click();
   await expect(
     page.getByRole("button", {
-      name: /Use 1 purchased point.*No automatic expiry/,
+      name: /Use 10 purchased credits.*No automatic expiry/,
     }),
   ).toBeEnabled();
   expect(new URL(page.url()).searchParams.get("draft")).toBe(scope);
   const publish = page.waitForRequest((r) =>
-    r.url().includes("/publish?funding=purchased"),
+    r.url().includes("/publish?acceptCredits=10&funding=purchased"),
   );
-  await page.getByRole("button", { name: /Use 1 purchased point/ }).click();
+  await page.getByRole("button", { name: /Use 10 purchased credits/ }).click();
   expect((await publish).method()).toBe("POST");
 });
 
 test("a failed payment never unlocks a letter and verification can be retried", async ({
   page,
 }) => {
-  let calls = 0;
+  let retry = false;
   await page.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/account")
@@ -110,8 +111,7 @@ test("a failed payment never unlocks a letter and verification can be retried", 
         json: { enabled: true, namespace: "guest", signedIn: false },
       });
     if (path === "/api/payments/verify") {
-      calls++;
-      if (calls === 1)
+      if (!retry)
         return route.fulfill({
           status: 503,
           json: { error: "service_unavailable" },
@@ -121,6 +121,8 @@ test("a failed payment never unlocks a letter and verification can be retried", 
     return route.fulfill({ json: {} });
   });
   await page.goto("/purchase/return?reference=demo&status=successful");
+  await expect(page.getByRole("heading",{name:"Payment not confirmed."})).toBeVisible();
+  retry=true;
   await page.getByRole("button", { name: "Check again" }).click();
   await expect(
     page.getByRole("heading", { name: "Payment failed." }),

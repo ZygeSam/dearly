@@ -12,3 +12,5 @@ export {
   consoleCall,
   memberAccess,
 } from "@/modules/administration/infrastructure/console";
+
+export {infrastructureReport} from "@/modules/administration/infrastructure/console";

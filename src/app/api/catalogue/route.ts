@@ -1,3 +1,4 @@
+import { livePaymentsReady } from "@/shared/infrastructure/paystack-mode";
 import { sampleCheckoutEnabled } from "@/composition/sample-checkout";
 import {
   extensionDays,
@@ -10,6 +11,7 @@ import { processors } from "@/composition/commerce";
 export const GET = api(async () => {
   const list = await catalogue.list();
   return reply({
+    ...(livePaymentsReady() ? { live: true } : {}),
     offers: list.filter((i) => i.code.startsWith("plan-")),
     walletEnabled: walletEnabled(),
     extensionDays: extensionDays(),

@@ -16,6 +16,7 @@ it("restricts console records, supports audits, lockouts and atomic awards", asy
       "insert into admin_roles(user_id,role) values($1,'super_admin')",
       [admin],
     );
+    expect(await rpcLocal(db,"app_infrastructure_v39",{p_admin:user})).toEqual({error:"admin_required"});expect(await rpcLocal(db,"app_infrastructure_v39",{p_admin:admin})).toMatchObject({checks:[],jobs:[],devices:0,unprotected:0});
     const run = (
       section: string,
       payload: object = {},

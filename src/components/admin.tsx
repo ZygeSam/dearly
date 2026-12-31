@@ -5,6 +5,7 @@ import { useState, useEffect, useCallback } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { Eye, EyeOff, ShieldCheck, AlertCircle } from "lucide-react";
 import { Operations, type Section } from "./operations";
+import {Infrastructure} from "./infrastructure";
 import { AdminEmail } from "./admin-email";
 import { Flourish } from "./flourish";
 import { Management } from "./management";
@@ -869,7 +870,7 @@ export default function Admin({
           full={!!data.operations}
           refresh={() => load(access)}
         >
-          {section === "management" ? (
+          {section==="infrastructure"?<Infrastructure token={access}/>:section === "management" ? (
             <Management token={access} />
           ) : section === "finance" ? (
             <Finance token={access} />

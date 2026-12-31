@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 async function expectRecipientOnly(page: Page) {
-  await expect(page.locator(".recipient-shell")).toBeVisible();
+  await expect(page.locator(".recipient-shell main")).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Main navigation" }),
   ).toHaveCount(0);
@@ -163,6 +163,7 @@ test("guest mobile letter lifecycle, ownership, report, plain text and account-g
   expect(foreign.status()).toBe(401);
   const outsiderPage = await outsider.newPage();
   await outsiderPage.goto(new URL("/create", url).toString());
+  await expect(outsiderPage).toHaveURL(/\/create\?draft=[a-f0-9-]{36}/);
   // A stale or forged browser cache cannot authorize creator controls.
   await outsiderPage.evaluate((id) => {
     localStorage.setItem(
@@ -333,7 +334,7 @@ test("premium cannot publish without an entitlement; unauthenticated admin refus
   await page.getByLabel("Your message").fill("A premium preview.");
   await page.getByRole("button", { name: "Preview letter" }).click();
   await expect(
-    page.getByText("Premium checkout is not available yet.", { exact: false }),
+    page.getByText("This premium letter needs a plan or 10 credits.", { exact: false }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "Publish after verified purchase" })

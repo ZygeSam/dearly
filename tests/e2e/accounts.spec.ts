@@ -239,7 +239,7 @@ test("email link requires explicit confirmation then shows guest recovery", asyn
     page.getByRole("heading", { name: "Existing letter" }),
   ).toBeVisible();
   await expect(
-    page.locator("main").getByRole("link", { name: "Create a letter" }),
+    page.getByRole("banner").getByRole("link", { name: "Create a letter" }),
   ).toHaveAttribute("href", "/create");
   await page.getByRole("button", { name: "Move guest letters" }).click();
   await page.getByRole("button", { name: "Cancel" }).click();
@@ -307,6 +307,7 @@ test("password account entry points, verification and recovery use the new flow"
   await expect(
     page.getByRole("heading", { name: "My letters." }),
   ).toBeVisible();
+  await page.goto("/dashboard#wallet");
   await expect(page.getByText("1 of 1 member letter remaining")).toBeVisible();
   expect(actions).toEqual(["register", "verify"]);
   signedIn = false;

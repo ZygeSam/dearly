@@ -37,7 +37,7 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   await expect(field).toHaveValue(/\/open\//);
   await expect(page.getByText("WhatsApp cover + link")).toBeVisible();
   await page.goto(await field.inputValue());
-  await expect(page.getByText("Something for you")).toBeVisible();
+  await expect(page.getByText("Something for you",{exact:true}).first()).toBeVisible();
   await page.getByRole("button", { name: /Read now/ }).click();
   for (const [name, file] of [
     ["Download letter", "Dearly-letter.txt"],

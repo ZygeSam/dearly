@@ -242,6 +242,15 @@ export default function AccountAuthForm({
         </div>
       )}
       <form className="auth-fields" onSubmit={submit}>
+        {mode === "forgot" && (
+          <button
+            type="button"
+            disabled={busy || !email.trim()}
+            onClick={() => changeMode("reset")}
+          >
+            I already have a reset code
+          </button>
+        )}
         {!usesCode && (
           <label htmlFor="account-email">
             Email address

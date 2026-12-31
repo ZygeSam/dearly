@@ -25,7 +25,7 @@ for (const member of [false, true]) {
         };
         await route.fulfill({ json: fixtures[path] ?? { ok: true } });
       });
-      const path = member ? "/dashboard" : "/create?new=1";
+      const path = member ? "/dashboard#wallet" : "/create?new=1";
       await page.goto(path);
       if (!member)
         await page

@@ -8,7 +8,9 @@ import { api, reply } from "@/lib/http";
 import { ApiError, equal } from "@/lib/security";
 import { lifecycle } from "@/composition/lifecycle";
 export const POST = api(async (req) => {
-  const secret = process.env.JOBS_SECRET;
+  if (req.method === "HEAD") throw new ApiError(405, "unauthorized");
+  const secret =
+    req.method === "GET" ? process.env.CRON_SECRET : process.env.JOBS_SECRET;
   if (!secret || secret.length < 32) throw new ApiError(503, "not_configured");
   if (!equal(req.headers.get("authorization") || "", "Bearer " + secret))
     throw new ApiError(401, "unauthorized");
@@ -57,3 +59,5 @@ export const POST = api(async (req) => {
     failed ? 503 : 200,
   );
 });
+
+export const GET = POST;

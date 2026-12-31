@@ -260,13 +260,18 @@ export function Wallet({
                     </select>
                   </label>
                   <small>
-                    Sandbox only. Use test details. Your email goes to the
-                    processor. Pending orders keep their original processor.
+                    {catalogue.live
+                      ? "You will be charged."
+                      : "Sandbox only. Use test details."}{" "}
+                    Your email goes to the processor. Pending orders keep their
+                    original processor.
                   </small>
                   <button className="btn btn-primary" disabled={busy}>
                     {busy
                       ? "Opening checkout…"
-                      : "Test checkout · " + price(item)}
+                      : (catalogue.live ? "Checkout" : "Test checkout") +
+                        " · " +
+                        price(item)}
                   </button>
                 </>
               )}

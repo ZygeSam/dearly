@@ -11,6 +11,7 @@ export function isolatedTestEnv(
     ...process.env,
     NODE_ENV: production ? "production" : "development",
     REFERRALS_ENABLED:"true",
+    GROUP_ENTERPRISE_ENABLED:"true",
     EMAIL_PROVIDER: "disabled",
     RESEND_API_KEY: "",
     EMAIL_FROM: "",

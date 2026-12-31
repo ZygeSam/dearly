@@ -1,0 +1,16 @@
+.env*
+.dearly-data
+.next
+node_modules
+.vercel
+supabase/.temp
+supabase/.branches
+test-results
+playwright-report
+coverage
+*.tsbuildinfo
+*.log
+*.pem
+*.key
+*.p12
+*.pfx

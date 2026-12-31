@@ -89,3 +89,5 @@ export async function identifiedReport(actor: string, report: unknown) {
   }
   return report;
 }
+
+export async function infrastructureReport(p_admin:string){return requireResult(await rpc<Record<string,unknown>>("app_infrastructure_v39",{p_admin}))}

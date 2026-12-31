@@ -1,3 +1,4 @@
+import { livePaymentsReady } from "@/shared/infrastructure/paystack-mode";
 import "server-only";
 import { z } from "zod";
 import { DomainError } from "@/shared/domain/errors";
@@ -30,9 +31,10 @@ function callbackUrl(env: NodeJS.ProcessEnv) {
 }
 export function checkoutEnabled(env: NodeJS.ProcessEnv = process.env) {
   return (
-    env.APP_ENV !== "production" &&
-    env.PAYSTACK_MODE === "test" &&
-    /^sk_test_/.test(env.PAYSTACK_SECRET_KEY || "") &&
+    (livePaymentsReady(env) ||
+      (env.APP_ENV !== "production" &&
+        env.PAYSTACK_MODE === "test" &&
+        /^sk_test_/.test(env.PAYSTACK_SECRET_KEY || ""))) &&
     !!callbackUrl(env)
   );
 }
@@ -78,7 +80,7 @@ const verification = z.object({
 });
 export function parseVerification(data: unknown, mode = "test") {
   const v = verification.parse(data);
-  if (v.domain !== undefined && v.domain !== mode)
+  if ((mode === "live" || v.domain !== undefined) && v.domain !== mode)
     throw new DomainError("verification_mismatch");
   return {
     reference: v.reference,
@@ -112,6 +114,7 @@ export const paystackProvider: PaymentProvider = {
   async verify(reference) {
     return parseVerification(
       await paystack("/transaction/verify/" + encodeURIComponent(reference)),
+      process.env.PAYSTACK_MODE,
     );
   },
 };

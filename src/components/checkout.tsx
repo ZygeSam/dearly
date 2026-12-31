@@ -16,6 +16,7 @@ type Order = {
   namespace: DraftNamespace;
   item: CatalogueItem;
   letter: CreatorLetter;
+  live?: boolean;
   processors: string[];
 };
 export default function Checkout({
@@ -59,7 +60,13 @@ export default function Checkout({
       )
         throw Error();
       if (live) {
-        setOrder({ namespace, item, letter, processors: catalogue.processors });
+        setOrder({
+          live: catalogue.live,
+          namespace,
+          item,
+          letter,
+          processors: catalogue.processors,
+        });
         setProcessor(catalogue.processors[0]);
       }
     }
@@ -116,7 +123,9 @@ export default function Checkout({
   }
   return (
     <main className="container narrow legal plan-page">
-      <span className="eyebrow">SANDBOX CHECKOUT</span>
+      <span className="eyebrow">
+        {order?.live ? "CHECKOUT" : "SANDBOX CHECKOUT"}
+      </span>
       <h1>Review your order.</h1>
       {!order && !error && <p role="status">Checking your draft and price?</p>}
       {order && (
@@ -164,8 +173,9 @@ export default function Checkout({
               </select>
             </label>
             <p>
-              Use test details only. Your email goes to the payment processor. A
-              pending checkout stays with its original processor.
+              {order?.live ? "You will be charged." : "Use test details only."}{" "}
+              Your email goes to the payment processor. A pending checkout stays
+              with its original processor.
             </p>
             <button className="btn btn-primary" disabled={busy}>
               {busy
