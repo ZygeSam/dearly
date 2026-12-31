@@ -133,7 +133,9 @@ export function Reveal({
     setOpened(false);
     setStage(0);
     setCleared(0);
-    requestAnimationFrame(() => trigger.current?.focus());
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) trigger.current?.focus();
+    });
   }
   async function share() {
     try {

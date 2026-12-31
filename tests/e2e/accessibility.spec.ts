@@ -47,6 +47,18 @@ test("desktop/mobile visual and automated accessibility smoke", async ({
   await page
     .getByRole("button", { name: "Read now — skip the reveal" })
     .click();
+  await expect(
+    page.getByRole("heading", { name: "Dear Jordan," }),
+  ).toBeVisible();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map((a) => a.finished),
+    );
+  });
   await page.screenshot({
     path: "test-results/visual/reader-mobile.png",
     fullPage: true,
