@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useSyncExternalStore } from "react";
 import { ArrowRight, Heart, Flag, X, Share2, LockKeyhole } from "lucide-react";
 import { ChristmasStory } from "./christmas";
 import christmas from "./christmas.json";
@@ -39,6 +39,11 @@ export function Reveal({
   const [opened, setOpened] = useState(false);
   const [report, setReport] = useState(false);
   const [shared, setShared] = useState("");
+  const ready = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
   const [reduce, setReduce] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const frost = useRef<FrostControl>(null);
@@ -247,6 +252,7 @@ export function Reveal({
             </p>
           </div>
           <button
+            disabled={!ready}
             className={
               "reveal-art-button " + (effect || winter ? effects.scene : "")
             }
@@ -299,6 +305,7 @@ export function Reveal({
               </div>
             )}
             <button
+              disabled={!ready}
               ref={trigger}
               className="btn btn-primary"
               onClick={opening ? present : advance}
@@ -307,6 +314,7 @@ export function Reveal({
               <ArrowRight size={18} />
             </button>
             <button
+              disabled={!ready}
               className="link-button"
               onClick={() => {
                 open();

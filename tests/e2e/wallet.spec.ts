@@ -71,7 +71,9 @@ test("member buys points without a letter draft on mobile", async ({
     await route.fulfill({ json: fixtures[path] ?? { ok: true } });
   });
   await page.goto("/dashboard");
-  await expect(page.getByRole("heading",{name:"My letters",exact:true})).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "My letters", exact: true }),
+  ).toBeVisible();
   if (
     await page
       .getByRole("main")
@@ -118,9 +120,7 @@ test("member buys points without a letter draft on mobile", async ({
   await wallet.getByText("Recent activity").click();
   await expect(wallet.getByText("Credits added")).toBeVisible();
   await wallet.getByText("Buy credits").click();
-  await expect(
-    wallet.getByText(/5 basic letters/),
-  ).toBeVisible();
+  await expect(wallet.getByText(/5 basic letters/)).toBeVisible();
   await wallet.getByRole("button", { name: /Choose 50 credits/ }).click();
   await wallet.getByLabel("Checkout email").fill("fixture@example.org");
   expect(
@@ -159,7 +159,14 @@ test("free dashboard ad is dismissible and the guide explains all four paths", a
     });
   });
   await page.goto("/dashboard");
-  await page.goto("/dashboard#orders");
+  await expect(
+    page.getByRole("heading", { name: "My letters", exact: true }),
+  ).toBeVisible();
+  const menu = page
+    .getByRole("main")
+    .getByRole("button", { name: "Letter menu", exact: true });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("link", { name: "Orders & receipts" }).click();
   const ad = page.getByLabel("Dearly house ad");
   await expect(ad).toBeVisible();
   await ad.getByText("Dismiss").click();
@@ -167,7 +174,8 @@ test("free dashboard ad is dismissible and the guide explains all four paths", a
   await page.goto("/dashboard");
   await expect(page.getByText("Nothing here just yet.")).toBeVisible();
   await expect(ad).toHaveCount(0);
-  await page.goto("/dashboard#wallet");
+  if (await menu.isVisible()) await menu.click();
+  await page.getByText("Plan & credits", { exact: true }).click();
   await page.getByText("How points work").click();
   for (const [label, title] of [
     ["Free letter", "One free send"],
