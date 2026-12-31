@@ -1,0 +1,120 @@
+.section {
+  padding-block: clamp(3rem, 6vw, 6rem);
+  border-bottom: 1px solid var(--line);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.card {
+  --accent: var(--forest);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 5px 15px #263b3106;
+  font: 1.08rem/1.55 var(--display);
+}
+.card:nth-child(3n + 1) {
+  --accent: var(--rust);
+  background: #fff6ef;
+}
+.card:nth-child(3n) {
+  background: #f0f6ef;
+}
+.card[open],
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.card summary {
+  padding: 1.45rem;
+  cursor: pointer;
+  list-style: none;
+  border-radius: inherit;
+  display: flex;
+  flex-direction: column;
+  min-height: 17rem;
+}
+.card summary::-webkit-details-marker {
+  display: none;
+}
+.card summary:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 3px;
+}
+.tag,
+.more,
+.less {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--accent);
+  font: 600 0.85rem/1.35 var(--sans);
+}
+.tag {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 0.71rem;
+}
+.to {
+  font-size: 1.45rem;
+  margin: 1rem 0 0.45rem;
+}
+.first {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.more,
+.less {
+  margin-top: auto;
+  padding-top: 1.2rem;
+  justify-content: space-between;
+}
+.less,
+.card[open] .more {
+  display: none;
+}
+.card[open] .less {
+  display: flex;
+}
+.less svg {
+  transform: rotate(180deg);
+}
+.card[open] summary {
+  min-height: 0;
+  padding-bottom: 0;
+}
+.card[open] .first {
+  display: block;
+}
+.card[open] .less {
+  order: -1;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+.card p {
+  margin: 1rem 1.45rem;
+}
+.signature {
+  font-style: italic;
+  color: var(--accent);
+  padding-bottom: 0.6rem;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .card summary {
+    min-height: 0;
+  }
+}

@@ -1,0 +1,380 @@
+[
+  {
+    "key": "royal-dispatch",
+    "name": "The Royal Dispatch",
+    "direction": "royal",
+    "isFlagship": true
+  },
+  {
+    "key": "crown-ceremony",
+    "name": "The Crown Ceremony",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "key": "palace-gates",
+    "name": "The Palace Gates",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "key": "royal-invitation",
+    "name": "The Royal Invitation",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "key": "empty-throne",
+    "name": "The Empty Throne",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "key": "kings-scribe",
+    "name": "The King's Scribe",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "key": "golden-decree",
+    "name": "The Golden Decree",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "key": "red-carpet",
+    "name": "The Red Carpet",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "key": "message-in-a-bottle",
+    "name": "Message in a Bottle",
+    "direction": "romantic",
+    "isFlagship": true
+  },
+  {
+    "key": "rose-petal-reveal",
+    "name": "The Rose Petal Reveal",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "key": "music-box",
+    "name": "The Music Box",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "key": "handwritten-confession",
+    "name": "The Handwritten Confession",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "key": "across-the-distance",
+    "name": "Across the Distance",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "key": "written-in-the-stars",
+    "name": "Written in the Stars",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "key": "precious-gift",
+    "name": "The Precious Gift",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "key": "window-message",
+    "name": "The Window Message",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "key": "hidden-treasure",
+    "name": "The Hidden Treasure",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "key": "enchanted-book",
+    "name": "The Enchanted Book",
+    "direction": "magical",
+    "isFlagship": true
+  },
+  {
+    "key": "butterfly-transformation",
+    "name": "The Butterfly Transformation",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "key": "snow-globe",
+    "name": "The Snow Globe",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "key": "enchanted-mirror",
+    "name": "The Enchanted Mirror",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "key": "firefly-messenger",
+    "name": "Firefly Messenger",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "key": "the-portal",
+    "name": "The Portal",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "key": "secret-map",
+    "name": "The Secret Map",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "key": "grand-theatre",
+    "name": "The Grand Theatre",
+    "direction": "cinematic",
+    "isFlagship": true
+  },
+  {
+    "key": "special-delivery",
+    "name": "Special Delivery",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "key": "the-typewriter",
+    "name": "The Typewriter",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "key": "another-galaxy",
+    "name": "A Message From Another Galaxy",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "key": "midnight-express",
+    "name": "The Midnight Express",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "key": "sky-letter",
+    "name": "The Sky Letter",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "key": "the-lighthouse",
+    "name": "The Lighthouse",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "key": "moment-in-time",
+    "name": "A Moment in Time",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "key": "impossible-gift-box",
+    "name": "The Impossible Gift Box",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "key": "piece-by-piece",
+    "name": "Piece by Piece",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "key": "break-the-seal",
+    "name": "Break the Seal",
+    "direction": "playful",
+    "isFlagship": true
+  },
+  {
+    "key": "bubble-pop",
+    "name": "The Bubble Pop",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "key": "wipe-to-discover",
+    "name": "Wipe to Discover",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "key": "guess-who",
+    "name": "Guess Who?",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "key": "unexpected-call",
+    "name": "The Unexpected Call",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "key": "shattered-reality",
+    "name": "The Shattered Reality",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "key": "a-thousand-roses",
+    "name": "A Thousand Roses",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "key": "north-pole-express",
+    "name": "North Pole Express",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "key": "museum-of-kindness",
+    "name": "The Museum of Kindness",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "name": "The Christmas Village",
+    "key": "christmas-village",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "name": "Gingerbread Wishes",
+    "key": "christmas-cookie",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "name": "Christmas Under the Aurora",
+    "key": "christmas-aurora",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "name": "The Enchanted Christmas Tree",
+    "key": "christmas-tree",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "name": "The Midnight Sleigh",
+    "key": "christmas-sleigh",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "name": "Santa's Secret Workshop",
+    "key": "christmas-workshop",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "name": "The Christmas Star",
+    "key": "christmas-star",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "name": "The Wreath on Your Door",
+    "key": "christmas-wreath",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "name": "Candy Cane Lane",
+    "key": "christmas-cane",
+    "direction": "playful",
+    "isFlagship": false
+  },
+  {
+    "name": "Letters to the North Pole",
+    "key": "christmas-post",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "name": "Two Mugs by the Fire",
+    "key": "christmas-cocoa",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "name": "The Christmas Night Market",
+    "key": "christmas-market",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "name": "A Little World of Snow",
+    "key": "christmas-globe",
+    "direction": "magical",
+    "isFlagship": false
+  },
+  {
+    "name": "A Christmas Eve Story",
+    "key": "christmas-book",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "name": "Reindeer Tracks",
+    "key": "christmas-deer",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "name": "Three Christmas Candles",
+    "key": "christmas-candle",
+    "direction": "romantic",
+    "isFlagship": false
+  },
+  {
+    "name": "The Christmas Angel",
+    "key": "christmas-angel",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "name": "Christmas at the Cabin",
+    "key": "christmas-cabin",
+    "direction": "cinematic",
+    "isFlagship": false
+  },
+  {
+    "name": "The Bells of Christmas",
+    "key": "christmas-bell",
+    "direction": "royal",
+    "isFlagship": false
+  },
+  {
+    "name": "A Stocking for You",
+    "key": "christmas-socks",
+    "direction": "playful",
+    "isFlagship": false
+  }
+]

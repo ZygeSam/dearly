@@ -1,0 +1,2 @@
+-- Intentionally empty: no default market/currency, prices, user data or live payments.
+-- Use reviewed environment-specific configuration after approval; test fixtures are isolated.

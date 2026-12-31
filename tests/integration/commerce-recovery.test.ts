@@ -1,0 +1,126 @@
+import { expect, it } from "vitest";
+import { createLocalDb, rpcLocal } from "@/shared/infrastructure/database";
+import { PGlite } from "@electric-sql/pglite";
+import { randomUUID, randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { parseVerification } from "@/modules/commerce/infrastructure/paystack";
+import { verifyMapping } from "@/modules/commerce/domain/verification";
+import type { Purchase } from "@/modules/commerce/public";
+import type { CatalogueItem } from "@/lib/contracts";
+it("reconciles Paystack duplicates, referral maturity, concurrent redemption and a backup restore", async () => {
+  const db = await createLocalDb();
+  try {
+    await db.exec(await readFile("scripts/sandbox-prices.sql", "utf8"));
+    const buyer = randomUUID(),
+      amb = randomUUID(),
+      owner = "user:" + buyer;
+    await db.query(
+      "insert into auth.users(id,email_confirmed_at) values($1,now()),($2,now())",
+      [buyer, amb],
+    );
+    const ref = (p_action: string, p_payload = {}) =>
+      rpcLocal(db, "app_referrals_v19", { p_action, p_payload });
+    await ref("enroll", { userId: amb, code: "recovery" });
+    expect(
+      await ref("attribute", { code: "recovery", referredUserId: buyer }),
+    ).toMatchObject({ attributed: true });
+    const packs = await rpcLocal<CatalogueItem[]>(db, "app_catalogue_v9", {
+      p_market: "NG",
+    });
+    const pack = packs.find((p) => p.credits === 15)!,
+      single = packs.find((p) => p.credits === 1)!;
+    const reference = "dearly-" + randomBytes(24).toString("hex");
+    const pay = (p_action: string, p_payload: object) =>
+      rpcLocal<Purchase>(db, "app_payment_v10", {
+        p_owner: owner,
+        p_action,
+        p_payload,
+      });
+    const init = {
+      reference,
+      letterId: "wallet",
+      market: "NG",
+      currency: "NGN",
+      product: pack.code,
+      priceVersionId: pack.priceVersionId,
+      idempotencyKey: randomUUID(),
+    };
+    const orders = await Promise.all(
+      Array.from({ length: 12 }, () => pay("initialize", init)),
+    );
+    expect(new Set(orders.map((o) => o.id)).size).toBe(1);
+    const order = { ...orders[0], reference };
+    const proof = verifyMapping(
+      order,
+      parseVerification({
+        domain: "test",
+        status: "success",
+        id: 12345,
+        amount: pack.amountMinor,
+        currency: "NGN",
+        reference,
+        metadata: { orderId: order.id, letterId: "wallet" },
+      }),
+    );
+    expect(await pay("fulfill", { ...proof, amount: 1 })).toMatchObject({
+      error: "verification_mismatch",
+    });
+    const results = await Promise.all(
+      Array.from({ length: 24 }, () => pay("fulfill", proof)),
+    );
+    expect(results.every((r) => r.status === "paid")).toBe(true);
+    expect(
+      await pay("fulfill", { ...proof, transactionId: "9999" }),
+    ).toMatchObject({ error: "verification_mismatch" });
+    expect(
+      (
+        await db.query(
+          "select count(*)::int n from commission_ledger where entry_type='accrual'",
+        )
+      ).rows,
+    ).toEqual([{ n: 1 }]);
+    await db.exec(
+      "update commission_ledger set eligible_at=now()-interval '1 day'",
+    );
+    await ref("mature");
+    const exchange = () =>
+      rpcLocal<{ credits?: number }>(db, "app_exchange_v23", {
+        p_user: amb,
+        p_payload: {
+          key: randomUUID(),
+          market: "NG",
+          price: single.priceVersionId,
+          currency: "NGN",
+        },
+      });
+    const spends = await Promise.all(Array.from({ length: 10 }, exchange));
+    expect(spends.filter((x) => x.credits === 1)).toHaveLength(1);
+    const balances =
+      "select owner_key,sum(credits)::int credits from purchases where status='paid' group by owner_key order by owner_key";
+    const before = (await db.query(balances)).rows;
+    expect(before).toContainEqual({ owner_key: owner, credits: 15 });
+    expect(before).toContainEqual({ owner_key: "user:" + amb, credits: 1 });
+    const backup = await db.dumpDataDir();
+    const restored = new PGlite({ loadDataDir: backup });
+    try {
+      expect((await restored.query(balances)).rows).toEqual(before);
+      expect(
+        (await restored.query("select count(*)::int n from dearly_migrations"))
+          .rows,
+      ).toEqual(
+        (await db.query("select count(*)::int n from dearly_migrations")).rows,
+      );
+      expect(
+        (
+          await restored.query(
+            "select sum(commission_minor)::int amount from commission_ledger",
+          )
+        ).rows,
+      ).toEqual([{ amount: 0 }]);
+    } finally {
+      await restored.close();
+    }
+  } finally {
+    await db.close();
+  }
+}, 90000);

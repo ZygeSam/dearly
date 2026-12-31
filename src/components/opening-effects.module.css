@@ -1,0 +1,154 @@
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  perspective: 950px;
+}
+.pane {
+  position: relative;
+  aspect-ratio: 4/3;
+  background: #325164 center/cover;
+  border: 9px solid #425962;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: inset 0 0 32px #203e55a6;
+}
+.pane canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+.pane canvas:active {
+  cursor: grabbing;
+}
+.pane:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 49%,
+      #435666 49%,
+      #667b86 51%,
+      transparent 51%
+    ),
+    linear-gradient(transparent 46%, #435666 46%, #667b86 48%, transparent 48%);
+  box-shadow: inset 0 0 15px #12466499;
+}
+.pane span {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #15394bd9;
+  color: white;
+  border-radius: 28px;
+  padding: 8px 15px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.scene[data-opening="true"] .pane :is(canvas, span),
+.scene[data-opening="true"] .pane:after {
+  opacity: 0;
+  transition: opacity 0.68s ease-out;
+}
+
+.scene :global(.envelope) {
+  perspective: 700px;
+}
+.scene :global(.envelope-seal) {
+  animation: pulse 2.4s ease-in-out infinite;
+}
+.scene:active :global(.envelope-seal) {
+  scale: 0.9;
+}
+.scene[data-opening="true"] :global(.envelope-seal) {
+  animation: breakSeal 0.5s forwards;
+}
+.scene[data-opening="true"] :global(.envelope-flap) {
+  transform-origin: center top;
+  animation: flap 0.58s 0.14s ease-in-out forwards;
+}
+.scene[data-opening="true"] :global(.envelope-paper) {
+  animation: lift 0.6s 0.4s ease-out forwards;
+}
+.scene :global(.tree-light.lit) {
+  animation: twinkle 1.4s alternate infinite;
+}
+.scene :global(.tree-light.lit:nth-child(odd)) {
+  animation-delay: -0.7s;
+}
+.scene :global(.tree-star.glow) {
+  animation: star 0.85s ease-out forwards;
+}
+.scene :global(.art-tree):after {
+  content: "";
+  position: absolute;
+  inset: -60px 0 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff9 1px, transparent 2px) 0 0/62px 60px,
+    radial-gradient(circle, #fff7 1px, transparent 3px) 22px 22px/110px 120px;
+  animation: snow 6s linear infinite;
+}
+@keyframes snow {
+  to {
+    transform: translateY(60px);
+  }
+}
+@keyframes pulse {
+  50% {
+    box-shadow:
+      0 0 0 9px #c957401c,
+      0 0 0 17px #c9574012,
+      0 6px 14px #53180455;
+  }
+}
+@keyframes breakSeal {
+  35% {
+    transform: translate(-50%, -50%) rotate(-16deg) scale(0.85);
+  }
+  to {
+    transform: translate(-25%, 65%) rotate(42deg);
+    opacity: 0;
+  }
+}
+@keyframes flap {
+  to {
+    transform: rotateX(175deg);
+  }
+}
+@keyframes lift {
+  to {
+    transform: translateY(-38%);
+  }
+}
+@keyframes twinkle {
+  to {
+    filter: brightness(1.65);
+    box-shadow: 0 0 14px 5px #ffc653aa;
+  }
+}
+@keyframes star {
+  to {
+    filter: drop-shadow(0 0 18px #fff59c) brightness(1.7);
+    transform: translateX(-50%) scale(1.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .scene *,
+  .scene :global(.art-tree):after,
+  .pane:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

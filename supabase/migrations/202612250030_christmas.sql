@@ -1,0 +1,22 @@
+insert into public.reveal_catalogue(key,number,name,direction,tier,credit_cost,is_flagship,tagline,interaction_label) values
+('christmas-village',44,'The Christmas Village','magical','classic',0,false,'Light the windows along the lane home.','Light the scene'),
+('christmas-cookie',45,'Gingerbread Wishes','playful','signature',1,false,'Pick a biscuit to leave beside the letter.','Choose a keepsake'),
+('christmas-aurora',46,'Christmas Under the Aurora','cinematic','classic',0,false,'Brush the frost away to see the northern lights.','Clear the frost'),
+('christmas-tree',47,'The Enchanted Christmas Tree','magical','signature',1,false,'Hang the last three ornaments on the tree.','Light the scene'),
+('christmas-sleigh',48,'The Midnight Sleigh','cinematic','classic',0,false,'Guide the sleigh over the sleeping rooftops.','Follow the trail'),
+('christmas-workshop',49,'Santa''s Secret Workshop','playful','signature',1,false,'Help the toy maker finish one last parcel.','Light the scene'),
+('christmas-star',50,'The Christmas Star','royal','classic',0,false,'Lift a star to the top of the tree.','Follow the trail'),
+('christmas-wreath',51,'The Wreath on Your Door','romantic','signature',1,false,'Tie a ribbon to welcome someone home.','Choose a keepsake'),
+('christmas-cane',52,'Candy Cane Lane','playful','classic',0,false,'Choose a sweet for the walk down the lane.','Choose a keepsake'),
+('christmas-post',53,'Letters to the North Pole','magical','signature',1,false,'Send a wish through the brass letter slot.','Follow the trail'),
+('christmas-cocoa',54,'Two Mugs by the Fire','romantic','classic',0,false,'What should I put in your Christmas cocoa?','Choose a keepsake'),
+('christmas-market',55,'The Christmas Night Market','cinematic','signature',1,false,'Wake the stalls for the evening market.','Light the scene'),
+('christmas-globe',56,'A Little World of Snow','magical','classic',0,false,'Clear the snowy glass to find a tiny world.','Clear the frost'),
+('christmas-book',57,'A Christmas Eve Story','romantic','signature',1,false,'Choose a bookmark for our Christmas chapter.','Choose a keepsake'),
+('christmas-deer',58,'Reindeer Tracks','cinematic','classic',0,false,'Sweep away the snow to find a quiet friend.','Clear the frost'),
+('christmas-candle',59,'Three Christmas Candles','romantic','signature',1,false,'Light a candle for every wish I have for you.','Light the scene'),
+('christmas-angel',60,'The Christmas Angel','royal','classic',0,false,'Choose a blessing to keep between the pages.','Choose a keepsake'),
+('christmas-cabin',61,'Christmas at the Cabin','cinematic','signature',1,false,'Wipe the window to see our hideaway in the snow.','Clear the frost'),
+('christmas-bell',62,'The Bells of Christmas','royal','classic',0,false,'Raise the silver bell above the garland.','Follow the trail'),
+('christmas-socks',63,'A Stocking for You','playful','signature',1,false,'Reach into a stocking for a tiny keepsake.','Choose a keepsake');
+notify pgrst, 'reload schema';

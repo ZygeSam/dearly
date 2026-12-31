@@ -1,0 +1,72 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import {
+  createCommerceService,
+  paymentRouter,
+} from "@/modules/commerce/public";
+import { purchaseRepository } from "@/modules/commerce/infrastructure/repository";
+import { paystackProvider } from "@/modules/commerce/infrastructure/paystack";
+import { catalogue } from "./catalogue";
+import { flutterwaveProvider } from "@/modules/commerce/infrastructure/flutterwave";
+export {
+  flutterwaveWebhook,
+  verifiedFlutterwaveRefund,
+} from "@/modules/commerce/infrastructure/flutterwave";
+const primary = process.env.PAYMENT_DEFAULT_PROVIDER || "paystack";
+const providers = {
+  paystack: paystackProvider,
+  flutterwave: flutterwaveProvider,
+};
+function service(selected: string) {
+  return createCommerceService(
+    purchaseRepository,
+    paymentRouter(providers, selected, "paystack"),
+    () => {
+      const market = catalogue.market();
+      return selected === "flutterwave" && market?.currency !== "NGN"
+        ? null
+        : market;
+    },
+    () =>
+      (selected === "paystack" ? "dearly-" : "dearly-" + selected + "-") +
+      randomBytes(24).toString("hex"),
+  );
+}
+const services = new Map(Object.keys(providers).map((id) => [id, service(id)]));
+export const commerce = services.get(primary) ?? service(primary);
+export function processors() {
+  return [...services]
+    .filter(([, value]) => value.checkoutEnabled())
+    .map(([id]) => id)
+    .sort((a, b) => Number(b === primary) - Number(a === primary));
+}
+export function checkoutService(id?: string) {
+  return id ? services.get(id) : commerce;
+}
+import { rpc } from "@/shared/infrastructure/database";
+type EventArgs = {
+  p_fingerprint: string;
+  p_event: string;
+  p_reference: string | null;
+};
+export const webhookEvents = {
+  record: (args: EventArgs) =>
+    rpc<boolean>("app_event", { p_action: "record", ...args }),
+  processed: (args: EventArgs) =>
+    rpc("app_event", { p_action: "processed", ...args }),
+};
+export { verifySignature } from "@/modules/commerce/infrastructure/signature";
+
+export const walletFor = (owner: string) =>
+  rpc("app_wallet_v10", { p_owner: owner });
+
+import { requireResult } from "@/shared/domain/errors";
+export const extendLetter = (p_owner: string, p_id: string, p_days: number) =>
+  rpc("app_extend_v13", { p_owner, p_id, p_days }).then(requireResult);
+
+export { memberOrders as ordersFor } from "@/shared/infrastructure/database";
+
+export {
+  memberOrderReference,
+  usedExtensions,
+} from "@/shared/infrastructure/database";

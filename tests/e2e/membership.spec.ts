@@ -1,0 +1,50 @@
+import { test, expect } from "@playwright/test";
+test("mobile pricing and experience selection, sharing and offline keepsake", async ({
+  page,
+}) => {
+  test.setTimeout(180000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/pricing");
+  await expect(page.getByText(/1,500 \/ month/)).toBeVisible();
+  await page.getByLabel("Billing").selectOption("annual");
+  await page.getByLabel("Currency").selectOption("USD");
+  await expect(page.getByText("$64 / year", { exact: true })).toBeVisible();
+  await page.goto("/create?new=1");
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  await expect(page.getByText(/Find an experience \(66\)/)).toBeVisible({
+    timeout: 45000,
+  });
+  await page.getByRole("searchbox").fill("basic");
+  const selected = page
+    .locator("button[aria-pressed]")
+    .filter({ has: page.locator("small") })
+    .first();
+  await selected.click();
+  await expect(selected).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByLabel("Your name").fill("Ada");
+  await page.getByLabel("Their name").fill("Ben");
+  await page
+    .getByLabel("Your message")
+    .fill("Thank you for always turning up.");
+  await page.getByLabel("Sign-off").fill("With love");
+  await page.getByRole("button", { name: "Preview letter" }).click();
+  await page.getByText("Personalise the cover").click();
+  await page.getByLabel("Cover greeting").fill("Something for you");
+
+  await page.getByRole("button", { name: "Publish free letter" }).click();
+  const field = page.getByLabel("Private share link");
+  await expect(field).toHaveValue(/\/open\//);
+  await expect(page.getByText("WhatsApp cover + link")).toBeVisible();
+  await page.goto(await field.inputValue());
+  await expect(page.getByText("Something for you")).toBeVisible();
+  await page.getByRole("button", { name: /Read now/ }).click();
+  for (const [name, file] of [
+    ["Download letter", "Dearly-letter.txt"],
+    ["Save offline experience", "Dearly-experience.html"],
+  ]) {
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name }).click();
+    expect((await download).suggestedFilename()).toBe(file);
+  }
+});

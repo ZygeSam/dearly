@@ -1,0 +1,114 @@
+.panel {
+  margin: 1.5rem auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #80644440;
+  border-radius: 20px;
+  min-width: 0;
+  max-width: 100%;
+  background: #fffcf6;
+  color: #35302d;
+}
+.panel h2,
+.panel h3,
+.panel p,
+.panel details {
+  margin: 1rem 0;
+}
+.panel form {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: end;
+  margin: 1rem 0;
+}
+.panel label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+.panel input,
+.panel select {
+  border: 1px solid #80644470;
+  border-radius: 0.5rem;
+  padding: 0.65rem;
+  background: white;
+  max-width: 100%;
+}
+.panel dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 0.75rem;
+}
+.panel dl div {
+  background: #efe9dd;
+  padding: 1rem;
+  border-radius: 12px;
+}
+.panel dl div:last-child {
+  background: #153d35;
+  color: white;
+}
+.panel dd {
+  font-size: 1.28rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.scroll {
+  overflow: auto;
+}
+.scroll table {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+}
+.scroll td,
+.scroll th {
+  border-bottom: 1px solid #80644440;
+  padding: 0.65rem;
+}
+
+.tools {
+  margin-block: 1rem;
+}
+.panel th,
+.panel h3,
+.panel dt {
+  text-transform: capitalize;
+}
+@media print {
+  :global(body):has(.panel[id="period-report"]) * {
+    visibility: hidden;
+  }
+  .panel[id="period-report"],
+  .panel[id="period-report"] * {
+    visibility: visible !important;
+  }
+  .panel[id="period-report"] {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    background: white;
+  }
+  .panel[id="period-report"] form,
+  .panel[id="period-report"] input,
+  .tools {
+    display: none;
+  }
+  .panel[id="period-report"] .scroll {
+    overflow: visible;
+  }
+  .panel[id="period-report"] td,
+  .panel[id="period-report"] th {
+    font-size: 8pt;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 3px;
+  }
+}

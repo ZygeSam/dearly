@@ -1,0 +1,140 @@
+.world {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 580px;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  color: var(--ink);
+}
+.world h2 {
+  font: clamp(22px, 4vw, 32px) var(--display);
+}
+.world p {
+  font: 1.08rem/1.5 var(--display);
+  max-width: 42ch;
+  overflow-wrap: anywhere;
+}
+.land {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.world .land {
+  max-height: 41svh;
+}
+.actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.actions button[aria-pressed] {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #fff7e9;
+  border: 1px solid #b9af99;
+  color: #273934;
+}
+.actions button[aria-pressed="true"] {
+  background: #244b40;
+  color: white;
+}
+.actions button:disabled {
+  opacity: 0.55;
+}
+.world button {
+  min-height: 44px;
+}
+.world button:focus-visible {
+  outline: 3px solid #b57539;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .world .gate,
+  .world .train {
+    transition: transform 1.2s cubic-bezier(0.25, 0.5, 0.25, 1);
+  }
+  .world .snow {
+    animation: drift 6s linear 3;
+  }
+  .journey {
+    animation: passing 1.8s linear 5;
+  }
+  .world .land circle {
+    transition: opacity 0.6s;
+  }
+  .world .land {
+    animation: arrive 0.85s ease-out;
+  }
+}
+@keyframes passing {
+  to {
+    transform: translateX(-59px);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate(0, -45px);
+  }
+  to {
+    transform: translate(15px, 45px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.45;
+    transform: translateY(9px);
+  }
+}
+
+.frame {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.spot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 15%;
+  height: 21%;
+  min-width: 44px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px dashed #fff9;
+  cursor: pointer;
+}
+.spot:hover,
+.spot:active {
+  background: #fff3;
+  box-shadow: 0 0 16px #ffda8b;
+}
+.ticket {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  left: 6%;
+  right: 6%;
+  bottom: 4%;
+  padding: 9px 12px;
+  font: 600 clamp(10px, 2vw, 13px) var(--sans);
+  background: #fff2d4;
+  color: #613325;
+  box-shadow: 0 3px 10px #0003;
+  border: 2px dashed #986c45;
+}
+.ticket span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: italic 16px Georgia;
+}
+.ticket strong {
+  border-left: 1px dashed;
+  padding-left: 7px;
+}

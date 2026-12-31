@@ -1,0 +1,25 @@
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+.env*
+!.env.example
+.dearly-data/
+*.tsbuildinfo
+.DS_Store
+
+# Ignore linked dependency directories in local development.
+/node_modules
+
+# Workstation and Supabase CLI state
+/supabase/.temp/
+/supabase/.branches/
+/next-env.d.ts
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+/.vercel/

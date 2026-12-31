@@ -1,0 +1,67 @@
+.panel {
+  margin: 1rem auto;
+  padding: 1.15rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  width: 100%;
+}
+.panel summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--forest);
+}
+.panel p,
+.panel small,
+.panel label {
+  display: block;
+  margin: 0.85rem 0;
+  line-height: 1.5;
+}
+.panel textarea {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0.5rem 0;
+  padding: 0.8rem;
+}
+.panel input {
+  width: auto;
+  accent-color: var(--forest);
+}
+.panel div {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.panel blockquote {
+  border-left: 2px solid var(--gold);
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+  white-space: pre-wrap;
+}
+.panel article {
+  border-top: 1px solid var(--line);
+  padding: 1rem 0;
+}
+
+.panel h2 {
+  font: normal 28px var(--display);
+  margin-bottom: 0.75rem;
+}
+.panel section {
+  background: #f2f5ee;
+  border-radius: 14px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+.panel section label {
+  margin-top: 0;
+}
+.panel {
+  scroll-margin-top: 90px;
+}

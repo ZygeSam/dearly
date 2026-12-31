@@ -1,0 +1,286 @@
+[
+  {
+    "key": "christmas-village",
+    "name": "The Christmas Village",
+    "mode": "light",
+    "tagline": "Light the windows along the lane home.",
+    "choices": [
+      "Bakery",
+      "Chapel",
+      "Home"
+    ],
+    "direction": "magical",
+    "ink": "#25445b",
+    "paper": "#eef6fa",
+    "image": "/covers/yule-village-35353186.webp"
+  },
+  {
+    "key": "christmas-cookie",
+    "name": "Gingerbread Wishes",
+    "mode": "choose",
+    "tagline": "Pick a biscuit to leave beside the letter.",
+    "choices": [
+      "Ginger star",
+      "Iced heart",
+      "Honey tree"
+    ],
+    "direction": "playful",
+    "ink": "#753d22",
+    "paper": "#fff4dc",
+    "image": "/covers/yule-cookie-35134317.webp"
+  },
+  {
+    "key": "christmas-aurora",
+    "name": "Christmas Under the Aurora",
+    "mode": "rub",
+    "tagline": "Brush the frost away to see the northern lights.",
+    "choices": [
+      "Winter sky"
+    ],
+    "direction": "cinematic",
+    "ink": "#154a49",
+    "paper": "#e4f9f4",
+    "image": "/covers/yule-aurora-35061275.webp"
+  },
+  {
+    "key": "christmas-tree",
+    "name": "The Enchanted Christmas Tree",
+    "mode": "light",
+    "tagline": "Hang the last three ornaments on the tree.",
+    "choices": [
+      "Bauble",
+      "Dove",
+      "Star"
+    ],
+    "direction": "magical",
+    "ink": "#134835",
+    "paper": "#eff8ea",
+    "image": "/covers/yule-tree-6334843.webp"
+  },
+  {
+    "key": "christmas-sleigh",
+    "name": "The Midnight Sleigh",
+    "mode": "slide",
+    "tagline": "Guide the sleigh over the sleeping rooftops.",
+    "choices": [
+      "Sleigh ride"
+    ],
+    "direction": "cinematic",
+    "ink": "#273953",
+    "paper": "#edf2fd",
+    "image": "/covers/yule-sleigh-6667930.webp"
+  },
+  {
+    "key": "christmas-workshop",
+    "name": "Santa's Secret Workshop",
+    "mode": "light",
+    "tagline": "Help the toy maker finish one last parcel.",
+    "choices": [
+      "Wrap",
+      "Ribbon",
+      "Seal"
+    ],
+    "direction": "playful",
+    "ink": "#822823",
+    "paper": "#fff2e5",
+    "image": "/covers/yule-workshop-35444518.webp"
+  },
+  {
+    "key": "christmas-star",
+    "name": "The Christmas Star",
+    "mode": "slide",
+    "tagline": "Lift a star to the top of the tree.",
+    "choices": [
+      "Golden star"
+    ],
+    "direction": "royal",
+    "ink": "#704818",
+    "paper": "#fffae3",
+    "image": "/covers/yule-star-6212506.webp"
+  },
+  {
+    "key": "christmas-wreath",
+    "name": "The Wreath on Your Door",
+    "mode": "choose",
+    "tagline": "Tie a ribbon to welcome someone home.",
+    "choices": [
+      "Velvet red",
+      "Forest green",
+      "Champagne"
+    ],
+    "direction": "romantic",
+    "ink": "#23472a",
+    "paper": "#f3faec",
+    "image": "/covers/yule-wreath-6074063.webp"
+  },
+  {
+    "key": "christmas-cane",
+    "name": "Candy Cane Lane",
+    "mode": "choose",
+    "tagline": "Choose a sweet for the walk down the lane.",
+    "choices": [
+      "Peppermint",
+      "Cherry",
+      "Vanilla"
+    ],
+    "direction": "playful",
+    "ink": "#84263a",
+    "paper": "#fff2f3",
+    "image": "/covers/yule-cane-5868981.webp"
+  },
+  {
+    "key": "christmas-post",
+    "name": "Letters to the North Pole",
+    "mode": "slide",
+    "tagline": "Send a wish through the brass letter slot.",
+    "choices": [
+      "Polar postmark"
+    ],
+    "direction": "magical",
+    "ink": "#793530",
+    "paper": "#fff8ea",
+    "image": "/covers/yule-post-10455629.webp"
+  },
+  {
+    "key": "christmas-cocoa",
+    "name": "Two Mugs by the Fire",
+    "mode": "choose",
+    "tagline": "What should I put in your Christmas cocoa?",
+    "choices": [
+      "Cinnamon",
+      "Marshmallows",
+      "Cream"
+    ],
+    "direction": "romantic",
+    "ink": "#613723",
+    "paper": "#fff3e4",
+    "image": "/covers/yule-cocoa-6259283.webp"
+  },
+  {
+    "key": "christmas-market",
+    "name": "The Christmas Night Market",
+    "mode": "light",
+    "tagline": "Wake the stalls for the evening market.",
+    "choices": [
+      "Candles",
+      "Chestnuts",
+      "Toys"
+    ],
+    "direction": "cinematic",
+    "ink": "#5d311e",
+    "paper": "#fff5df",
+    "image": "/covers/yule-market-35334243.webp"
+  },
+  {
+    "key": "christmas-globe",
+    "name": "A Little World of Snow",
+    "mode": "rub",
+    "tagline": "Clear the snowy glass to find a tiny world.",
+    "choices": [
+      "Snow crystal"
+    ],
+    "direction": "magical",
+    "ink": "#354363",
+    "paper": "#eef4ff",
+    "image": "/covers/yule-globe-14919312.webp"
+  },
+  {
+    "key": "christmas-book",
+    "name": "A Christmas Eve Story",
+    "mode": "choose",
+    "tagline": "Choose a bookmark for our Christmas chapter.",
+    "choices": [
+      "Pressed pine",
+      "Silk tassel",
+      "Gold leaf"
+    ],
+    "direction": "romantic",
+    "ink": "#59342d",
+    "paper": "#fff6ee",
+    "image": "/covers/yule-book-36195637.webp"
+  },
+  {
+    "key": "christmas-deer",
+    "name": "Reindeer Tracks",
+    "mode": "rub",
+    "tagline": "Sweep away the snow to find a quiet friend.",
+    "choices": [
+      "Reindeer tracks"
+    ],
+    "direction": "cinematic",
+    "ink": "#35483e",
+    "paper": "#f3f8f5",
+    "image": "/covers/yule-deer-5592614.webp"
+  },
+  {
+    "key": "christmas-candle",
+    "name": "Three Christmas Candles",
+    "mode": "light",
+    "tagline": "Light a candle for every wish I have for you.",
+    "choices": [
+      "Peace",
+      "Joy",
+      "Love"
+    ],
+    "direction": "romantic",
+    "ink": "#724117",
+    "paper": "#fff6dc",
+    "image": "/covers/yule-candle-41648775.webp"
+  },
+  {
+    "key": "christmas-angel",
+    "name": "The Christmas Angel",
+    "mode": "choose",
+    "tagline": "Choose a blessing to keep between the pages.",
+    "choices": [
+      "Hope",
+      "Grace",
+      "Courage"
+    ],
+    "direction": "royal",
+    "ink": "#634764",
+    "paper": "#fff4ff",
+    "image": "/covers/yule-angel-35463185.webp"
+  },
+  {
+    "key": "christmas-cabin",
+    "name": "Christmas at the Cabin",
+    "mode": "rub",
+    "tagline": "Wipe the window to see our hideaway in the snow.",
+    "choices": [
+      "Cabin key"
+    ],
+    "direction": "cinematic",
+    "ink": "#273c56",
+    "paper": "#e9f4ff",
+    "image": "/covers/yule-cabin-36206824.webp"
+  },
+  {
+    "key": "christmas-bell",
+    "name": "The Bells of Christmas",
+    "mode": "slide",
+    "tagline": "Raise the silver bell above the garland.",
+    "choices": [
+      "Silver bell"
+    ],
+    "direction": "royal",
+    "ink": "#4a4359",
+    "paper": "#f5f4fd",
+    "image": "/covers/yule-bell-6101955.webp"
+  },
+  {
+    "key": "christmas-socks",
+    "name": "A Stocking for You",
+    "mode": "choose",
+    "tagline": "Reach into a stocking for a tiny keepsake.",
+    "choices": [
+      "Wooden toy",
+      "Walnut",
+      "Chocolate coin"
+    ],
+    "direction": "playful",
+    "ink": "#633533",
+    "paper": "#fff4ef",
+    "image": "/covers/yule-socks-6305608.webp"
+  }
+]

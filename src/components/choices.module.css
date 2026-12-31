@@ -1,0 +1,151 @@
+.grid,
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+  margin: 1rem 0;
+}
+.grid {
+  max-height: 25rem;
+  overflow: auto;
+  padding: 5px;
+}
+.grid button,
+.plans article {
+  border: 1px solid #c9d5cf;
+  border-radius: 16px;
+  background: #fffdf7;
+  color: #16473e;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.grid button > :first-child {
+  width: 100%;
+  max-height: 92px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.grid button svg {
+  max-height: 92px;
+  width: 100%;
+}
+.grid button[aria-pressed="true"],
+.grid button:hover {
+  outline: 2px solid #145345;
+  background: #edf6ed;
+}
+.plans article {
+  text-align: left;
+  align-items: stretch;
+}
+.plans h2 {
+  font-size: 1.45rem;
+  margin: 0;
+}
+.plans strong {
+  font-size: 1.3rem;
+}
+.plans a {
+  margin-top: auto;
+}
+.plans p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.controls {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.controls select {
+  background: white;
+  color: #16473e;
+  border: 1px solid #b7c9be;
+  padding: 0.65rem;
+  border-radius: 10px;
+}
+@media print {
+  :global(body):has(.guard) .guard {
+    display: none !important;
+  }
+}
+.guard :global(.reading-paper) {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.guard :global(.reading-paper)::after {
+  content: "DEARLY   /   CREATOR PREVIEW";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: rotate(-25deg);
+  pointer-events: none;
+  opacity: 0.15;
+  font: bold 1.1rem sans-serif;
+  letter-spacing: 0.12em;
+}
+.guard:global(.conceal) :global(.reading-paper) {
+  visibility: hidden;
+}
+
+.picker {
+  margin-top: 22px;
+  min-width: 0;
+}
+.picker h2 {
+  font-size: 1.6rem;
+}
+.picker p {
+  font-size: 0.9rem;
+  margin: 10px 0;
+}
+.filters {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.filters button {
+  padding: 7px 12px;
+  font-size: 13px;
+  min-height: 44px;
+  border: 1px solid #b7cec5;
+  background: white;
+  border-radius: 28px;
+  color: #16473e;
+}
+.filters button[aria-pressed="true"] {
+  background: #16473e;
+  color: white;
+}
+.chosen {
+  background: #e4f2e9;
+  padding: 12px;
+  border-radius: 12px;
+  color: #154339;
+  font-weight: 600;
+}
+.picker .grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr));
+}
+.picker .grid button {
+  min-width: 0;
+  padding: 9px;
+  line-height: 1.35;
+}
+.picker .grid button small {
+  margin-top: auto;
+}
+.grid :global(.mini-art) {
+  height: 92px;
+}
+.grid :global(.mini-art .art) {
+  height: 100%;
+  width: 100%;
+}

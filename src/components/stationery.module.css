@@ -1,0 +1,49 @@
+.sheet {
+  isolation: isolate;
+  overflow: hidden;
+  --trim: clamp(24px, 6vw, 51px);
+  border-top: 5px solid var(--edge);
+  background-color: var(--stock);
+  color: var(--inkTone);
+}
+.sheet .band {
+  height: clamp(82px, 15svh, 145px);
+  margin: calc(-1 * var(--trim)) calc(-1 * var(--trim)) 1.5rem;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-color: var(--edge);
+  border-bottom: 3px double var(--edge);
+}
+.sheet:before {
+  border-color: var(--inkTone);
+  opacity: 0.29;
+  pointer-events: none;
+  z-index: 1;
+}
+.sheet :is(h2, strong),
+.sheet :global(.letter-kicker),
+.sheet :global(.letter-occasion),
+.sheet :global(.letter-foot),
+.sheet :global(.letter-signoff) {
+  color: var(--inkTone);
+}
+.sheet :global(.letter-rule) {
+  background: var(--inkTone);
+  opacity: 0.3;
+}
+.sheet[data-paper="midnight"] :global(.letter-message) {
+  color: #fff8ea;
+}
+@media (max-width: 640px) {
+  .sheet {
+    padding: var(--trim) !important;
+  }
+}
+
+:global(.editor-preview) .sheet :global(.letter-message) {
+  max-height: 36svh;
+  overflow-y: auto;
+  padding-right: 12px;
+  scrollbar-color: var(--inkTone)
+    color-mix(in srgb, var(--stock) 85%, var(--inkTone));
+}
