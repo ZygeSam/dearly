@@ -50,6 +50,38 @@ it("reconciles Paystack duplicates, referral maturity, concurrent redemption and
     );
     expect(new Set(orders.map((o) => o.id)).size).toBe(1);
     const order = { ...orders[0], reference };
+    const reviewer = randomUUID();
+    await db.query(
+      "insert into auth.users(id,email,email_confirmed_at) values($1,'finance@example.test',now())",
+      [reviewer],
+    );
+    await db.query(
+      "insert into admin_roles(user_id,role) values($1,'finance')",
+      [reviewer],
+    );
+    await db.query(
+      "update auth.users set email='buyer@example.test' where id=$1",
+      [buyer],
+    );
+    const reconcile = (ref: string) =>
+      rpcLocal(db, "app_admin_v12", {
+        p_action: "reconcile",
+        p_admin: reviewer,
+        p_payload: { id: order.id, reference: ref },
+      });
+    expect(await reconcile(reference + "0")).toMatchObject({
+      error: "not_found",
+    });
+    expect(await reconcile(reference)).toMatchObject({ ok: true });
+    const lookup = (p_admin: string) =>
+      rpcLocal(db, "app_contact_labels_v38", {
+        p_admin,
+        p_payload: { purchases: [order.id] },
+      });
+    expect(await lookup(reviewer)).toEqual({
+      [order.id]: "buyer@example.test",
+    });
+    expect(await lookup(buyer)).toEqual({});
     const proof = verifyMapping(
       order,
       parseVerification({

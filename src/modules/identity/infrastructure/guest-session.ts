@@ -1,4 +1,6 @@
 import "server-only";
+import { isIP } from "node:net";
+import { rpc } from "@/shared/infrastructure/database";
 import { randomBytes } from "node:crypto";
 import { sha, hmac, equal } from "@/shared/infrastructure/crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -55,9 +57,23 @@ function decodeGuest(key: string, signed?: string) {
 function issueGuest(key: string, id: string, trialId: string) {
   return id + "." + trialId + "." + hmac(key, "guest-v2:" + id + ":" + trialId);
 }
+async function recordNetwork(req: NextRequest, owner: string) {
+  const header = process.env.TRUSTED_CLIENT_IP_HEADER;
+  const ip = header ? req.headers.get(header)?.trim() : undefined;
+  if (!ip || !isIP(ip)) return;
+  try {
+    await rpc("app_console_v37", {
+      p_admin: null,
+      p_payload: { section: "ip", owner, ip },
+    });
+  } catch {
+    console.warn("Guest network update unavailable");
+  }
+}
 export async function guest(req: NextRequest, create = false) {
   const key = await guestSecret();
   const identity = decodeGuest(key, req.cookies.get(cookie)?.value);
+  if (identity) await recordNetwork(req, sha(identity.id));
   if (identity)
     return {
       owner: sha(identity.id),
@@ -66,6 +82,7 @@ export async function guest(req: NextRequest, create = false) {
     };
   if (!create) throw new DomainError("ownership_required");
   const id = randomBytes(32).toString("base64url");
+  await recordNetwork(req, sha(id));
   return {
     owner: sha(id),
     trialOwner: sha(id),

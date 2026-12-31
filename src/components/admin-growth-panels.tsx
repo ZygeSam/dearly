@@ -1,4 +1,6 @@
 "use client";
+import { AdminGrid } from "./admin-grid";
+
 import { useEffect, useState } from "react";
 import type { AdminGroupEnterpriseStats } from "@/modules/group-enterprise/public";
 
@@ -28,6 +30,7 @@ type ReferralAdminPayload = {
   };
   ambassadors: Array<{
     user_id: string;
+    member_email?: string;
     code: string;
     status: string;
     referred_users: number;
@@ -36,6 +39,7 @@ type ReferralAdminPayload = {
   payouts: Array<{
     id: string;
     ambassador_user_id: string;
+    member_email?: string;
     amount_minor: number;
     currency: string;
     status: string;
@@ -75,10 +79,41 @@ type MediaStatsPayload = {
   byKind: Array<{ kind: string; assets: number; bytes: number }>;
 };
 
-export function AdminGrowthPanels({ token }: { token: string }) {
-  const [tab, setTab] = useState<
-    "none" | "risk" | "referrals" | "groups" | "reveals" | "media"
-  >("none");
+import panel from "./admin-grid.module.css";
+function Stats({
+  title,
+  values,
+}: {
+  title: string;
+  values: Record<string, string | number>;
+}) {
+  return (
+    <>
+      <h3>{title}</h3>
+      <dl className={panel.stats}>
+        {Object.entries(values).map(([key, value]) => (
+          <div key={key}>
+            <dt>{key}</dt>
+            <dd
+              style={
+                key === "Suppressed" && value ? { color: "#ffb9b4" } : undefined
+              }
+            >
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+export function AdminGrowthPanels({
+  token,
+  tab,
+}: {
+  token: string;
+  tab: "risk" | "referrals" | "groups" | "reveals" | "media";
+}) {
   const [risk, setRisk] = useState<RiskPayload | null>(null);
   const [refs, setRefs] = useState<ReferralAdminPayload | null>(null);
   const [ge, setGe] = useState<AdminGroupEnterpriseStats | null>(null);
@@ -90,7 +125,7 @@ export function AdminGrowthPanels({ token }: { token: string }) {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    if (tab === "none" || !token) return;
+    if (!token) return;
     let active = true;
     const url =
       tab === "risk"
@@ -153,64 +188,10 @@ export function AdminGrowthPanels({ token }: { token: string }) {
   }
 
   return (
-    <section className="admin-panel" aria-label="Risk and referrals">
-      <div className="share-row">
-        <button
-          type="button"
-          className={
-            tab === "risk"
-              ? "btn btn-primary btn-small"
-              : "btn btn-secondary btn-small"
-          }
-          onClick={() => setTab(tab === "risk" ? "none" : "risk")}
-        >
-          Risk &amp; fraud events
-        </button>
-        <button
-          type="button"
-          className={
-            tab === "referrals"
-              ? "btn btn-primary btn-small"
-              : "btn btn-secondary btn-small"
-          }
-          onClick={() => setTab(tab === "referrals" ? "none" : "referrals")}
-        >
-          Ambassadors &amp; payouts
-        </button>
-        <button
-          type="button"
-          className={
-            tab === "groups"
-              ? "btn btn-primary btn-small"
-              : "btn btn-secondary btn-small"
-          }
-          onClick={() => setTab(tab === "groups" ? "none" : "groups")}
-        >
-          Groups &amp; enterprise
-        </button>
-        <button
-          type="button"
-          className={
-            tab === "reveals"
-              ? "btn btn-primary btn-small"
-              : "btn btn-secondary btn-small"
-          }
-          onClick={() => setTab(tab === "reveals" ? "none" : "reveals")}
-        >
-          40 Reveals
-        </button>
-        <button
-          type="button"
-          className={
-            tab === "media"
-              ? "btn btn-primary btn-small"
-              : "btn btn-secondary btn-small"
-          }
-          onClick={() => setTab(tab === "media" ? "none" : "media")}
-        >
-          Media &amp; R2
-        </button>
-      </div>
+    <section className="admin-panel" aria-label={tab}>
+      {!error && !risk && !refs && !ge && !rev && !med && (
+        <p role="status">Loading records...</p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -228,54 +209,58 @@ export function AdminGrowthPanels({ token }: { token: string }) {
             <p className="muted">No risk events recorded.</p>
           ) : (
             <ul>
-              {risk.events.map((ev) => (
-                <li key={ev.id} className="share-row">
-                  <span>
-                    <strong>{ev.rule}</strong> ({ev.severity} · {ev.decision})
-                    on {ev.event} — {ev.status}
-                  </span>
-                  {ev.status === "open" && (
-                    <>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-small"
-                        disabled={busy}
-                        onClick={() =>
-                          void post(
-                            "/api/admin",
-                            {
-                              action: "risk_review",
-                              id: ev.id,
-                              status: "resolved",
-                            },
-                            "Risk event resolved.",
-                          )
-                        }
-                      >
-                        Resolve
-                      </button>
-                      <button
-                        type="button"
-                        className="link-button"
-                        disabled={busy}
-                        onClick={() =>
-                          void post(
-                            "/api/admin",
-                            {
-                              action: "risk_review",
-                              id: ev.id,
-                              status: "dismissed",
-                            },
-                            "Risk event dismissed.",
-                          )
-                        }
-                      >
-                        Dismiss
-                      </button>
-                    </>
+              <li>
+                <AdminGrid label="events" rows={risk.events}>
+                  {(ev) => (
+                    <div key={ev.id} className="share-row">
+                      <span>
+                        <strong>{ev.rule}</strong> ({ev.severity} ·{" "}
+                        {ev.decision}) on {ev.event} — {ev.status}
+                      </span>
+                      {ev.status === "open" && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-small"
+                            disabled={busy}
+                            onClick={() =>
+                              void post(
+                                "/api/admin",
+                                {
+                                  action: "risk_review",
+                                  id: ev.id,
+                                  status: "resolved",
+                                },
+                                "Risk event resolved.",
+                              )
+                            }
+                          >
+                            Resolve
+                          </button>
+                          <button
+                            type="button"
+                            className="link-button"
+                            disabled={busy}
+                            onClick={() =>
+                              void post(
+                                "/api/admin",
+                                {
+                                  action: "risk_review",
+                                  id: ev.id,
+                                  status: "dismissed",
+                                },
+                                "Risk event dismissed.",
+                              )
+                            }
+                          >
+                            Dismiss
+                          </button>
+                        </>
+                      )}
+                    </div>
                   )}
-                </li>
-              ))}
+                </AdminGrid>
+              </li>
             </ul>
           )}
         </div>
@@ -283,11 +268,15 @@ export function AdminGrowthPanels({ token }: { token: string }) {
 
       {tab === "referrals" && refs && (
         <div>
-          <h3>
-            Referrals — Direct {(refs.settings.directBps / 100).toFixed(1)}% ·
-            Override {(refs.settings.overrideBps / 100).toFixed(1)}% · Hold{" "}
-            {refs.settings.holdDays}d
-          </h3>
+          <Stats
+            title="Ambassador programme"
+            values={{
+              Ambassadors: refs.ambassadors.length,
+              Direct: (refs.settings.directBps / 100).toFixed(1) + "%",
+              Override: (refs.settings.overrideBps / 100).toFixed(1) + "%",
+              Hold: refs.settings.holdDays + " days",
+            }}
+          />
           <div className="share-row">
             <span>Override rate:</span>
             {([0, 20, 50] as const).map((bps) => (
@@ -317,53 +306,58 @@ export function AdminGrowthPanels({ token }: { token: string }) {
             <p className="muted">No ambassadors yet.</p>
           ) : (
             <ul>
-              {refs.ambassadors.map((a) => (
-                <li key={a.user_id} className="share-row">
-                  <span>
-                    <code>{a.code}</code> ({a.status}) · {a.referred_users}{" "}
-                    referred · {a.eligible_buyers} buyers
-                  </span>
-                  {a.status === "active" ? (
-                    <button
-                      type="button"
-                      className="link-button"
-                      disabled={busy}
-                      onClick={() =>
-                        void post(
-                          "/api/admin/referrals",
-                          {
-                            action: "admin_status",
-                            userId: a.user_id,
-                            status: "paused",
-                          },
-                          `Paused ${a.code}.`,
-                        )
-                      }
-                    >
-                      Pause
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn btn-secondary btn-small"
-                      disabled={busy}
-                      onClick={() =>
-                        void post(
-                          "/api/admin/referrals",
-                          {
-                            action: "admin_status",
-                            userId: a.user_id,
-                            status: "active",
-                          },
-                          `Activated ${a.code}.`,
-                        )
-                      }
-                    >
-                      Activate
-                    </button>
+              <li>
+                <AdminGrid label="ambassadors" rows={refs.ambassadors}>
+                  {(a) => (
+                    <div key={a.user_id} className="share-row">
+                      <span>
+                        <strong>{a.member_email}</strong> <code>{a.code}</code>{" "}
+                        ({a.status}) · {a.referred_users} referred ·{" "}
+                        {a.eligible_buyers} buyers
+                      </span>
+                      {a.status === "active" ? (
+                        <button
+                          type="button"
+                          className="link-button"
+                          disabled={busy}
+                          onClick={() =>
+                            void post(
+                              "/api/admin/referrals",
+                              {
+                                action: "admin_status",
+                                userId: a.user_id,
+                                status: "paused",
+                              },
+                              `Paused ${a.code}.`,
+                            )
+                          }
+                        >
+                          Pause
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-small"
+                          disabled={busy}
+                          onClick={() =>
+                            void post(
+                              "/api/admin/referrals",
+                              {
+                                action: "admin_status",
+                                userId: a.user_id,
+                                status: "active",
+                              },
+                              `Activated ${a.code}.`,
+                            )
+                          }
+                        >
+                          Activate
+                        </button>
+                      )}
+                    </div>
                   )}
-                </li>
-              ))}
+                </AdminGrid>
+              </li>
             </ul>
           )}
           <h4>Payout requests ({refs.payouts.length})</h4>
@@ -371,75 +365,80 @@ export function AdminGrowthPanels({ token }: { token: string }) {
             <p className="muted">No payout requests.</p>
           ) : (
             <ul>
-              {refs.payouts.map((p) => (
-                <li key={p.id} className="share-row">
-                  <span>
-                    {p.currency} {(p.amount_minor / 100).toFixed(2)} —{" "}
-                    {p.status}
-                  </span>
-                  {(p.status === "requested" || p.status === "approved") && (
-                    <>
-                      <button
-                        type="button"
-                        className="btn btn-secondary btn-small"
-                        disabled={busy}
-                        onClick={() => {
-                          if (p.status === "requested") {
-                            void post(
-                              "/api/admin/referrals",
-                              {
-                                action: "process_payout",
-                                id: p.id,
-                                status: "approved",
-                              },
-                              "Payout approved. No money has been transferred.",
-                            );
-                            return;
-                          }
-                          const reference = window
-                            .prompt(
-                              "Enter the completed bank transfer reference. This only records a transfer already made.",
-                            )
-                            ?.trim();
-                          if (reference && reference.length >= 3)
-                            void post(
-                              "/api/admin/referrals",
-                              {
-                                action: "process_payout",
-                                id: p.id,
-                                status: "paid",
-                                reference,
-                              },
-                              "Transfer recorded.",
-                            );
-                        }}
-                      >
-                        {p.status === "approved"
-                          ? "Record completed transfer"
-                          : "Approve payout"}
-                      </button>
-                      <button
-                        type="button"
-                        className="link-button"
-                        disabled={busy}
-                        onClick={() =>
-                          void post(
-                            "/api/admin/referrals",
-                            {
-                              action: "process_payout",
-                              id: p.id,
-                              status: "rejected",
-                            },
-                            "Payout rejected.",
-                          )
-                        }
-                      >
-                        Reject
-                      </button>
-                    </>
+              <li>
+                <AdminGrid label="payouts" rows={refs.payouts}>
+                  {(p) => (
+                    <div key={p.id} className="share-row">
+                      <span>
+                        {p.member_email} {p.currency}{" "}
+                        {(p.amount_minor / 100).toFixed(2)} — {p.status}
+                      </span>
+                      {(p.status === "requested" ||
+                        p.status === "approved") && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-small"
+                            disabled={busy}
+                            onClick={() => {
+                              if (p.status === "requested") {
+                                void post(
+                                  "/api/admin/referrals",
+                                  {
+                                    action: "process_payout",
+                                    id: p.id,
+                                    status: "approved",
+                                  },
+                                  "Payout approved. No money has been transferred.",
+                                );
+                                return;
+                              }
+                              const reference = window
+                                .prompt(
+                                  "Enter the completed bank transfer reference. This only records a transfer already made.",
+                                )
+                                ?.trim();
+                              if (reference && reference.length >= 3)
+                                void post(
+                                  "/api/admin/referrals",
+                                  {
+                                    action: "process_payout",
+                                    id: p.id,
+                                    status: "paid",
+                                    reference,
+                                  },
+                                  "Transfer recorded.",
+                                );
+                            }}
+                          >
+                            {p.status === "approved"
+                              ? "Record completed transfer"
+                              : "Approve payout"}
+                          </button>
+                          <button
+                            type="button"
+                            className="link-button"
+                            disabled={busy}
+                            onClick={() =>
+                              void post(
+                                "/api/admin/referrals",
+                                {
+                                  action: "process_payout",
+                                  id: p.id,
+                                  status: "rejected",
+                                },
+                                "Payout rejected.",
+                              )
+                            }
+                          >
+                            Reject
+                          </button>
+                        </>
+                      )}
+                    </div>
                   )}
-                </li>
-              ))}
+                </AdminGrid>
+              </li>
             </ul>
           )}
         </div>
@@ -447,74 +446,54 @@ export function AdminGrowthPanels({ token }: { token: string }) {
 
       {tab === "groups" && ge && (
         <div>
-          <h3>
-            Group Appreciation (30d) — {ge.groups.total} total ·{" "}
-            {ge.groups.collecting} collecting · {ge.groups.published} published
-            · {ge.groups.contributionsApproved}/{ge.groups.contributionsTotal}{" "}
-            contributions approved
-          </h3>
+          <Stats
+            title="Group letters / 30 days"
+            values={{
+              Total: ge.groups.total,
+              Collecting: ge.groups.collecting,
+              Published: ge.groups.published,
+              "Approved notes":
+                ge.groups.contributionsApproved +
+                " / " +
+                ge.groups.contributionsTotal,
+            }}
+          />
           {ge.groups.topGroups.length > 0 && (
-            <ul>
-              {ge.groups.topGroups.map((g) => (
-                <li key={g.id} className="share-row">
-                  <span>
-                    <strong>{g.title}</strong> ({g.status}) · {g.organiser} ·{" "}
-                    {g.approved_contributions}/{g.total_contributions} notes
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <AdminGrid label="group letters" rows={ge.groups.topGroups} />
           )}
-          <h3>
-            Enterprise Campaigns (30d) — {ge.enterprise.organisations} orgs ·{" "}
-            {ge.enterprise.campaigns} campaigns · {ge.enterprise.recipientsSent}{" "}
-            sent · {ge.enterprise.recipientsOpened} opened ·{" "}
-            {ge.enterprise.recipientsSuppressed} suppressed
-          </h3>
+          <Stats
+            title="Team campaigns / 30 days"
+            values={{
+              Organisations: ge.enterprise.organisations,
+              Campaigns: ge.enterprise.campaigns,
+              Sent: ge.enterprise.recipientsSent,
+              Opened: ge.enterprise.recipientsOpened,
+              Suppressed: ge.enterprise.recipientsSuppressed,
+            }}
+          />
           {ge.enterprise.topOrganisations.length > 0 && (
-            <ul>
-              {ge.enterprise.topOrganisations.map((o) => (
-                <li key={o.id} className="share-row">
-                  <span>
-                    <strong>{o.name}</strong> (<code>{o.slug}</code>) ·{" "}
-                    {o.campaigns} campaigns · {o.recipients} recipients (
-                    {o.sent} sent, {o.opened} opened)
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <AdminGrid
+              label="organisations"
+              rows={ge.enterprise.topOrganisations}
+            />
           )}
         </div>
       )}
 
       {tab === "reveals" && rev && (
         <div>
-          <h3>
-            Reveal Marketplace — {rev.totalReveals} reveals ({rev.flagshipCount}{" "}
-            flagship) · {rev.unlockedLetters} paid unlocks · {rev.pointsSpent}{" "}
-            pts spent
-          </h3>
-          <ul>
-            {rev.byDirection.map((d) => (
-              <li key={d.direction} className="share-row">
-                <span>
-                  <strong>{d.direction}</strong>: {d.catalogue_count} reveals ·{" "}
-                  {d.letter_uses} letter uses
-                </span>
-              </li>
-            ))}
-          </ul>
-          <h4>Top Reveals</h4>
-          <ul>
-            {rev.topReveals.map((r) => (
-              <li key={r.key} className="share-row">
-                <span>
-                  <strong>{r.name}</strong> ({r.direction} · {r.tier}) —{" "}
-                  {r.uses} uses
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Stats
+            title="Experience library"
+            values={{
+              Experiences: rev.totalReveals,
+              Flagship: rev.flagshipCount,
+              "Paid unlocks": rev.unlockedLetters,
+              "Credits spent": rev.pointsSpent,
+            }}
+          />
+          <AdminGrid label="themes" rows={rev.byDirection} />
+          <h4>Most used experiences</h4>
+          <AdminGrid label="experiences" rows={rev.topReveals} />
         </div>
       )}
 
@@ -528,16 +507,7 @@ export function AdminGrowthPanels({ token }: { token: string }) {
             {Math.ceil(med.totalBytes / 1024)} KB · {med.keepsakeLetters}{" "}
             keepsakes
           </h3>
-          <ul>
-            {med.byKind.map((k) => (
-              <li key={k.kind} className="share-row">
-                <span>
-                  <strong>{k.kind}</strong>: {k.assets} assets (
-                  {Math.ceil(k.bytes / 1024)} KB)
-                </span>
-              </li>
-            ))}
-          </ul>
+          <AdminGrid label="media" rows={med.byKind} />
         </div>
       )}
     </section>

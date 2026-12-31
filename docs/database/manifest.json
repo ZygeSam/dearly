@@ -34,7 +34,10 @@
     "202612250032_admin_experience_prices.sql",
     "202612310033_login_security.sql",
     "202612310034_flexible_credits.sql",
-    "202612310035_group_links.sql"
+    "202612310035_group_links.sql",
+    "202612310036_mail_routing.sql",
+    "202612310037_admin_console.sql",
+    "202612310038_admin_contact_labels.sql"
   ],
   "columns": [
     {
@@ -1738,6 +1741,36 @@
       "is_identity": "NO"
     },
     {
+      "table_name": "guest_networks",
+      "column_name": "owner_key",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "guest_networks",
+      "column_name": "address",
+      "data_type": "inet",
+      "character_maximum_length": null,
+      "udt_name": "inet",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "guest_networks",
+      "column_name": "seen_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
       "table_name": "letter_access_tokens",
       "column_name": "id",
       "data_type": "uuid",
@@ -2618,6 +2651,46 @@
       "is_identity": "NO"
     },
     {
+      "table_name": "mail_routes",
+      "column_name": "job",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_routes",
+      "column_name": "service",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_routes",
+      "column_name": "receipt",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_routes",
+      "column_name": "started_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
       "table_name": "mail_settings",
       "column_name": "singleton",
       "data_type": "boolean",
@@ -2633,6 +2706,106 @@
       "data_type": "timestamp with time zone",
       "character_maximum_length": null,
       "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_settings",
+      "column_name": "next_check",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_settings",
+      "column_name": "routing",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'auto'::text",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_signals",
+      "column_name": "service",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_signals",
+      "column_name": "channel",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_signals",
+      "column_name": "result",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_signals",
+      "column_name": "observed_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_signals",
+      "column_name": "attempts",
+      "data_type": "bigint",
+      "character_maximum_length": null,
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": "1",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_signals",
+      "column_name": "failures",
+      "data_type": "bigint",
+      "character_maximum_length": null,
+      "udt_name": "int8",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_signals",
+      "column_name": "last_failure",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "mail_signals",
+      "column_name": "last_reason",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
       "is_nullable": "YES",
       "column_default": null,
       "is_identity": "NO"
@@ -5565,6 +5738,11 @@
       "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
     },
     {
+      "source": "guest_networks",
+      "conname": "guest_networks_pkey",
+      "definition": "PRIMARY KEY (owner_key)"
+    },
+    {
       "source": "letter_access_tokens",
       "conname": "letter_access_tokens_letter_id_fkey",
       "definition": "FOREIGN KEY (letter_id) REFERENCES letters(id) ON DELETE CASCADE"
@@ -5860,14 +6038,29 @@
       "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
     },
     {
+      "source": "mail_routes",
+      "conname": "mail_routes_pkey",
+      "definition": "PRIMARY KEY (job)"
+    },
+    {
       "source": "mail_settings",
       "conname": "mail_settings_pkey",
       "definition": "PRIMARY KEY (singleton)"
     },
     {
       "source": "mail_settings",
+      "conname": "mail_settings_routing_check",
+      "definition": "CHECK ((routing = ANY (ARRAY['auto'::text, 'resend'::text, 'brevo'::text, 'postmark'::text, 'mailgun'::text, 'nodemailer'::text])))"
+    },
+    {
+      "source": "mail_settings",
       "conname": "mail_settings_singleton_check",
       "definition": "CHECK (singleton)"
+    },
+    {
+      "source": "mail_signals",
+      "conname": "mail_signals_pkey",
+      "definition": "PRIMARY KEY (service, channel)"
     },
     {
       "source": "media_assets",
@@ -6899,6 +7092,10 @@
       "indexdef": "CREATE UNIQUE INDEX guest_claims_pkey ON public.guest_claims USING btree (guest_key)"
     },
     {
+      "tablename": "guest_networks",
+      "indexdef": "CREATE UNIQUE INDEX guest_networks_pkey ON public.guest_networks USING btree (owner_key)"
+    },
+    {
       "tablename": "letter_access_tokens",
       "indexdef": "CREATE UNIQUE INDEX letter_access_tokens_letter_id_key ON public.letter_access_tokens USING btree (letter_id)"
     },
@@ -7043,8 +7240,16 @@
       "indexdef": "CREATE UNIQUE INDEX mail_outbox_pkey ON public.mail_outbox USING btree (id)"
     },
     {
+      "tablename": "mail_routes",
+      "indexdef": "CREATE UNIQUE INDEX mail_routes_pkey ON public.mail_routes USING btree (job)"
+    },
+    {
       "tablename": "mail_settings",
       "indexdef": "CREATE UNIQUE INDEX mail_settings_pkey ON public.mail_settings USING btree (singleton)"
+    },
+    {
+      "tablename": "mail_signals",
+      "indexdef": "CREATE UNIQUE INDEX mail_signals_pkey ON public.mail_signals USING btree (service, channel)"
     },
     {
       "tablename": "media_assets",
@@ -7457,6 +7662,16 @@
       "security_definer": false
     },
     {
+      "proname": "app_console_v37",
+      "arguments": "p_admin uuid, p_payload jsonb",
+      "security_definer": true
+    },
+    {
+      "proname": "app_contact_labels_v38",
+      "arguments": "p_admin uuid, p_payload jsonb",
+      "security_definer": true
+    },
+    {
       "proname": "app_credit_usage_v9",
       "arguments": "p_owner text, p_limit integer, p_trial_owner text",
       "security_definer": false
@@ -7523,6 +7738,11 @@
     },
     {
       "proname": "app_mail_images_v17",
+      "arguments": "p_action text, p_payload jsonb",
+      "security_definer": true
+    },
+    {
+      "proname": "app_mail_routing_v36",
       "arguments": "p_action text, p_payload jsonb",
       "security_definer": true
     },
@@ -7899,6 +8119,10 @@
       "rowsecurity": true
     },
     {
+      "tablename": "guest_networks",
+      "rowsecurity": true
+    },
+    {
       "tablename": "letter_access_tokens",
       "rowsecurity": true
     },
@@ -7947,7 +8171,15 @@
       "rowsecurity": true
     },
     {
+      "tablename": "mail_routes",
+      "rowsecurity": true
+    },
+    {
       "tablename": "mail_settings",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "mail_signals",
       "rowsecurity": true
     },
     {

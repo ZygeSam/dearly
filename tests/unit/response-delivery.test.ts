@@ -6,8 +6,8 @@ const { rpc, send, push } = vi.hoisted(() => ({
 }));
 vi.mock("web-push", () => ({ sendNotification: push, WebPushError: Error }));
 vi.mock("@/shared/infrastructure/database", () => ({ rpc }));
-vi.mock("@/modules/notifications/infrastructure/resend", () => ({
-  resendEmail: () => ({ send }),
+vi.mock("@/composition/notifications", () => ({
+  router: { enabled:true,send },
 }));
 afterEach(() => {
   vi.unstubAllEnvs();

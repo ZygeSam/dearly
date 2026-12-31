@@ -1,3 +1,4 @@
+import { consoleCall } from "@/composition/admin";
 import { clearExpiredImages } from "@/composition/mail-images";
 import { deliverResponses } from "@/composition/response-alerts";
 import { processMail } from "@/composition/notifications";
@@ -12,15 +13,24 @@ export const POST = api(async (req) => {
   if (!equal(req.headers.get("authorization") || "", "Bearer " + secret))
     throw new ApiError(401, "unauthorized");
   const stats = await lifecycle.run();
-  const [responses, mail, cleanup, riskCleanup, referralMaturity] =
-    await Promise.allSettled([
-      deliverResponses(),
-      processMail?.(),
-      clearExpiredImages(),
-      riskAdmin.cleanup(),
-      referralsEnabled() ? referrals.mature() : Promise.resolve(null),
-    ]);
+
+  const [
+    responses,
+    mail,
+    cleanup,
+    riskCleanup,
+    referralMaturity,
+    networkCleanup,
+  ] = await Promise.allSettled([
+    deliverResponses(),
+    processMail?.(),
+    clearExpiredImages(),
+    riskAdmin.cleanup(),
+    referralsEnabled() ? referrals.mature() : Promise.resolve(null),
+    consoleCall(null, { section: "cleanup" }),
+  ]);
   const failed =
+    networkCleanup.status === "rejected" ||
     responses.status === "rejected" ||
     mail.status === "rejected" ||
     (mail.value?.statusUnavailable ?? 0) > 0 ||

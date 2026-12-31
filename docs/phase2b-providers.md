@@ -21,6 +21,8 @@ Use PostgreSQL client tools with separate libpq service profiles, a protected wo
 
 ## Phase 2B.2 ? Transactional email
 
+See [email routing and monitoring](mail-routing.md) for the current multi-provider setup after migration 036.
+
 Apply [migration 008](../supabase/migrations/202612240008_member_mail.sql) after 007. The queue starts disabled. Configure EMAIL_PROVIDER=resend, RESEND_API_KEY and EMAIL_FROM on the server. Keep the existing authenticated POST /api/jobs schedule running once per minute. Restart the server after configuration changes. Use an isolated staging database and controlled inboxes for the first delivery check.
 
 The database owner can start queueing new events with this statement.
@@ -34,7 +36,7 @@ Set enabled_since to null to pause new events and claims. An in-flight send may 
 - One welcome for a newly verified identity opening its first session within 24 hours of confirmation. Existing users confirmed before activation are excluded.
 - One receipt or refund notice per member purchase status transition, deduplicated by purchase and event type. Guest checkout addresses are not retained. Trial plan selection does not create a purchase.
 - Recipients come from the current verified account. No letter text, links, passwords or verification codes enter the outbox. Supabase continues to handle authentication mail.
-- Each job run handles up to two operations. The worker leases each row for two minutes. It retries uncertain sends up to five total attempts with the same key. After acceptance it polls provider status up to twelve times without resending. Backoff doubles from one minute to one hour. The queue stops processing events after twelve hours.
+- Each job run handles up to two operations. The worker leases each row for two minutes. It retries definite failures up to five total attempts and holds ambiguous sends for review. After Resend acceptance it polls delivery status up to twelve times without resending. Backoff doubles from one minute to one hour. The queue stops processing events after twelve hours.
 - Review unconfirmed, bounced and failed events before intervention. Check the existing provider message first to avoid duplicates. Delivery means the provider reported delivery or subsequent engagement. It does not prove readership.
 
 Use a privileged SQL session for aggregate monitoring.

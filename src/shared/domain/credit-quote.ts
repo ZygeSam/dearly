@@ -14,11 +14,14 @@ export function creditPacks(items: CatalogueItem[], currency: string) {
     .sort((a, b) => a.credits! - b.credits! || a.amountMinor - b.amountMinor)
     .filter((p, i, a) => !i || a[i - 1].credits !== p.credits);
 }
-export function quote(packs: CatalogueItem[], qty: number) {
+export function quote<T extends Pick<CatalogueItem, "credits" | "amountMinor">>(
+  packs: T[],
+  qty: number,
+) {
   if (!Number.isInteger(qty) || qty < 10 || qty > maxCredits || !packs.length)
     return;
   let low = packs[0],
-    high: CatalogueItem | undefined;
+    high: T | undefined;
   for (const p of packs) {
     if (p.credits! <= qty) low = p;
     else {

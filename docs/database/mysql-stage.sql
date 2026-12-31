@@ -241,6 +241,12 @@ CREATE TABLE `stage_guest_claims` (
   `letter_count` int NOT NULL
 );
 
+CREATE TABLE `stage_guest_networks` (
+  `owner_key` longtext NOT NULL,
+  `address` varchar(50) NOT NULL,
+  `seen_at` datetime(6) NOT NULL
+);
+
 CREATE TABLE `stage_letter_access_tokens` (
   `id` char(36) NOT NULL,
   `letter_id` char(36) NOT NULL,
@@ -365,9 +371,29 @@ CREATE TABLE `stage_mail_outbox` (
   `updated_at` datetime(6) NOT NULL
 );
 
+CREATE TABLE `stage_mail_routes` (
+  `job` longtext NOT NULL,
+  `service` longtext NOT NULL,
+  `receipt` longtext,
+  `started_at` datetime(6) NOT NULL
+);
+
 CREATE TABLE `stage_mail_settings` (
   `singleton` tinyint(1) NOT NULL,
-  `enabled_since` datetime(6)
+  `enabled_since` datetime(6),
+  `next_check` datetime(6),
+  `routing` longtext NOT NULL
+);
+
+CREATE TABLE `stage_mail_signals` (
+  `service` longtext NOT NULL,
+  `channel` longtext NOT NULL,
+  `result` longtext NOT NULL,
+  `observed_at` datetime(6) NOT NULL,
+  `attempts` bigint NOT NULL,
+  `failures` bigint NOT NULL,
+  `last_failure` datetime(6),
+  `last_reason` longtext
 );
 
 CREATE TABLE `stage_media_assets` (

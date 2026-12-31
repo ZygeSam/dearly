@@ -7,22 +7,19 @@ import {
 } from "@/modules/notifications/public";
 import { createWebPushProvider } from "@/modules/notifications/infrastructure/webpush";
 import { responseAlertQueue } from "@/modules/notifications/infrastructure/response-queue";
-import { resendEmail } from "@/modules/notifications/infrastructure/resend";
+import { router } from "./notifications";
 import { responsesEnabled } from "@/shared/infrastructure/responses";
 
 const {
   VAPID_PUBLIC_KEY,
   VAPID_PRIVATE_KEY,
   VAPID_SUBJECT,
-  RESEND_API_KEY,
+
   EMAIL_FROM,
 } = process.env;
 
 const testInbox =
-  process.env.APP_ENV !== "production" &&
-  process.env.EMAIL_PROVIDER === "resend" &&
-  RESEND_API_KEY &&
-  EMAIL_FROM
+  process.env.APP_ENV !== "production" && router.enabled && EMAIL_FROM
     ? process.env.RESEND_TEST_INBOX?.trim().toLowerCase()
     : undefined;
 
@@ -36,10 +33,7 @@ const pushProvider = createWebPushProvider(
     : null,
 );
 
-const emailProvider =
-  RESEND_API_KEY && EMAIL_FROM
-    ? resendEmail(RESEND_API_KEY, EMAIL_FROM)
-    : null;
+const emailProvider = router.enabled ? router : null;
 
 const service = createResponseAlertService({
   queue: responseAlertQueue,
@@ -51,10 +45,11 @@ const service = createResponseAlertService({
 });
 
 export { validPushEndpoint };
-export const deviceSettings = (action: string, owner: string, payload: object) =>
-  service.deviceSettings(action, owner, payload);
-export const deliverResponses = () => service.deliverResponses();
-export const testDevice = (
+export const deviceSettings = (
+  action: string,
   owner: string,
-  subscription: PushSubscriptionData,
-) => service.testDevice(owner, subscription);
+  payload: object,
+) => service.deviceSettings(action, owner, payload);
+export const deliverResponses = () => service.deliverResponses();
+export const testDevice = (owner: string, subscription: PushSubscriptionData) =>
+  service.testDevice(owner, subscription);

@@ -241,6 +241,12 @@ CREATE TABLE "stage_guest_claims" (
   "letter_count" integer NOT NULL
 );
 
+CREATE TABLE "stage_guest_networks" (
+  "owner_key" text NOT NULL,
+  "address" inet NOT NULL,
+  "seen_at" timestamptz NOT NULL
+);
+
 CREATE TABLE "stage_letter_access_tokens" (
   "id" uuid NOT NULL,
   "letter_id" uuid NOT NULL,
@@ -365,9 +371,29 @@ CREATE TABLE "stage_mail_outbox" (
   "updated_at" timestamptz NOT NULL
 );
 
+CREATE TABLE "stage_mail_routes" (
+  "job" text NOT NULL,
+  "service" text NOT NULL,
+  "receipt" text,
+  "started_at" timestamptz NOT NULL
+);
+
 CREATE TABLE "stage_mail_settings" (
   "singleton" boolean NOT NULL,
-  "enabled_since" timestamptz
+  "enabled_since" timestamptz,
+  "next_check" timestamptz,
+  "routing" text NOT NULL
+);
+
+CREATE TABLE "stage_mail_signals" (
+  "service" text NOT NULL,
+  "channel" text NOT NULL,
+  "result" text NOT NULL,
+  "observed_at" timestamptz NOT NULL,
+  "attempts" bigint NOT NULL,
+  "failures" bigint NOT NULL,
+  "last_failure" timestamptz,
+  "last_reason" text
 );
 
 CREATE TABLE "stage_media_assets" (

@@ -241,6 +241,12 @@ CREATE TABLE "stage_guest_claims" (
   "letter_count" number(10) NOT NULL
 );
 
+CREATE TABLE "stage_guest_networks" (
+  "owner_key" clob,
+  "address" varchar2(50) NOT NULL,
+  "seen_at" timestamp(6) with time zone NOT NULL
+);
+
 CREATE TABLE "stage_letter_access_tokens" (
   "id" varchar2(36) NOT NULL,
   "letter_id" varchar2(36) NOT NULL,
@@ -365,9 +371,29 @@ CREATE TABLE "stage_mail_outbox" (
   "updated_at" timestamp(6) with time zone NOT NULL
 );
 
+CREATE TABLE "stage_mail_routes" (
+  "job" clob,
+  "service" clob,
+  "receipt" clob,
+  "started_at" timestamp(6) with time zone NOT NULL
+);
+
 CREATE TABLE "stage_mail_settings" (
   "singleton" number(1) NOT NULL,
-  "enabled_since" timestamp(6) with time zone
+  "enabled_since" timestamp(6) with time zone,
+  "next_check" timestamp(6) with time zone,
+  "routing" clob
+);
+
+CREATE TABLE "stage_mail_signals" (
+  "service" clob,
+  "channel" clob,
+  "result" clob,
+  "observed_at" timestamp(6) with time zone NOT NULL,
+  "attempts" number(19) NOT NULL,
+  "failures" number(19) NOT NULL,
+  "last_failure" timestamp(6) with time zone,
+  "last_reason" clob
 );
 
 CREATE TABLE "stage_media_assets" (

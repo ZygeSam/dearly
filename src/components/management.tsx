@@ -1,4 +1,6 @@
 "use client";
+import { AdminGrid } from "./admin-grid";
+
 import { useState, type FormEvent } from "react";
 import { type Data, type Row, serialize, reconcile } from "./statement";
 import s from "./finance.module.css";
@@ -462,31 +464,15 @@ export function Management({ token }: { token: string }) {
                   {label(k)} ({rows.length})
                 </h3>
                 <div className={s.scroll}>
-                  <table>
-                    <thead>
-                      <tr>
-                        {Object.keys(rows[0] ?? {}).map((col) => (
-                          <th key={col}>{label(col.replace("_minor", ""))}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {rows.map((r, i) => (
-                        <tr key={i}>
-                          {Object.keys(rows[0]).map((col) => (
-                            <td key={col}>
-                              {col.endsWith("_minor") && r[col] != null
-                                ? format(
-                                    Number(r[col]),
-                                    String(r.currency ?? currency),
-                                  )
-                                : String(r[col] ?? "-")}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                  <AdminGrid
+                    label={label(k)}
+                    rows={rows}
+                    format={(col, r) =>
+                      col.endsWith("_minor") && r[col] != null
+                        ? format(Number(r[col]), String(r.currency ?? currency))
+                        : undefined
+                    }
+                  />
                 </div>
               </div>
             ))}

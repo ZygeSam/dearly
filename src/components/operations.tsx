@@ -1,6 +1,18 @@
 "use client";
-import { useState, useEffect, type ReactNode } from "react";
+import { AdminGrid } from "./admin-grid";
+
+import { AdminAurora } from "./admin-aurora";
+import { Records, Transition, Alerts } from "./admin-records";
+import { useRef, useState, useEffect, type ReactNode } from "react";
 import {
+  Landmark,
+  SlidersHorizontal,
+  Send,
+  Handshake,
+  Building2,
+  Sparkles,
+  Images,
+  ShieldAlert,
   LayoutDashboard,
   Users,
   UserRound,
@@ -12,9 +24,6 @@ import {
   ShieldCheck,
   RotateCw,
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
-  Search,
 } from "lucide-react";
 import s from "./operations.module.css";
 const tabs = [
@@ -24,8 +33,16 @@ const tabs = [
   ["letters", "Letters", Mail],
   ["payments", "Payments", WalletCards],
   ["responses", "Responses", MessagesSquare],
+  ["finance", "Finance", Landmark],
+  ["management", "Reports & rules", SlidersHorizontal],
+  ["referrals", "Ambassadors", Handshake],
+  ["groups", "Groups & teams", Building2],
+  ["reveals", "Experiences", Sparkles],
+  ["media", "Media", Images],
+  ["email", "Email delivery", Send],
+  ["risk", "Risk & fraud", ShieldAlert],
   ["audit", "Audit log", ScrollText],
-  ["plans", "Plans & points", Settings2],
+  ["plans", "Plans & credits", Settings2],
   ["review", "Moderation", ShieldCheck],
 ] as const;
 export type Section = (typeof tabs)[number][0];
@@ -147,7 +164,7 @@ function Overview({
     [
       "Plans purchased",
       num(r.packs),
-      num(r.buyers) + " distinct paying accounts or guests",
+      num(r.buyers) + " unique buyers",
       "payments",
     ],
     [
@@ -169,14 +186,9 @@ function Overview({
       "Browsers with unclaimed letters",
       "guests",
     ],
+    ["Purchased credits", num(r.outstanding), "Available now", "payments"],
     [
-      "Purchased balance",
-      num(r.outstanding),
-      "Points available now",
-      "payments",
-    ],
-    [
-      "Promotional balance",
+      "Promotional credits",
       num(r.promoBalance),
       "Unspent and unexpired now",
       "members",
@@ -185,8 +197,9 @@ function Overview({
   return (
     <>
       <div className={s.cards}>
-        {metrics.map(([label, value, detail, target]) => (
+        {metrics.slice(0, 4).map(([label, value, detail, target], i) => (
           <button key={label} onClick={() => go(target)}>
+            {i === 0 && <AdminAurora />}
             <span>
               {label}
               <ArrowUpRight size={15} />
@@ -199,7 +212,10 @@ function Overview({
       <div className={s.columns}>
         <section className={s.panel}>
           <h3>Publishing & sales</h3>
-          <p>Last {r.daily.length} days · Lagos time</p>
+          <p>
+            Red indicates a daily decline. Last {r.daily.length} days · Lagos
+            time
+          </p>
           <div className={s.legend}>
             <span>Letters</span>
             <span>Paid orders</span>
@@ -218,11 +234,29 @@ function Overview({
                 }
               >
                 <div>
-                  <i style={{ height: (d.letters * 100) / max + "%" }} />
-                  <i style={{ height: (d.purchases * 100) / max + "%" }} />
+                  <i
+                    style={{
+                      background:
+                        i > 0 && d.letters < r.daily[i - 1].letters
+                          ? "#c02f40"
+                          : undefined,
+                      height: (d.letters * 100) / max + "%",
+                    }}
+                  />
+                  <i
+                    style={{
+                      background:
+                        i > 0 && d.purchases < r.daily[i - 1].purchases
+                          ? "#c02f40"
+                          : undefined,
+                      height: (d.purchases * 100) / max + "%",
+                    }}
+                  />
                 </div>
                 <small>
-                  {i % 2 === 0 || r.daily.length === 7 ? d.day.slice(-2) : ""}
+                  {i % Math.max(1, Math.ceil(r.daily.length / 15)) === 0
+                    ? d.day.slice(-2)
+                    : ""}
                 </small>
               </div>
             ))}
@@ -242,10 +276,16 @@ function Overview({
             Pending payments <b>{r.pending} ›</b>
           </button>
           <button className={s.line} onClick={() => go("payments")}>
-            Failed or abandoned <b>{r.failed} ›</b>
+            Failed or abandoned{" "}
+            <b style={{ color: r.failed ? "#bb2438" : undefined }}>
+              {r.failed} ›
+            </b>
           </button>
           <button className={s.line} onClick={() => go("payments")}>
-            Refunds, reversals or disputes <b>{r.refunded} ›</b>
+            Refunds, reversals or disputes{" "}
+            <b style={{ color: r.refunded ? "#bb2438" : undefined }}>
+              {r.refunded} ›
+            </b>
           </button>
           <button className={s.line} onClick={() => go("review")}>
             Open reports now <b>{r.openReports + r.reported} ›</b>
@@ -295,45 +335,37 @@ function Overview({
           separately.
         </p>
       </section>
+      <div className={s.secondary}>
+        {metrics.slice(4).map(([label, value, detail, target]) => (
+          <button key={label} onClick={() => go(target)}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+            <small>{detail}</small>
+          </button>
+        ))}
+      </div>
       <section className={s.panel}>
         <h3>Most purchased plans</h3>
         {!r.sales.length ? (
           <p>No completed purchases. Pending orders are excluded.</p>
         ) : (
           <div className={s.scroll}>
-            <table>
-              <thead>
-                <tr>
-                  {[
-                    "Plan",
-                    "Orders",
-                    "Buyers",
-                    "Points sold",
-                    "Paid revenue",
-                  ].map((k) => (
-                    <th key={k}>{k}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {r.sales.map((x) => (
-                  <tr key={x.plan + x.currency}>
-                    <td>
-                      <button
-                        className="link-button"
-                        onClick={() => go("payments", x.plan)}
-                      >
-                        {name(x.plan)}
-                      </button>
-                    </td>
-                    <td>{x.purchases}</td>
-                    <td>{x.buyers}</td>
-                    <td>{x.points}</td>
-                    <td>{money(x.amount, x.currency)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <AdminGrid
+              rows={r.sales}
+              label="Plan sales"
+              format={(k, x) =>
+                k === "plan" ? (
+                  <button
+                    className="link-button"
+                    onClick={() => go("payments", x.plan)}
+                  >
+                    {name(x.plan)}
+                  </button>
+                ) : k === "amount" ? (
+                  money(x.amount, x.currency)
+                ) : undefined
+              }
+            />
           </div>
         )}
         <p>
@@ -382,7 +414,13 @@ function order(k: string) {
   const i = [
     "time",
     "email",
+    "login_status",
+    "locked_until",
+    "ip_address",
     "guest",
+    "member_email",
+    "buyer",
+    "creator",
     "action",
     "actor",
     "entity",
@@ -396,8 +434,7 @@ function order(k: string) {
     "letters",
     "published",
     "purchases",
-    "buyer",
-    "creator",
+
     "responses",
     "verified",
     "first_seen",
@@ -424,12 +461,18 @@ function cell(k: string, v: Row[string], row: Row) {
   return String(v);
 }
 export function Operations({
+  canAward = false,
+  revision = 0,
   token,
   section,
   select,
   children,
   refresh,
+  full,
 }: {
+  canAward?: boolean;
+  revision?: number;
+  full: boolean;
   token: string;
   section: Section;
   select: (s: Section) => void;
@@ -438,67 +481,126 @@ export function Operations({
 }) {
   const [days, period] = useState("30"),
     [query, search] = useState(""),
-    [page, turn] = useState(0),
     [tick, reload] = useState(0),
     [error, fail] = useState(""),
     [result, set] = useState<{ key: string; report?: Report; rows?: Row[] }>();
   const directory = section === "members" || section === "guests",
-    tools = section === "plans" || section === "review";
+    tools =
+      !full ||
+      ![
+        "overview",
+        "members",
+        "guests",
+        "letters",
+        "payments",
+        "responses",
+        "audit",
+      ].includes(section);
+  const available = tabs.filter(
+    ([id]) =>
+      full ||
+      ![
+        "overview",
+        "members",
+        "guests",
+        "responses",
+        "audit",
+        "email",
+      ].includes(id),
+  );
+  const view = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const el = view.current;
+    if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let active = true,
+      stop = () => {};
+    void import("gsap")
+      .then(({ gsap }) => {
+        if (!active) return;
+        const tween = gsap.fromTo(
+          el,
+          { opacity: 0.55, y: 10 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.54,
+            ease: "power3.out",
+            clearProps: "opacity,transform",
+          },
+        );
+        stop = () => {
+          tween.kill();
+        };
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      stop();
+    };
+  }, [section]);
   const params = new URLSearchParams({
     section,
     days: directory ? "0" : days,
-    q: query,
-    page: String(page),
+    q: "",
+    page: "0",
   }).toString();
   const key = params + ":" + tick;
   useEffect(() => {
-    if (tools) return;
+    if (tools || section !== "overview") return;
     const controller = new AbortController();
-    const timer = setTimeout(
-      async () => {
-        try {
-          const response = await fetch("/api/admin?" + params, {
-            headers: { Authorization: "Bearer " + token },
-            cache: "no-store",
-            signal: controller.signal,
-          });
-          if (!response.ok) throw Error();
-          const data = await response.json();
-          if (!controller.signal.aborted) {
-            fail("");
-            set(
-              section === "overview"
-                ? { key, report: data }
-                : { key, rows: data.rows },
-            );
-          }
-        } catch {
-          if (!controller.signal.aborted)
-            fail("Unable to load this report. Refresh or sign in again.");
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/admin?" + params, {
+          headers: { Authorization: "Bearer " + token },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (!controller.signal.aborted) {
+          fail("");
+          set({ key, report: data });
         }
-      },
-      query ? 230 : 0,
-    );
+      } catch {
+        if (!controller.signal.aborted)
+          fail("Unable to load this report. Refresh or sign in again.");
+      }
+    }, 0);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [token, params, key, section, tools, query]);
+  }, [token, params, key, section, tools]);
   function go(v: Section, q = "") {
     search(q);
-    turn(0);
+
     fail("");
     select(v);
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      if ((view.current?.getBoundingClientRect().top ?? 0) < 0)
+        view.current?.scrollIntoView({ block: "start" });
+    });
   }
   const current = result?.key === key ? result : undefined;
-  const rows = current?.rows;
-  const columns = Object.keys(rows?.[0] ?? {}).sort(
-    (a, b) => order(a) - order(b),
-  );
   return (
     <div className={s.shell}>
+      <Transition key={section} />
       <nav className={s.nav} aria-label="Admin sections">
-        {tabs.map(([id, label, Icon]) => (
+        <span className={s.navTitle}>Workspace</span>
+        <select
+          aria-label="Admin section"
+          value={section}
+          onChange={(e) => go(e.target.value as Section)}
+        >
+          {available.map(([id, label]) => (
+            <option key={id} value={id}>
+              {label}
+            </option>
+          ))}
+        </select>
+        {available.map(([id, label, Icon]) => (
           <button
             key={id}
             aria-current={id === section ? "page" : undefined}
@@ -509,16 +611,18 @@ export function Operations({
           </button>
         ))}
       </nav>
-      <div className={s.content}>
+      <div className={s.content} ref={view}>
+        {full && <Alerts token={token} open={() => go("risk")} />}
         <div className={s.toolbar}>
-          <h2>{tabs.find((t) => t[0] === section)?.[1]}</h2>
+          <h2 ref={heading} tabIndex={-1}>
+            {tabs.find((t) => t[0] === section)?.[1]}
+          </h2>
           {!directory && !tools && (
             <select
               aria-label="Reporting period"
               value={days}
               onChange={(e) => {
                 period(e.target.value);
-                turn(0);
               }}
             >
               <option value="7">Last 7 days</option>
@@ -527,84 +631,46 @@ export function Operations({
               <option value="0">All time</option>
             </select>
           )}
-          <button
-            className="btn btn-secondary btn-small"
-            onClick={() => {
-              fail("");
-              reload((n) => n + 1);
-              void refresh().catch(() => fail("Sign in again to refresh."));
-            }}
-          >
-            <RotateCw size={14} /> Refresh
-          </button>
+          {(!tools ||
+            ["review", "letters", "payments", "plans"].includes(section)) && (
+            <button
+              className="btn btn-secondary btn-small"
+              onClick={() => {
+                fail("");
+                reload((n) => n + 1);
+                void refresh().catch(() => fail("Sign in again to refresh."));
+              }}
+            >
+              <RotateCw size={14} /> Refresh
+            </button>
+          )}
         </div>
-        {notes[section] && <p>{notes[section]}</p>}
+        {!tools && notes[section] && <p>{notes[section]}</p>}
         {section === "responses" && (
           <a className="link-button" href="/dashboard#responses">
             My private inbox →
           </a>
         )}
-        {!tools && section !== "overview" && (
-          <label className={s.search}>
-            <Search size={17} />
-            <input
-              type="search"
-              aria-label="Search records"
-              maxLength={100}
-              placeholder="Search records"
-              value={query}
-              onChange={(e) => {
-                search(e.target.value);
-                turn(0);
-              }}
-            />
-          </label>
-        )}
         {error ? (
           <p role="alert">{error}</p>
-        ) : !tools && !current ? (
-          <p role="status">Loading report…</p>
+        ) : !tools && section === "overview" && !current ? (
+          <div className={s.loading} role="status">
+            Loading report...
+          </div>
         ) : null}
         {current?.report && <Overview r={current.report} go={go} />}
-        {rows && (
-          <section className={s.panel}>
-            {rows.length ? (
-              <div className={s.scroll}>
-                <table>
-                  <thead>
-                    <tr>
-                      {columns.map((k) => (
-                        <th key={k}>{name(k)}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.slice(0, 25).map((row, i) => (
-                      <tr key={i}>
-                        {columns.map((k) => (
-                          <td key={k}>{cell(k, row[k], row)}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p>No matching records.</p>
-            )}
-            <div className={s.pages}>
-              <button disabled={!page} onClick={() => turn(page - 1)}>
-                <ChevronLeft size={16} /> Previous
-              </button>
-              Page {page + 1}
-              <button
-                disabled={rows.length <= 25}
-                onClick={() => turn(page + 1)}
-              >
-                Next <ChevronRight size={16} />
-              </button>
-            </div>
-          </section>
+        {((!tools && section !== "overview") || section === "plans") && (
+          <Records
+            key={[section, days, tick, revision, query].join("-")}
+            section={section === "plans" ? "catalogue" : section}
+            days={directory ? 0 : Number(days)}
+            token={token}
+            initial={query}
+            order={order}
+            cell={cell}
+            canAward={canAward}
+            refresh={refresh}
+          />
         )}
         {children}
       </div>

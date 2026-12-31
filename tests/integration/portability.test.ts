@@ -4,6 +4,7 @@ import { createLocalDb } from "@/shared/infrastructure/database";
 
 const types: Record<string, string[]> = {
   "character varying": ["text", "longtext", "nvarchar(max)", "clob"],
+  inet: ["inet", "varchar(50)", "varchar(50)", "varchar2(50)"],
   uuid: ["uuid", "char(36)", "uniqueidentifier", "varchar2(36)"],
   text: ["text", "longtext", "nvarchar(max)", "clob"],
   "timestamp with time zone": [

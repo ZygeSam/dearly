@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { api, reply } from "@/lib/http";
 import { json, originGuard, rate } from "@/lib/security";
-import { requireAdmin } from "@/composition/admin";
+import { identifiedReport, requireAdmin } from "@/composition/admin";
 import { referrals, referralsEnabled } from "@/composition/referrals";
 import { DomainError } from "@/shared/domain/errors";
 
@@ -27,7 +27,7 @@ export const GET = api(async (req) => {
   if (!referralsEnabled()) throw new DomainError("not_found");
   await rate(req, "admin-referrals", 60);
   const admin = await requireAdmin(req);
-  return reply(await referrals.adminList(admin));
+  return reply(await identifiedReport(admin, await referrals.adminList(admin)));
 });
 
 export const POST = api(async (req) => {
@@ -38,7 +38,12 @@ export const POST = api(async (req) => {
   const data = postSchema.parse(await json(req));
   if (data.action === "process_payout") {
     return reply(
-      await referrals.processPayout(admin, data.id, data.status, data.reference),
+      await referrals.processPayout(
+        admin,
+        data.id,
+        data.status,
+        data.reference,
+      ),
     );
   }
   if (data.action === "admin_status") {

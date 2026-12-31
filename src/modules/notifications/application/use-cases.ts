@@ -1,5 +1,6 @@
 import { DomainError } from "@/shared/domain/errors";
 import {
+  normalizeTrackingOrigin,
   validPushEndpoint,
   type DeviceAlertSettings,
   type EmailMessage,
@@ -25,6 +26,7 @@ function escapeHtml(value: string) {
 }
 
 export function renderMail(job: OutboxJob, imageUrl?: string): EmailMessage {
+  let formatted = "";
   let subject = "Welcome to Dearly";
   let body =
     "Your account is ready. Open My letters to start a new letter or move guest letters from the browser where you wrote them.";
@@ -39,6 +41,7 @@ export function renderMail(job: OutboxJob, imageUrl?: string): EmailMessage {
     const amount = format.format(
       job.amount / 10 ** (format.resolvedOptions().maximumFractionDigits ?? 2),
     );
+    formatted = amount;
     const paid = job.kind === "paid";
     subject = paid ? "Your Dearly payment receipt" : "Your Dearly refund";
     body =
@@ -48,23 +51,59 @@ export function renderMail(job: OutboxJob, imageUrl?: string): EmailMessage {
       job.purchaseId +
       ".";
   }
+  const financial = job.kind === "paid" || job.kind === "refunded";
+  const title =
+    job.kind === "welcome"
+      ? "A little kindness starts here."
+      : job.kind === "response"
+        ? "Someone wrote back."
+        : job.kind === "paid"
+          ? "Payment received"
+          : "Refund processed";
+  const action =
+    job.kind === "welcome"
+      ? "Write a letter"
+      : job.kind === "response"
+        ? "Read my response"
+        : "View order history";
+  const origin = normalizeTrackingOrigin(
+    process.env.APP_BASE_URL,
+    process.env.NODE_ENV,
+    process.env.APP_ENV,
+  );
+  const url = origin
+    ? origin +
+      (financial
+        ? "/dashboard#orders"
+        : job.kind === "welcome"
+          ? "/create"
+          : "/dashboard")
+    : "";
+  const summary = financial
+    ? `<div style="padding:20px;background:#f8f5ed;border-radius:14px;margin:22px 0"><div style="font-size:14px;color:#556452">${job.kind === "paid" ? "Amount paid" : "Amount refunded"}</div><strong style="display:block;font:700 27px Georgia,serif;margin:6px 0 16px">${escapeHtml(formatted)}</strong><div style="font-size:14px;color:#556452">Order reference</div><div style="font-size:14px;overflow-wrap:anywhere;word-break:break-all">${escapeHtml(job.purchaseId)}</div></div>`
+    : "";
   return {
     id: "dearly-mail-" + job.id,
     to: job.to,
     subject,
-    text: subject + "\n\n" + body + "\n\nDearly",
-    html:
-      '<main style="font:16px/1.6 Georgia,serif;color:#15483b"><h1>' +
-      escapeHtml(subject) +
-      "</h1><p>" +
-      escapeHtml(body) +
-      "</p><p>Dearly</p>" +
-      (imageUrl
-        ? '<small>You enabled email image measurement. Change this in My letters.</small><img alt="" width="1" height="1" aria-hidden="true" src="' +
-          escapeHtml(imageUrl) +
-          '" />'
-        : "") +
-      "</main>",
+    text:
+      subject +
+      "\n\n" +
+      body +
+      (url ? "\n\n" + action + ": " + url : "") +
+      "\n\nDearly",
+    html: `<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>${escapeHtml(subject)}</title></head>
+<body style="margin:0;background:#f8f5ed;font:16px/1.65 Arial,sans-serif;color:#193e33">
+<div style="display:none;max-height:0;overflow:hidden">${title}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f8f5ed"><tr><td align="center" style="padding:26px 12px">
+<table role="presentation" cellspacing="0" cellpadding="0" width="100%" style="max-width:560px;background:#fffefa;border:1px solid #e4ded0;border-radius:22px">
+<tr><td style="background:#184a3b;border-radius:22px 22px 0 0;padding:24px 28px;color:#fffaf0;font:bold 32px Georgia,serif;letter-spacing:-1px">dearly<span style="color:#eac889">.</span></td></tr>
+<tr><td style="padding:30px 26px;text-align:left"><h1 style="font:normal 32px/1.16 Georgia,serif;margin:0 0 16px;color:#10392e">${title}</h1>
+<p style="margin:0 0 20px">${financial ? (job.kind === "paid" ? "Thank you for your purchase. Keep this receipt for your records." : "Your refund has been processed. Your bank may take some time to show it.") : escapeHtml(body)}</p>${summary}
+${url ? `<a href="${escapeHtml(url)}" style="display:inline-block;background:#184a3b;color:#ffffff;padding:13px 23px;font-weight:bold;text-decoration:none;border-radius:28px">${action}</a>` : ""}
+<p style="margin:28px 0 0;color:#53655d;font:italic 18px Georgia,serif">With warmth,<br>Dearly</p></td></tr>
+<tr><td style="padding:18px 26px;border-top:1px solid #e4ded0;font:13px/1.6 Arial,sans-serif;color:#53655d;text-align:left">This is a private account notification. Dearly will never ask you to send a password by email.
+${imageUrl ? `<br>You enabled email image measurement. Change this in My letters.<img alt="" width="1" height="1" aria-hidden="true" src="${escapeHtml(imageUrl)}" />` : ""}</td></tr></table></td></tr></table></body></html>`,
   };
 }
 
@@ -119,6 +158,7 @@ export function createMailWorker(
           const sent = await adapter.send(renderMail(job, imageUrl));
           result.outcome = "accepted";
           result.messageId = sent.providerMessageId;
+          if (sent.service) result.service = sent.service;
         }
       } catch {
         if (job.messageId) stats.statusUnavailable++;

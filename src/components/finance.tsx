@@ -1,4 +1,6 @@
 "use client";
+import { AdminGrid } from "./admin-grid";
+
 import { useState } from "react";
 import styles from "./finance.module.css";
 type Row = Record<string, string | number | boolean | null>;
@@ -41,28 +43,16 @@ function Rows({ rows, currency }: { rows: Row[]; currency?: string }) {
   );
   return (
     <div className={styles.scroll}>
-      <table>
-        <thead>
-          <tr>
-            {keys.map((k) => (
-              <th key={k}>{title(k)}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i}>
-              {keys.map((k) => (
-                <td key={k}>
-                  {k.endsWith("_minor") && typeof r[k] === "number"
-                    ? money(r[k], String(r.currency ?? currency))
-                    : String(r[k] ?? "-")}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <AdminGrid
+        label="Financial records"
+        rows={rows}
+        columns={keys}
+        format={(k, r) =>
+          k.endsWith("_minor") && typeof r[k] === "number"
+            ? money(r[k], String(r.currency ?? currency))
+            : undefined
+        }
+      />
     </div>
   );
 }
@@ -186,11 +176,27 @@ export function Finance({ token }: { token: string }) {
             }).map(([label, n]) => (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd>{money(n, currency)}</dd>
+                <dd
+                  style={{
+                    color:
+                      n < 0 || (label === "Refunds" && n > 0)
+                        ? "#b22335"
+                        : undefined,
+                  }}
+                >
+                  {money(n, currency)}
+                </dd>
               </div>
             ))}
           </dl>
-          <p>
+          <p
+            style={{
+              color:
+                report.revenue && report.profit / report.revenue < 0
+                  ? "#b22335"
+                  : undefined,
+            }}
+          >
             Operating margin{" "}
             {report.revenue
               ? new Intl.NumberFormat("en", {

@@ -1,8 +1,12 @@
 "use client";
+import { AdminGrid } from "./admin-grid";
+
 import { useState, useEffect, useCallback } from "react";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { Eye, EyeOff, ShieldCheck, AlertCircle } from "lucide-react";
 import { Operations, type Section } from "./operations";
+import { AdminEmail } from "./admin-email";
+import { Flourish } from "./flourish";
 import { Management } from "./management";
 import { Finance } from "./finance";
 import { AdminGrowthPanels } from "./admin-growth-panels";
@@ -58,6 +62,7 @@ export default function Admin({
   const [section, setSection] = useState<Section>("overview");
   const [qr, setQr] = useState("");
   const [newPack, createPack] = useState(false);
+  const [revision, bump] = useState(0);
   const [notice, setNotice] = useState("");
   async function load(token: string) {
     const res = await fetch("/api/admin", {
@@ -66,7 +71,9 @@ export default function Admin({
     });
     if (!res.ok)
       throw new Error("Admin access refused. Confirm allowlist and MFA.");
-    setData(await res.json());
+    const dashboard: Dashboard = await res.json();
+    if (!data && !dashboard.operations) setSection("review");
+    setData(dashboard);
     setAccess(token);
   }
   const beginMfa = useCallback(
@@ -205,7 +212,8 @@ export default function Admin({
     reference?: string,
     flutterwaveRefundId?: number,
   ) {
-    setNotice("");
+    setBusy(true);
+    setNotice(action === "reconcile" ? "Verifying payment..." : "");
     setError("");
     try {
       const res = await fetch("/api/admin", {
@@ -221,7 +229,10 @@ export default function Admin({
           flutterwaveRefundId,
         }),
       });
-      if (!res.ok) throw new Error("Action failed.");
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw Error(String(err?.error ?? "Action failed").replaceAll("_", " "));
+      }
       if (flutterwaveRefundId) {
         const result = await res.json();
         setNotice(
@@ -229,16 +240,22 @@ export default function Admin({
             ? "Full refund verified."
             : "Refund not confirmed. Check the processor before retrying.",
         );
+      } else if (action === "reconcile") {
+        const result = await res.json();
+        setNotice("Payment verification: " + (result.status ?? "unconfirmed"));
       }
+      bump((v) => v + 1);
       await load(access);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Action failed.");
+    } finally {
+      setBusy(false);
     }
   }
   const tools = data && (
     <>
       {" "}
-      {(!data.operations || section === "plans") && (
+      {section === "plans" && (
         <>
           {" "}
           {data.canAward && (
@@ -380,6 +397,7 @@ export default function Admin({
                     });
                     if (!res.ok) throw Error();
                     await load(access);
+                    bump((v) => v + 1);
                     setNotice("Price version saved.");
                   } catch {
                     setError(
@@ -481,166 +499,202 @@ export default function Admin({
                 </button>
               </form>
               <h3>Recent price versions</h3>
-              {data.prices?.map((p, i) => (
-                <p key={i}>
-                  {p.market} · {p.product} · {p.amount} minor units (
-                  {p.currency}) · {p.days ? p.days + " days" : "No expiry"} ·{" "}
-                  {p.enabled ? "Enabled" : "Disabled"} ·{" "}
-                  {new Date(p.effective).toLocaleString()}
-                </p>
-              ))}
+              <div>
+                <AdminGrid label="prices" rows={data.prices ?? []}>
+                  {(p, i) => (
+                    <p key={i}>
+                      {p.market} · {p.product} · {p.amount} minor units (
+                      {p.currency}) · {p.days ? p.days + " days" : "No expiry"}{" "}
+                      · {p.enabled ? "Enabled" : "Disabled"} ·{" "}
+                      {new Date(p.effective).toLocaleString()}
+                    </p>
+                  )}
+                </AdminGrid>
+              </div>
             </details>
           )}
         </>
       )}
-      {(!data.operations || section === "review") && (
+      {section === "review" && (
         <>
           {" "}
           {!!data.responses?.length && (
             <>
               <h2>Reported responses</h2>
-              {data.responses.map((r) => (
-                <article className="admin-row" key={r.id}>
-                  <p>{r.body}</p>
-                  <button
-                    className="btn btn-secondary"
-                    onClick={() => action("resolve_response", r.id)}
-                  >
-                    Mark reviewed
-                  </button>
-                </article>
-              ))}
+              <div>
+                <AdminGrid label="responses" rows={data.responses}>
+                  {(r) => (
+                    <article className="admin-row" key={r.id}>
+                      <p>{r.body}</p>
+                      <button
+                        className="btn btn-secondary"
+                        onClick={() => action("resolve_response", r.id)}
+                      >
+                        Mark reviewed
+                      </button>
+                    </article>
+                  )}
+                </AdminGrid>
+              </div>
             </>
           )}
           <h2>Abuse reports</h2>
           {!data.reports.length ? (
             <p>No reports.</p>
           ) : (
-            data.reports.map((r) => (
-              <article className="admin-row" key={r.id}>
-                <div>
-                  <strong>
-                    {r.reason} · {r.status}
-                  </strong>
-                  <p>{r.details || "No details"}</p>
-                  <small>{r.letter_id}</small>
-                </div>
-                <div className="share-row">
-                  <button
-                    className="btn btn-small btn-secondary"
-                    onClick={() => action("disable", String(r.letter_id))}
-                  >
-                    Disable letter
-                  </button>
-                  <button
-                    className="btn btn-small btn-primary"
-                    onClick={() => action("resolved", String(r.id))}
-                  >
-                    Resolve
-                  </button>
-                  <button
-                    className="btn btn-small btn-secondary"
-                    onClick={() => action("dismissed", String(r.id))}
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              </article>
-            ))
+            <div>
+              <AdminGrid label="reports" rows={data.reports}>
+                {(r) => (
+                  <article className="admin-row" key={r.id}>
+                    <div>
+                      <strong>
+                        {r.reason} · {r.status}
+                      </strong>
+                      <p>{r.details || "No details"}</p>
+                      <small>{r.letter_id}</small>
+                    </div>
+                    <div className="share-row">
+                      <button
+                        className="btn btn-small btn-secondary"
+                        onClick={() => action("disable", String(r.letter_id))}
+                      >
+                        Disable letter
+                      </button>
+                      <button
+                        className="btn btn-small btn-primary"
+                        onClick={() => action("resolved", String(r.id))}
+                      >
+                        Resolve
+                      </button>
+                      <button
+                        className="btn btn-small btn-secondary"
+                        onClick={() => action("dismissed", String(r.id))}
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </article>
+                )}
+              </AdminGrid>
+            </div>
           )}
         </>
       )}
-      {(!data.operations || section === "letters") && (
+      {section === "letters" && (
         <>
           {" "}
           <h2>Recent letter controls</h2>
-          {data.letters.map((r) => (
-            <article className="admin-row" key={r.id}>
-              <div>
-                <strong>
-                  {r.template_key} · {r.status}
-                </strong>
-                <small>{r.id}</small>
-              </div>
-              {r.status === "published" && (
-                <button
-                  className="btn btn-small btn-secondary"
-                  onClick={() => action("disable", String(r.id))}
-                >
-                  Disable
-                </button>
+          <div>
+            <AdminGrid label="letters" rows={data.letters}>
+              {(r) => (
+                <article className="admin-row" key={r.id}>
+                  <div>
+                    <strong>
+                      {r.template_key} · {r.status}
+                    </strong>
+                    <small>
+                      {r.member_email} {r.id}
+                    </small>
+                  </div>
+                  {r.status === "published" && (
+                    <button
+                      className="btn btn-small btn-secondary"
+                      onClick={() => action("disable", String(r.id))}
+                    >
+                      Disable
+                    </button>
+                  )}
+                </article>
               )}
-            </article>
-          ))}
+            </AdminGrid>
+          </div>
         </>
       )}
-      {(!data.operations || section === "payments") && (
+      {section === "payments" && (
         <>
           {" "}
           <h2>Recent payment controls</h2>
+          {(notice || error) && (
+            <p
+              aria-live="polite"
+              style={{
+                color:
+                  error || /failed|abandoned|refunded/i.test(notice)
+                    ? "#b22335"
+                    : undefined,
+              }}
+            >
+              {error || notice}
+            </p>
+          )}
           {!data.purchases.length ? (
             <p>No purchases.</p>
           ) : (
-            data.purchases.map((r) => (
-              <article className="admin-row" key={r.id}>
-                <div>
-                  <strong>
-                    {r.product_code} · {r.status}
-                  </strong>
-                  <small>
-                    {r.currency} {r.amount_minor} minor units ·{" "}
-                    {r.paystack_reference}
-                  </small>
-                </div>
-                {r.status === "paid" &&
-                  String(r.paystack_reference).startsWith(
-                    "dearly-flutterwave-",
-                  ) && (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        const id = Number(
-                          new FormData(e.currentTarget).get("refundId"),
-                        );
-                        if (Number.isSafeInteger(id) && id > 0)
-                          void action(
+            <div>
+              <AdminGrid label="purchases" rows={data.purchases}>
+                {(r) => (
+                  <article className="admin-row" key={r.id}>
+                    <div>
+                      <strong>
+                        {r.product_code} · {r.status}
+                      </strong>
+                      <small>
+                        {r.member_email} {r.currency} {r.amount_minor} minor
+                        units · {r.paystack_reference}
+                      </small>
+                    </div>
+                    {r.status === "paid" &&
+                      String(r.paystack_reference).startsWith(
+                        "dearly-flutterwave-",
+                      ) && (
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            const id = Number(
+                              new FormData(e.currentTarget).get("refundId"),
+                            );
+                            if (Number.isSafeInteger(id) && id > 0)
+                              void action(
+                                "reconcile",
+                                String(r.id),
+                                String(r.paystack_reference),
+                                id,
+                              );
+                          }}
+                        >
+                          <label>
+                            Flutterwave refund ID
+                            <input
+                              name="refundId"
+                              required
+                              inputMode="numeric"
+                              pattern="[1-9][0-9]{0,14}"
+                            />
+                          </label>
+                          <button className="btn btn-small btn-secondary">
+                            Verify existing refund
+                          </button>
+                        </form>
+                      )}
+                    {r.status === "pending" && (
+                      <button
+                        disabled={busy}
+                        className="btn btn-small btn-secondary"
+                        onClick={() =>
+                          action(
                             "reconcile",
                             String(r.id),
                             String(r.paystack_reference),
-                            id,
-                          );
-                      }}
-                    >
-                      <label>
-                        Flutterwave refund ID
-                        <input
-                          name="refundId"
-                          required
-                          inputMode="numeric"
-                          pattern="[1-9][0-9]{0,14}"
-                        />
-                      </label>
-                      <button className="btn btn-small btn-secondary">
-                        Verify existing refund
+                          )
+                        }
+                      >
+                        Verify payment
                       </button>
-                    </form>
-                  )}
-                {r.status === "pending" && (
-                  <button
-                    className="btn btn-small btn-secondary"
-                    onClick={() =>
-                      action(
-                        "reconcile",
-                        String(r.id),
-                        String(r.paystack_reference),
-                      )
-                    }
-                  >
-                    Verify payment
-                  </button>
+                    )}
+                  </article>
                 )}
-              </article>
-            ))
+              </AdminGrid>
+            </div>
           )}
         </>
       )}
@@ -658,13 +712,16 @@ export default function Admin({
       </main>
     );
   return (
-    <main className="container legal admin">
+    <main
+      className="container legal admin"
+      data-console={data ? "active" : "login"}
+    >
       <div className="section-head">
         <div>
           <span className="eyebrow">
-            <ShieldCheck size={16} /> RESTRICTED OPERATIONS
+            <ShieldCheck size={16} /> Dearly administration
           </span>
-          <h1>{data ? "Dashboard" : "Admin sign-in"}</h1>
+          <h1>{data ? "Workspace" : "Admin sign-in"}</h1>
         </div>
         {data && (
           <button
@@ -693,6 +750,9 @@ export default function Admin({
       )}
       {!data ? (
         <form onSubmit={factor ? mfa : login} className="form-stack narrow">
+          <div className="admin-glow">
+            <Flourish theme="stars" />
+          </div>
           {googleEnabled && !factor && (
             <>
               <button
@@ -800,23 +860,31 @@ export default function Admin({
           )}
         </form>
       ) : (
-        <>
-          <Management token={access} />
-          <Finance token={access} />
-          <AdminGrowthPanels token={access} />
-          {data.operations ? (
-            <Operations
-              token={access}
-              section={section}
-              select={setSection}
-              refresh={() => load(access)}
-            >
-              {tools}
-            </Operations>
+        <Operations
+          canAward={!!data.canAward}
+          revision={revision}
+          token={access}
+          section={section}
+          select={setSection}
+          full={!!data.operations}
+          refresh={() => load(access)}
+        >
+          {section === "management" ? (
+            <Management token={access} />
+          ) : section === "finance" ? (
+            <Finance token={access} />
+          ) : section === "email" ? (
+            <AdminEmail token={access} />
+          ) : section === "groups" ||
+            section === "risk" ||
+            section === "media" ||
+            section === "reveals" ||
+            section === "referrals" ? (
+            <AdminGrowthPanels key={section} token={access} tab={section} />
           ) : (
             tools
-          )}{" "}
-        </>
+          )}
+        </Operations>
       )}
     </main>
   );

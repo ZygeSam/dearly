@@ -22,6 +22,7 @@ export default async function Legal({
       </div>
       {kind === "privacy" && (
         <>
+<p>Where available, we keep the latest IP address for a guest session for up to 30 days from its last activity to investigate fraud and abuse. Access is restricted to authorised administrators.</p>
           <h2>Email privacy</h2>
  <p>Optional email image measurement is off by default. If enabled in My letters, a one-pixel image with a random identifier records whether images loaded for each new account email. We count each email once for up to 30 days. Mail software can load or block images automatically. You can turn this off and clear these records without losing email delivery.</p>
  <h2>How this prototype handles your letter</h2>

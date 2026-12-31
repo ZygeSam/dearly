@@ -11,7 +11,9 @@ import type {
 
 /** Sends a transactional email message using a stable idempotency key. */
 export interface EmailProvider {
-  send(message: EmailMessage): Promise<{ providerMessageId: string }>;
+  send(
+    message: EmailMessage,
+  ): Promise<{ providerMessageId: string; service?: string }>;
 }
 
 /** Polls delivery status for a previously accepted provider message ID. */
@@ -26,6 +28,7 @@ export interface Outbox {
     id: string;
     lease: string;
     outcome: "accepted" | "retry" | "delivered" | "bounced" | "failed";
+    service?: string;
     messageId?: string;
   }): Promise<{ saved: boolean }>;
 }

@@ -1,3 +1,4 @@
+import { identifiedReport } from "@/composition/admin";
 import { walletEnabled } from "@/shared/infrastructure/letter-plans";
 import { paymentReference } from "@/modules/commerce/public";
 import { api, reply } from "@/lib/http";
@@ -38,6 +39,7 @@ export const GET = api(async (req) => {
     string,
     unknown
   >;
+  await identifiedReport(id, result);
   return reply({
     ...result,
     operations: !!result.canAward,
