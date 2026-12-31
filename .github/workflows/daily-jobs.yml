@@ -1,0 +1,20 @@
+name: Daily Delivery Jobs
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  run-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Dearly daily jobs endpoint
+        run: |
+          if [ -z "${{ secrets.APP_BASE_URL }}" ] || [ -z "${{ secrets.JOBS_SECRET }}" ]; then
+            echo "APP_BASE_URL or JOBS_SECRET secret is not set."
+            exit 1
+          fi
+          curl -fsS -X POST "${{ secrets.APP_BASE_URL }}/api/jobs" \
+            -H "Authorization: Bearer ${{ secrets.JOBS_SECRET }}" \
+            -H "Content-Type: application/json"

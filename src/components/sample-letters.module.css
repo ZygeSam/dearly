@@ -1,21 +1,34 @@
 .section {
-  padding-block: clamp(3rem, 6vw, 6rem);
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
   border-bottom: 1px solid var(--line);
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 2rem) / 3);
   align-items: start;
   gap: 1rem;
-  margin: 2rem 0;
+  margin: 1.25rem 0 1.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.grid::-webkit-scrollbar {
+  display: none;
 }
 .card {
+  scroll-snap-align: start;
   --accent: var(--forest);
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 18px;
   box-shadow: 0 5px 15px #263b3106;
-  font: 1.08rem/1.55 var(--display);
+  font: 1.04rem/1.5 var(--display);
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-auto-columns: min(82vw, 22rem);
+  }
 }
 .card:nth-child(3n + 1) {
   --accent: var(--rust);

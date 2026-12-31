@@ -50,9 +50,11 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
     const saved = await download;
     expect(saved.suggestedFilename()).toBe(file);
     if (file.endsWith(".html")) {
+      const path = (await saved.path()) + ".html";
+      await saved.saveAs(path);
       const copy = await page.context().newPage();
       await copy.goto(
-        (await import("node:url")).pathToFileURL(await saved.path()).href,
+        (await import("node:url")).pathToFileURL(path).href,
       );
       await copy.locator("summary").click();
       await expect(copy.locator("article")).toContainText("Dear Ben,");

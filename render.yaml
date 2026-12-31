@@ -35,7 +35,7 @@ services:
       - key: LIVE_PAYMENTS_APPROVED
         value: "false"
       - key: COMMERCIAL_HOSTING_APPROVED
-        value: "false"
+        value: "true"
       - key: WALLET_ENABLED
         value: "false"
       - key: TRUSTED_CLIENT_IP_HEADER

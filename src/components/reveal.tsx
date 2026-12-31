@@ -301,8 +301,9 @@ export function Reveal({
                 aria-hidden
                 className={effects.arrival}
                 style={{
+                  backgroundColor: coverStyle(letter).color,
                   backgroundImage:
-                    "linear-gradient(transparent,#071d1dcc),url(" +
+                    "linear-gradient(180deg, rgba(7,29,29,0.28) 0%, rgba(7,29,29,0.88) 100%), url(" +
                     coverStyle(letter).image +
                     ")",
                 }}

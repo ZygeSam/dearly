@@ -215,6 +215,18 @@ export default function Landing() {
             "What if I want to remove my letter?",
             "Use the Delete letter action on your sharing screen, from the same browser. Removing the letter revokes its link.",
           ],
+          [
+            "What is the difference between a stationery design and a reveal?",
+            "Stationery sets the look and paper of your letter, while the reveal (such as Royal Dispatch, Message in a Bottle, or Grand Theatre) controls the interactive opening sequence. You can preview all 66 reveals as a guest or member.",
+          ],
+          [
+            "Can I save or share the book/card animation as a GIF?",
+            "Yes. On an opened letter, choose Save offline experience for a self-contained folding book/card HTML file, or use Make a shareable GIF to generate an animated opening card you can save to your phone, send on WhatsApp, or caption as a meme.",
+          ],
+          [
+            "Do I need an account to write or save my letters?",
+            "You can write and send guest letters without signing up. Creating a free verified account unlocks My letters, cross-device access, private replies, points, and group appreciation.",
+          ],
         ].map(([q, a]) => (
           <details key={q}>
             <summary>

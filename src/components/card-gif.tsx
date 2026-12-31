@@ -7,16 +7,22 @@ async function render(letter: PublicLetter, caption: string) {
   const gif = GIFEncoder(),
     art = coverStyle(letter),
     img = new Image();
-  img.src = art.image;
-  await img.decode();
+  let hasImg = false;
+  try {
+    img.src = art.image;
+    await img.decode();
+    hasImg = img.width > 0 && img.height > 0;
+  } catch {
+    hasImg = false;
+  }
   const c = document.createElement("canvas");
   c.width = 400;
   c.height = 460;
   const ctx = c.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw Error();
-  const ratio = Math.max(300 / img.width, 372 / img.height),
-    w = img.width * ratio,
-    h = img.height * ratio;
+  const ratio = hasImg ? Math.max(300 / img.width, 372 / img.height) : 1,
+    w = hasImg ? img.width * ratio : 300,
+    h = hasImg ? img.height * ratio : 372;
   for (let i = 0; i <= 24; i++) {
     const t = (1 - Math.cos((Math.PI * i) / 24)) / 2,
       angle = t * 2.8;
@@ -54,7 +60,12 @@ async function render(letter: PublicLetter, caption: string) {
     ctx.beginPath();
     ctx.rect(0, 0, 300, 372);
     ctx.clip();
-    ctx.drawImage(img, (300 - w) / 2, ((372 - h) * art.focus) / 100, w, h);
+    if (hasImg) {
+      ctx.drawImage(img, (300 - w) / 2, ((372 - h) * art.focus) / 100, w, h);
+    } else {
+      ctx.fillStyle = art.color;
+      ctx.fillRect(0, 0, 300, 372);
+    }
     ctx.fillStyle = "rgba(0,0,0," + (0.06 + 0.3 * Math.sin(angle)) + ")";
     ctx.fillRect(0, 0, 300, 372);
     ctx.strokeStyle = "#ffe4ae";
