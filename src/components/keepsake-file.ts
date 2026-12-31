@@ -32,7 +32,20 @@ export function keepsake(l: PublicLetter, interactive: boolean, embedded = "") {
       .replaceAll("<", "&lt;")
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline'"><title>My Dearly letter</title><style>body{background:${color};margin:6vh auto;padding:0 5vw;max-width:36rem;font:1.2rem/1.7 Georgia;color:#342821}details{background:${paper};color:${ink};border:6px double #bc9553;padding:0;overflow-wrap:anywhere}summary{cursor:pointer;text-align:center;padding:14rem 1rem 2rem;color:white;background:linear-gradient(transparent,#101520ed),${art} center ${focus}%/cover no-repeat,#243442;list-style:none}article{padding:1rem 2rem}details[open] summary{padding-top:5rem}small{text-transform:uppercase;letter-spacing:.16em}b{display:block;font-size:2rem}p{white-space:pre-wrap}@media(prefers-reduced-motion:no-preference){details[open] article{animation:unfold .8s ease-out;transform-origin:top}@keyframes unfold{from{transform:perspective(900px) rotateX(-80deg);opacity:0}}}</style><details><summary><small>Dearly / ${esc(theme)}</small><b>${esc(title)}</b>Open or close your letter</summary><article>${lines.map((x) => "<p>" + esc(x) + "</p>").join("")}</article></details></html>`;
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><title>Dearly | ${esc(title)}</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#456557,#102c29);font:19px/1.65 Georgia,serif;padding:18px}
+details{width:min(450px,92vw);position:relative;perspective:1600px;color:${ink};background:${paper};border-radius:5px 20px 20px 5px;box-shadow:0 2px #ddd,0 5px #baa98a,0 28px 65px #0006}
+summary,article{height:min(78svh,650px);min-height:320px;border-radius:inherit}
+summary{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:end;text-align:center;padding:26px;background:linear-gradient(transparent 10%,#091714ee),${art} center ${focus}%/cover,${color};color:white;box-shadow:inset 9px 0 14px #0004;transform-origin:left;outline-offset:6px}
+summary::-webkit-details-marker{display:none}summary b{font-size:clamp(25px,6vw,39px);line-height:1.14;margin:18px 0;overflow-wrap:anywhere}small{font:14px system-ui;letter-spacing:.08em}summary span,summary:after{font:600 15px system-ui;background:#fff3d7;color:#173e35;padding:14px 20px;border-radius:40px}
+details[open] summary{position:absolute;inset:0;transform:rotateY(-158deg);border-radius:3px 16px 16px 3px;z-index:2}details[open] summary>*{visibility:hidden}
+article{padding:clamp(20px,6vw,44px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:inset 10px 0 24px #4321;scrollbar-color:${ink} ${paper}}
+article:before{display:block;content:"";height:78px;background:${art} center ${focus}%/cover,${color};border-radius:8px}
+p:first-child{font-size:1.42em}p:nth-last-child(-n+2){font-style:italic;margin:0}
+@media(min-width:970px){details[open]{translate:48% 0}details[open] summary:after{content:"Close card";transform:rotateY(180deg)}}
+@media(max-width:969px){details[open]{margin-top:60px}details[open] summary{height:48px;min-height:0;inset:-58px 0 auto;transform:none;padding:0;background:none;box-shadow:none;justify-content:center}details[open] summary>*{display:none}details[open] summary:after{content:"Close card"}}
+@media(prefers-reduced-motion:no-preference){summary,details{transition:transform 1.1s ease,translate 1.1s ease}details[open] article{animation:turn .95s ease-out;transform-origin:left}@keyframes turn{from{transform:rotateY(83deg)}}}
+</style><details><summary aria-label="Open or close card"><small>Dearly &middot; ${esc(theme)}</small><b>${esc(title)}</b><span>Open your letter</span></summary><article tabindex="0" aria-label="Letter">${lines.map((x) => "<p>" + esc(x) + "</p>").join("")}</article></details></html>`;
 }
 async function embeddedArt(l: PublicLetter) {
   try {

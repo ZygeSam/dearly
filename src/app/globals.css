@@ -3033,3 +3033,5 @@ select:focus {
   font-size: 16px;
 }
 .editor-credits .link-button {display:inline-flex;align-items:center;min-height:44px}
+
+.card-gif{max-width:30rem;margin:1rem auto;padding:1rem;border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--forest)}.card-gif summary{padding:12px;cursor:pointer;font-weight:650}.card-gif input{display:block;width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid currentColor}.card-gif .btn{margin:.3rem}

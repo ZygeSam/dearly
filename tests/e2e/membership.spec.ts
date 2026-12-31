@@ -37,7 +37,9 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   await expect(field).toHaveValue(/\/open\//);
   await expect(page.getByText("WhatsApp cover + link")).toBeVisible();
   await page.goto(await field.inputValue());
-  await expect(page.getByText("Something for you",{exact:true}).first()).toBeVisible();
+  await expect(
+    page.getByText("Something for you", { exact: true }).first(),
+  ).toBeVisible();
   await page.getByRole("button", { name: /Read now/ }).click();
   for (const [name, file] of [
     ["Download letter", "Dearly-letter.txt"],
@@ -45,6 +47,32 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   ]) {
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name }).click();
-    expect((await download).suggestedFilename()).toBe(file);
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe(file);
+    if (file.endsWith(".html")) {
+      const copy = await page.context().newPage();
+      await copy.goto(
+        (await import("node:url")).pathToFileURL(await saved.path()).href,
+      );
+      await copy.locator("summary").click();
+      await expect(copy.locator("article")).toContainText("Dear Ben,");
+      await copy.locator("summary").click();
+      await expect(copy.locator("article")).toBeHidden();
+      await copy.close();
+    }
   }
+  await page.getByText("Make a shareable GIF").click();
+  await page
+    .getByLabel("Caption", { exact: true })
+    .fill("When the weekend arrives");
+  await page.getByRole("button", { name: "Create GIF" }).click();
+  const link = page.getByRole("link", { name: "Save GIF" });
+  await expect(link).toBeVisible({ timeout: 30000 });
+  const gif = page.waitForEvent("download");
+  await link.click();
+  const bytes = await (
+    await import("node:fs/promises")
+  ).readFile(await (await gif).path());
+  expect(bytes.subarray(0, 6).toString()).toBe("GIF89a");
+  expect(bytes.at(-1)).toBe(59);
 });

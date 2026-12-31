@@ -1,0 +1,82 @@
+services:
+  - type: web
+    name: dearly
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --include=dev && APP_BASE_URL="$RENDER_EXTERNAL_URL" npm run build
+    startCommand: APP_BASE_URL="$RENDER_EXTERNAL_URL" npm start -- --hostname 0.0.0.0 --port "$PORT"
+    region: frankfurt
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: APP_ENV
+        value: "production"
+      - key: PRODUCTION_RELEASE_APPROVED
+        value: "true"
+      - key: DATABASE_PROVIDER
+        value: "supabase"
+      - key: ACCOUNT_AUTH_ENABLED
+        value: "true"
+      - key: GOOGLE_AUTH_ENABLED
+        value: "false"
+      - key: GUEST_FREE_TRIAL_LIMIT
+        value: "2"
+      - key: REGISTERED_FREE_TRIAL_LIMIT
+        value: "1"
+      - key: LETTER_LINK_EXPIRY
+        value: "3d"
+      - key: PAYSTACK_MODE
+        value: "disabled"
+      - key: FLUTTERWAVE_MODE
+        value: "disabled"
+      - key: LIVE_PAYMENTS_APPROVED
+        value: "false"
+      - key: COMMERCIAL_HOSTING_APPROVED
+        value: "false"
+      - key: WALLET_ENABLED
+        value: "false"
+      - key: TRUSTED_CLIENT_IP_HEADER
+        value: "cf-connecting-ip"
+      - key: EMAIL_PROVIDER
+        value: "auto"
+      - key: GROUP_ENTERPRISE_ENABLED
+        value: "true"
+      - key: REFERRALS_ENABLED
+        value: "true"
+      - key: GAMIFICATION_ENABLED
+        value: "true"
+      - key: ADDONS_ENABLED
+        value: "true"
+      - key: PRIVATE_RESPONSES_ENABLED
+        value: "true"
+      - key: RISK_CHECKS_ENABLED
+        value: "true"
+      - key: PRICING_ADMIN_ENABLED
+        value: "true"
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_ALLOWLIST
+        sync: false
+      - key: GUEST_TOKEN_SECRET
+        sync: false
+      - key: JOBS_SECRET
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false

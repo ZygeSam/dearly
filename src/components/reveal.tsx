@@ -14,6 +14,7 @@ import { TemplateArt } from "./art";
 import styles from "./unfold.module.css";
 import { openingAction, RevealStage } from "./reveal-stages";
 import type { PublicLetter } from "@/lib/contracts";
+import { CardGif } from "./card-gif";
 import { downloadLetter, coverStyle } from "./keepsake-file";
 import { BookCover, LetterBook } from "./letter-book";
 import { reactionChoices, type Reaction } from "@/modules/recipient/public";
@@ -187,6 +188,7 @@ export function Reveal({
                   </button>
                 </div>
               )}
+              {token && <CardGif letter={letter} />}
               {token && <ReactionPanel token={token} />}
               {token && responses && (
                 <PrivateResponse token={token} key={token} />
@@ -255,16 +257,24 @@ export function Reveal({
           </div>
           <button
             disabled={!ready}
-            className={
-              "reveal-art-button " + (effect || winter ? effects.scene : "")
-            }
+            className={"reveal-art-button " + effects.scene}
             style={{ borderBottom: "3px solid " + coverStyle(letter).color }}
             onClick={(e) => {
-              if (effect !== "frosted-window" || e.detail === 0) advance();
+              if (opening) present();
+              else if (effect !== "frosted-window" || e.detail === 0) advance();
             }}
-            aria-disabled={opening}
+            onPointerMove={(e) => {
+              if (!opening) return;
+              const r = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty(
+                "--glow",
+                ((e.clientX - r.left) / r.width) * 100 + "%",
+              );
+            }}
             data-opening={opening}
-            aria-label={"Artwork: " + instruction}
+            aria-label={
+              opening ? "Open the illustrated cover" : "Artwork: " + instruction
+            }
           >
             {effect === "frosted-window" ? (
               <FrostPane
@@ -285,6 +295,21 @@ export function Reveal({
                 lit={stage}
                 opened={opening}
               />
+            )}
+            {opening && (
+              <span
+                aria-hidden
+                className={effects.arrival}
+                style={{
+                  backgroundImage:
+                    "linear-gradient(transparent,#071d1dcc),url(" +
+                    coverStyle(letter).image +
+                    ")",
+                }}
+              >
+                <span>For {letter.recipientDisplayName}</span>
+                <b>Tap to open &rarr;</b>
+              </span>
             )}
             {winter && !reduce && (
               <WinterScene

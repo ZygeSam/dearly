@@ -1,1 +1,1 @@
-{"crons":[{"path":"/api/jobs","schedule":"17 6 * * *"}]}
+{"git":{"deploymentEnabled":false}}

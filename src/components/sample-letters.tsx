@@ -1,3 +1,5 @@
+"use client";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, Feather } from "lucide-react";
 import styles from "./sample-letters.module.css";
@@ -78,6 +80,26 @@ const letters = [
 ] as const;
 
 export function SampleLetters() {
+  const rail = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  function move(step: number) {
+    const el = rail.current;
+    if (!el) return;
+    const gap =
+      el.children[1].getBoundingClientRect().left -
+      el.children[0].getBoundingClientRect().left;
+    el.scrollTo({
+      left:
+        step > 0 && el.scrollLeft + el.clientWidth >= el.scrollWidth - 2
+          ? 0
+          : step < 0 && el.scrollLeft < 2
+            ? el.scrollWidth
+            : el.scrollLeft + step * gap,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
   return (
     <section
       className={"container " + styles.section}
@@ -96,9 +118,41 @@ export function SampleLetters() {
           written for Dearly.
         </p>
       </div>
-      <div className={styles.grid}>
+      <div className={styles.controls}>
+        <button aria-label="Previous sample letter" onClick={() => move(-1)}>
+          &larr;
+        </button>
+        <span aria-live="polite">
+          {index + 1} / {letters.length}
+        </span>
+        <button aria-label="Next sample letter" onClick={() => move(1)}>
+          &rarr;
+        </button>
+      </div>
+      <div
+        className={styles.grid}
+        ref={rail}
+        aria-label="Sample letters"
+        role="region"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setIndex(
+            Math.max(
+              0,
+              Math.min(
+                letters.length - 1,
+                Math.round(
+                  el.scrollLeft /
+                    (el.children[1].getBoundingClientRect().left -
+                      el.children[0].getBoundingClientRect().left),
+                ),
+              ),
+            ),
+          );
+        }}
+      >
         {letters.map(([occasion, to, first, rest, closing, from]) => (
-          <details key={occasion} className={styles.card}>
+          <details name="samples" key={occasion} className={styles.card}>
             <summary>
               <span className={styles.tag}>
                 <Feather size={15} aria-hidden />
@@ -122,7 +176,7 @@ export function SampleLetters() {
           </details>
         ))}
       </div>
-      <Link className="btn btn-primary" href="/create’new=1">
+      <Link className="btn btn-primary" href="/create?new=1">
         Write your own letter
       </Link>
     </section>

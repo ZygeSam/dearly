@@ -180,6 +180,38 @@ export default function Landing() {
             "Yes. Preview every opening for free. Premium stationery and paid reveals have separate costs.",
           ],
           [
+            "How do I start a letter?",
+            "Choose an experience, add both names and write your message. Preview the cover and opening before publishing, then copy the private link.",
+          ],
+          [
+            "Can I send a letter on WhatsApp?",
+            "Yes. Share the private link in a chat. If your device supports sharing files, you can also share the cover. Only send the link to people you trust.",
+          ],
+          [
+            "What happens when a link expires?",
+            "A guest link lasts three days. Once it expires, the reader cannot reopen the online letter. A copy saved beforehand stays on their device.",
+          ],
+          [
+            "How do credits work?",
+            "A basic letter costs 10 credits once your allowance runs out. Some interactive experiences cost 15 or 20. Check the preview for the total and any extras before publishing.",
+          ],
+          [
+            "Can several people sign one letter?",
+            "A group organiser shares a contribution link, reviews the notes and publishes the approved messages together. Use the recipient link to deliver the finished letter.",
+          ],
+          [
+            "Can I skip the animation?",
+            "Choose Read now to go straight to the letter. Turn on reduced motion in your device settings for gentler transitions.",
+          ],
+          [
+            "Can I keep my letter?",
+            "Use Download letter for plain text or Save offline experience for a folding card. Open the saved HTML file in a browser. The GIF option shares just the artwork and your caption.",
+          ],
+          [
+            "Can I take back a downloaded copy?",
+            "Revoking a link stops future online visits. Copies, screenshots and GIFs already saved by someone else remain on their device.",
+          ],
+          [
             "What if I want to remove my letter?",
             "Use the Delete letter action on your sharing screen, from the same browser. Removing the letter revokes its link.",
           ],
