@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { MessageCircle, Lightbulb, Heart, Copy } from "lucide-react";
 import { request, copyText } from "@/lib/client";
 import s from "./support.module.css";
@@ -14,7 +14,13 @@ type Ticket = {
   reply: string;
   created: string;
 };
+const subscribe = () => () => {};
 export function SupportForm() {
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [kind, choose] = useState("support"),
     [message, write] = useState(""),
     [email, contact] = useState(""),
@@ -33,7 +39,13 @@ export function SupportForm() {
     mark(false);
   }
   return (
-    <section id="contact" className={s.panel} aria-label="Contact Dearly">
+    <section
+      inert={!ready}
+      aria-busy={!ready || busy}
+      id="contact"
+      className={s.panel}
+      aria-label="Contact Dearly"
+    >
       <div className={s.top}>
         <h2>
           {sent
