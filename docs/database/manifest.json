@@ -42,7 +42,8 @@
     "202701010040_included_experiences.sql",
     "202701010041_support.sql",
     "202701010042_ambassador_terms.sql",
-    "202701010043_payouts_and_checkout.sql"
+    "202701010043_payouts_and_checkout.sql",
+    "202701010044_payout_snapshot.sql"
   ],
   "columns": [
     {
