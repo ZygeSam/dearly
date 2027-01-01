@@ -39,9 +39,9 @@ const tabs = [
   ["groups", "Groups & teams", Building2],
   ["reveals", "Experiences", Sparkles],
   ["media", "Media", Images],
-  ["support","Support & feedback",MessagesSquare],
-  ["journeys","Customer journeys",LayoutDashboard],
-  ["infrastructure","System health",ShieldAlert],
+  ["support", "Support & feedback", MessagesSquare],
+  ["journeys", "Customer journeys", LayoutDashboard],
+  ["infrastructure", "System health", ShieldAlert],
   ["email", "Email delivery", Send],
   ["risk", "Risk & fraud", ShieldAlert],
   ["audit", "Audit log", ScrollText],
@@ -434,6 +434,16 @@ function order(k: string) {
     "amount",
     "currency",
     "points",
+    "letters_left",
+    "trial_left",
+    "add_ons_left",
+    "groups_left",
+    "campaigns_left",
+    "credit_letters",
+    "granted_credits",
+    "purchased_credits",
+    "refresh",
+    "plan_ends",
     "letters",
     "published",
     "purchases",
@@ -453,7 +463,16 @@ function order(k: string) {
 function cell(k: string, v: Row[string], row: Row) {
   if (v == null) return "—";
   if (k === "amount") return money(Number(v), String(row.currency));
-  if (["first_seen", "time", "verified", "last_activity"].includes(k))
+  if (
+    [
+      "first_seen",
+      "time",
+      "verified",
+      "last_activity",
+      "plan_ends",
+      "refresh",
+    ].includes(k)
+  )
     return new Date(String(v)).toLocaleString("en-GB", {
       timeZone: "Africa/Lagos",
       dateStyle: "medium",
@@ -508,7 +527,10 @@ export function Operations({
         "guests",
         "responses",
         "audit",
-        "support","journeys","infrastructure","email",
+        "support",
+        "journeys",
+        "infrastructure",
+        "email",
       ].includes(id),
   );
   const view = useRef<HTMLDivElement>(null);
@@ -661,6 +683,11 @@ export function Operations({
             Loading report...
           </div>
         ) : null}
+        {section === "plans" && canAward && (
+          <button className="btn btn-primary" onClick={() => go("members")}>
+            Add credits to a member
+          </button>
+        )}
         {current?.report && <Overview r={current.report} go={go} />}
         {((!tools && section !== "overview") || section === "plans") && (
           <Records

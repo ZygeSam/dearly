@@ -113,6 +113,9 @@ export function Records({
   const [editing, edit] = useState<Row>(),
     [amount, price] = useState(""),
     [qty, quantity] = useState(25);
+  const grant = useRef<HTMLDialogElement>(null);
+  const [recipient, target] = useState<Row>();
+  const [units, setUnits] = useState(10);
   const members = section === "members";
   useEffect(() => {
     const c = new AbortController();
@@ -233,6 +236,20 @@ export function Records({
     if (members)
       return (
         <>
+          {canAward && eligible(r) && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy}
+              onClick={() => {
+                target(r);
+                setUnits(10);
+                grant.current?.showModal();
+              }}
+            >
+              Add credits
+            </button>
+          )}
           <button
             disabled={busy}
             onClick={() => {
@@ -309,6 +326,105 @@ export function Records({
   }
   return (
     <>
+      <dialog
+        ref={grant}
+        className={s.editor}
+        aria-label="Add letter credits"
+        onClose={() => target(undefined)}
+      >
+        {recipient && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              const reason = String(f.get("reason")).trim();
+              const date = String(f.get("expiry"));
+              const expiry = date
+                ? new Date(date + "T23:59:59").toISOString()
+                : "infinity";
+              if (
+                reason.length < 3 ||
+                (date && Date.parse(expiry) <= Date.now())
+              ) {
+                alert(
+                  "Give an audit reason and choose a future expiry or leave it blank.",
+                );
+                return;
+              }
+              if (
+                !confirm(
+                  "Add " + units + " credits to " + recipient.email + "?",
+                )
+              )
+                return;
+              const key = JSON.stringify({
+                user: recipient.id,
+                units,
+                reason,
+                expiry,
+              });
+              if (retry.current?.key !== key)
+                retry.current = {
+                  key,
+                  awards: [
+                    {
+                      id: crypto.randomUUID(),
+                      user: recipient.id,
+                      points: units,
+                      reason,
+                      expiry,
+                    },
+                  ],
+                };
+              grant.current?.close();
+              void submit(
+                { action: "batch", awards: retry.current.awards },
+                units + " credits added to " + recipient.email + ".",
+              );
+            }}
+          >
+            <h3>Add letter credits</h3>
+            <p>
+              {recipient.email} &middot; {recipient.plan}
+            </p>
+            <label>
+              Credits to add
+              <input
+                required
+                type="number"
+                min={1}
+                max={1000}
+                step={1}
+                value={units || ""}
+                onChange={(e) => setUnits(Number(e.target.value))}
+              />
+            </label>
+            <p>
+              {recipient.points} current + {units} new ={" "}
+              {Number(recipient.points) + units} credits. Enough for{" "}
+              {Math.floor((Number(recipient.points) + units) / 10)} letters
+              before extras.
+            </p>
+            <label>
+              Expiry date (optional, local time)
+              <input type="date" name="expiry" />
+            </label>
+            <small>
+              Leave blank for no expiry. Credits cannot be withdrawn as cash.
+            </small>
+            <label>
+              Audit reason
+              <input name="reason" required minLength={3} maxLength={120} />
+            </label>
+            <button disabled={busy} className="btn btn-primary">
+              Confirm credits
+            </button>
+            <button type="button" onClick={() => grant.current?.close()}>
+              Cancel
+            </button>
+          </form>
+        )}
+      </dialog>
       <dialog ref={dialog} className={s.editor} aria-label="Regional price">
         {editing && (
           <form
@@ -409,8 +525,10 @@ export function Records({
       </dialog>
       {members && (
         <p>
-          Account status refreshes every 30 seconds. Lock timers count down
-          every second.
+          Points are available app credits. 10 credits cover one letter. Letters
+          left counts plan letters separately from trials and credits. Account
+          status refreshes every 30 seconds. Lock timers count down every
+          second.
         </p>
       )}
       <div

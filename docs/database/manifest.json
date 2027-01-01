@@ -46,7 +46,8 @@
     "202701010044_payout_snapshot.sql",
     "202701010045_usd_passes.sql",
     "202701010046_us_pass_catalogue.sql",
-    "202701010047_collaboration_allowances.sql"
+    "202701010047_collaboration_allowances.sql",
+    "202701010048_member_resends.sql"
   ],
   "columns": [
     {
@@ -8491,6 +8492,11 @@
       "security_definer": false
     },
     {
+      "proname": "app_resend_v48",
+      "arguments": "p_owner text, p_id uuid, p_limit integer, p_mode text, p_hash text",
+      "security_definer": true
+    },
+    {
       "proname": "app_response_v11",
       "arguments": "p_action text, p_owner text, p_payload jsonb",
       "security_definer": true
@@ -8556,6 +8562,11 @@
       "security_definer": true
     },
     {
+      "proname": "console_core_v48",
+      "arguments": "p_admin uuid, p_payload jsonb",
+      "security_definer": true
+    },
+    {
       "proname": "convert_expired_v42",
       "arguments": "u uuid",
       "security_definer": true
@@ -8597,6 +8608,11 @@
     },
     {
       "proname": "referrals_before_v42",
+      "arguments": "p_action text, p_payload jsonb",
+      "security_definer": true
+    },
+    {
+      "proname": "reveal_core_v48",
       "arguments": "p_action text, p_payload jsonb",
       "security_definer": true
     },

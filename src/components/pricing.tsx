@@ -334,8 +334,7 @@ export default function Pricing() {
           <p>
             No pass required. One letter costs 10 credits after any included
             letters. We ask before charging. Add-ons have individual prices. You
-            can revisit saved account letters. Replacing a private link requires
-            an active plan.
+            can revisit saved account letters. Resend an unchanged letter for free with a personal trial left, 10 or more credits, or an active pass.
           </p>
           {data && (
             <CreditCalculator

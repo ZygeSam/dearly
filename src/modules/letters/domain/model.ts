@@ -35,6 +35,7 @@ export type PublicLetter = Letter & {
 export type LetterStatus =
   "draft" | "published" | "expired" | "revoked" | "disabled" | "deleted";
 export type CreatorLetter = {
+  reveal_key?: string|null;
   id: string;
   status: LetterStatus;
   occasion: Occasion;

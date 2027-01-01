@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { handle, reply } from "@/lib/http";
 import { json, originGuard, rate } from "@/lib/security";
 import { uuidSchema, letterSchema } from "@/lib/contracts";
-import { letters, accessFor } from "@/composition/letters";
+import { letters, resendLetter } from "@/composition/letters";
 type Context = { params: Promise<{ id: string }> };
 export const GET = (req: NextRequest, ctx: Context) =>
   handle(async () => {
@@ -19,10 +19,10 @@ export const GET = (req: NextRequest, ctx: Context) =>
     )
       return reply({ error: "not_found" }, 404);
     const canRotate =
-      letter.status === "published" &&
+      ["published", "expired"].includes(letter.status) &&
       g.owner.startsWith("user:") &&
-      (await accessFor(g.owner)
-        .then((a) => Boolean(a.plan))
+      (await resendLetter(g.owner, id, "check")
+        .then((r) => r.eligible)
         .catch(() => false));
     return reply({ letter, canRotate });
   });

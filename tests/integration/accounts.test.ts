@@ -286,3 +286,86 @@ describe("credential revision sessions", () => {
     ).toEqual({ userId: null });
   });
 });
+
+it("resends an unchanged claimed letter without spending trials or admin credits", async () => {
+  const uid = await user(),
+    guest = hash(),
+    first = hash(),
+    next = hash();
+  const id = String((await letter("create", guest, null, sampleLetter)).id);
+  await rpc("app_publish_letter_v3", {
+    p_owner: guest,
+    p_id: id,
+    p_hash: first,
+    p_free_duration_seconds: 600,
+  });
+  await claim(guest, uid);
+  const resend = (p_mode: string, p_limit = 1, p_owner = owner(uid)) =>
+    rpc("app_resend_v48", { p_mode, p_limit, p_owner, p_id: id, p_hash: next });
+  expect(await resend("rotate", 1, owner(await user()))).toHaveProperty(
+    "error",
+  );
+  expect(await resend("rotate", 0)).toMatchObject({ eligible: false });
+  expect(await resend("rotate")).toMatchObject({ eligible: true });
+  expect(await letter("public", null, null, { hash: first })).toHaveProperty(
+    "error",
+  );
+  expect(await letter("public", null, null, { hash: next })).toHaveProperty(
+    "message",
+    sampleLetter.message,
+  );
+  expect(await resend("check")).toMatchObject({ eligible: true });
+  const admin = await user();
+  await db.query(
+    "insert into admin_roles(user_id,role) values ($1,'super_admin')",
+    [admin],
+  );
+  const award = {
+    id: randomUUID(),
+    user: uid,
+    points: 10,
+    expiry: "infinity",
+    reason: "Support grant",
+  };
+  const run = (p_payload: object) =>
+    rpc("app_console_v37", { p_admin: admin, p_payload });
+  expect(await run({ section: "batch", awards: [award] })).toHaveProperty(
+    "ok",
+    true,
+  );
+  expect(await run({ section: "batch", awards: [award] })).toHaveProperty(
+    "error",
+  );
+  await db.query(
+    "update letters set expires_at=now()-interval '1 day',status='expired' where id=$1",
+    [id],
+  );
+  expect(await resend("permanent", 0)).toMatchObject({
+    eligible: true,
+    expiresAt: null,
+  });
+  expect(await letter("public", null, null, { hash: next })).toHaveProperty(
+    "expiresAt",
+    null,
+  );
+  expect(await run({ section: "members" })).toMatchObject({
+    rows: expect.arrayContaining([
+      expect.objectContaining({
+        id: uid,
+        points: 10,
+        plan: "Free",
+        granted_credits: 10,
+        credit_letters: 1,
+      }),
+    ]),
+  });
+  expect(await rpc("app_reveals_v25",{p_action:"set_letter_reveal",p_payload:{owner:owner(uid),letterId:id,revealKey:"cover-only",revealConfig:{greeting:"Changed"}}})).toHaveProperty("error");
+  const copy=await letter("create",owner(uid),null,{...sampleLetter,message:"A different letter."});
+  const publish=(accept:boolean)=>rpc("app_publish_v28",{p_owner:owner(uid),p_id:copy.id,p_hash:hash(),p_free_duration_seconds:600,p_trial_limit:0,p_trial_owner:null,p_paid_only:false,p_allow_debit:accept});
+  expect(await publish(false)).toHaveProperty("error");
+  expect(await publish(true)).toHaveProperty("expiresAt",null);
+  expect(await resend("check",0)).toMatchObject({eligible:false});
+  expect(await letter("public",null,null,{hash:next})).toHaveProperty("message",sampleLetter.message);
+  await letter("revoke", owner(uid), id);
+  expect(await resend("rotate")).toHaveProperty("error");
+});

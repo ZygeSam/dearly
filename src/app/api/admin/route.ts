@@ -1,5 +1,5 @@
 import { identifiedReport } from "@/composition/admin";
-import { walletEnabled } from "@/shared/infrastructure/letter-plans";
+import { internalCreditsEnabled } from "@/shared/infrastructure/letter-plans";
 import { paymentReference } from "@/modules/commerce/public";
 import { api, reply } from "@/lib/http";
 import { operations, requireAdmin, adminOperations } from "@/composition/admin";
@@ -43,7 +43,7 @@ export const GET = api(async (req) => {
   return reply({
     ...result,
     operations: !!result.canAward,
-    canAward: walletEnabled() && !!result.canAward,
+    canAward: internalCreditsEnabled() && !!result.canAward,
   });
 });
 export const POST = api(async (req) => {
@@ -100,7 +100,7 @@ export const POST = api(async (req) => {
     ])
     .parse(await json(req));
   if (data.action === "award") {
-    if (!walletEnabled() || process.env.PRICING_ADMIN_ENABLED !== "true")
+    if (!internalCreditsEnabled() || process.env.PRICING_ADMIN_ENABLED !== "true")
       return reply({ error: "not_found" }, 404);
     return reply(await adminOperations.award(id, data));
   }

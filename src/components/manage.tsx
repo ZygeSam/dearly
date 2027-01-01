@@ -74,8 +74,12 @@ export default function Manage({ id }: { id: string }) {
       live = false;
     };
   }, [id]);
-  async function action(operation: "rotate" | "revoke" | "delete") {
+  async function action(
+    operation: "permanent" | "rotate" | "revoke" | "delete",
+  ) {
     const prompts = {
+      permanent:
+        "Remove expiry for free? Everyone with the current link will have access until you revoke it, even if it expired.",
       rotate:
         "Replace the private link? Anyone with the previous link will lose access.",
       revoke: "Revoke this link now? The letter will remain in your archive.",
@@ -87,16 +91,35 @@ export default function Manage({ id }: { id: string }) {
     setError("");
     setNotice("");
     try {
-      const result = await request<{ url?: string }>(
-        "/api/letters/" + id + "/" + operation,
+      const result = await request<{ url?: string; expiresAt?: string | null }>(
+        "/api/letters/" +
+          id +
+          "/" +
+          (operation === "permanent" ? "rotate?mode=permanent" : operation),
         "POST",
         undefined,
         namespace,
       );
-      if (operation === "rotate") {
+      if (operation === "rotate" || operation === "permanent") {
+        setStatus("published");
+        setLetter((old) =>
+          old
+            ? {
+                ...old,
+                status: "published",
+                expires_at: result.expiresAt ?? null,
+              }
+            : old,
+        );
+      }
+      if (operation === "permanent") {
+        setNotice(
+          "Expiry removed. The existing link works with no automatic expiry. No credits or letters used.",
+        );
+      } else if (operation === "rotate") {
         setLink(result.url || "");
         setNotice(
-          "New link created. Copy it now; the old link no longer works.",
+          "New link created for free. Copy it now. The previous link no longer works.",
         );
       } else {
         setLink("");
@@ -138,16 +161,28 @@ export default function Manage({ id }: { id: string }) {
           </p>
           {letter.expires_at && (
             <p>
-              <strong>Access expires:</strong>{" "}
+              <strong>
+                {status === "expired" ? "Access expired:" : "Access expires:"}
+              </strong>{" "}
               {new Date(letter.expires_at).toLocaleString()} (
               {Intl.DateTimeFormat().resolvedOptions().timeZone})
             </p>
           )}
-          {status === "published" ? (
+          {status === "published" || status === "expired" ? (
             <>
+              <h2>Send this letter again</h2>
+              {!letter.expires_at && <p>No automatic expiry</p>}
               <p>
-                The original recipient link cannot be retrieved for privacy.
-                Create a replacement only if you need a new link.
+                {canRotate
+                  ? "Same words, design and opening. Resend without using a trial, letter or credits."
+                  : "Free replacement requires an active pass, an unused personal trial or at least 10 credits."}
+              </p>
+              <p>
+                Dearly cannot retrieve your original link. Replacing it disables
+                the previous link.
+                {letter.expires_at && canRotate
+                  ? " A replacement lasts 3 days. Remove expiry to keep the current link instead."
+                  : ""}
               </p>
               {link && (
                 <>
@@ -173,6 +208,24 @@ export default function Manage({ id }: { id: string }) {
                     >
                       <Copy size={16} /> Copy recipient link
                     </button>
+                    {typeof navigator.share === "function" && (
+                      <button
+                        className="btn btn-primary"
+                        onClick={async () => {
+                          try {
+                            await navigator.share({
+                              url: link,
+                              title: "A letter for " + letter.recipient_name,
+                            });
+                          } catch (e) {
+                            if ((e as Error).name !== "AbortError")
+                              setNotice("Copy the link to share it.");
+                          }
+                        }}
+                      >
+                        Share letter
+                      </button>
+                    )}
                     <a
                       className="btn btn-secondary"
                       href={link}
@@ -191,23 +244,71 @@ export default function Manage({ id }: { id: string }) {
                     disabled={busy}
                     onClick={() => void action("rotate")}
                   >
-                    Replace private link
+                    Resend free with a new link
                   </button>
                 )}
-                <button
-                  className="link-button danger"
-                  disabled={busy}
-                  onClick={() => void action("revoke")}
-                >
-                  Revoke link
-                </button>
+                {canRotate && letter.expires_at && (
+                  <button
+                    className="btn btn-primary"
+                    disabled={busy}
+                    onClick={() => void action("permanent")}
+                  >
+                    Remove expiry for free
+                  </button>
+                )}
+                {status === "published" && (
+                  <button
+                    className="link-button danger"
+                    disabled={busy}
+                    onClick={() => void action("revoke")}
+                  >
+                    Revoke link
+                  </button>
+                )}
               </div>
+              <p>
+                Changing the wording, template or reveal creates a new letter.
+                Publishing it uses a trial, a plan letter or 10 credits.
+              </p>
+              <button
+                type="button"
+                disabled={busy}
+                className="btn btn-secondary"
+                onClick={() => {
+                  const scope = crypto.randomUUID();
+                  try {
+                    if (letter.reveal_key)
+                      sessionStorage.setItem(
+                        "dearly:opening:" + scope,
+                        letter.reveal_key,
+                      );
+                    saveDraft(
+                      {
+                        letter: {
+                          occasion: letter.occasion,
+                          template: letter.template_key,
+                          senderDisplayName: letter.sender_name,
+                          recipientDisplayName: letter.recipient_name,
+                          message: letter.message_text,
+                          signoff: letter.signoff,
+                        },
+                      },
+                      scope,
+                      namespace,
+                    );
+                    if (!loadDraft(scope, namespace).letter.message)
+                      throw Error();
+                    router.push(draftHref("/create", scope));
+                  } catch {
+                    setError(
+                      "Could not save a copy on this device. Your original letter is unchanged.",
+                    );
+                  }
+                }}
+              >
+                Edit a copy as a new letter
+              </button>
             </>
-          ) : status === "expired" ? (
-            <p>
-              Recipient access has expired. The letter remains in your archive
-              until you delete it.
-            </p>
           ) : status === "revoked" ? (
             <p>
               Recipient access has been revoked. Your letter remains in your
@@ -255,18 +356,20 @@ export default function Manage({ id }: { id: string }) {
               Continue writing
             </button>
           )}
-          <RevealPicker
-            letter={{
-              recipientDisplayName: letter.recipient_name,
-              senderDisplayName: letter.sender_name,
-              template: letter.template_key,
-              signoff: letter.signoff,
-              occasion: letter.occasion,
-              message: letter.message_text,
-            }}
-            letterId={id}
-            namespace={namespace}
-          />
+          {status === "draft" && (
+            <RevealPicker
+              letter={{
+                recipientDisplayName: letter.recipient_name,
+                senderDisplayName: letter.sender_name,
+                template: letter.template_key,
+                signoff: letter.signoff,
+                occasion: letter.occasion,
+                message: letter.message_text,
+              }}
+              letterId={id}
+              namespace={namespace}
+            />
+          )}
           <p>Photos, audio and video are coming soon.</p>
           <LetterAddons letterId={id} namespace={namespace} />
           <ReadingView

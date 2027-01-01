@@ -17,3 +17,11 @@ export function extensionDays() {
     ? days
     : 0;
 }
+
+// Internal credits do not enable checkout or live gateway processing.
+export function internalCreditsEnabled() {
+  return (
+    process.env.LETTER_PLANS_ENABLED === "true" &&
+    process.env.WALLET_ENABLED === "true"
+  );
+}

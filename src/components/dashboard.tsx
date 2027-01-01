@@ -15,7 +15,7 @@ import Link from "next/link";
 import { useTrialAllowance } from "./use-trial-allowance";
 import type { CatalogueResponse } from "./plan-menu";
 import { ResponseInbox } from "./responses";
-import { Extension, Wallet } from "./wallet";
+import { Wallet } from "./wallet";
 import { TrialPlans } from "./trial-plans";
 import { TrialNotice } from "./trial-notice";
 import { AccountPrompt } from "./account-prompt";
@@ -232,12 +232,13 @@ export default function Dashboard({
         {referrals && welcome && <Cashback />}
         <span className="eyebrow">MY ACCOUNT</span>
         <h1>
-          {a.purchased ? "Your credits" : "Your next letter starts here."}
+          {a.purchased || allowance.trials.credits
+            ? "Your credits"
+            : "Your next letter starts here."}
         </h1>
         <p>
           {allowance.trials.remaining ? "Your registered trial is ready. " : ""}
-          Choose a plan for monthly letters, premium experiences and private
-          link replacement.
+          Choose a pass for monthly letters or top up with credits.
         </p>
         <a className="btn btn-primary" href="/pricing">
           Explore plans and buy credits
@@ -247,9 +248,11 @@ export default function Dashboard({
             Write my trial letter
           </a>
         )}
-        {a.purchased && catalogue && account.namespace && (
-          <Wallet namespace={account.namespace} catalogue={catalogue} />
-        )}
+        {(a.purchased || !!allowance.trials.credits) &&
+          catalogue &&
+          account.namespace && (
+            <Wallet namespace={account.namespace} catalogue={catalogue} />
+          )}
       </main>
     );
   }
@@ -441,7 +444,7 @@ export default function Dashboard({
                 </Link>
               </div>
             )}
-            {(allowance.trials?.access?.purchased ??
+            {(allowance.trials?.access?.purchased ||
               Boolean(allowance.trials?.credits)) &&
               catalogue?.walletEnabled &&
               account.namespace && (
@@ -703,29 +706,13 @@ export default function Dashboard({
                     {l.extension === "used" && (
                       <small>One-time extension used</small>
                     )}
-                    {l.extension === "unknown" && (
-                      <small>
-                        Extension status unavailable. Refresh to check again.
-                      </small>
-                    )}
-                    {l.extension === "available" &&
-                      !allowance.trials?.credits &&
-                      allowance.trials && (
-                        <a href="#wallet">Add credits to extend this link</a>
-                      )}
-                    {l.extension === "available" &&
-                      !!catalogue?.extensionDays &&
-                      account.namespace &&
-                      l.status === "published" &&
-                      l.template_key === "wax-seal" &&
-                      l.expires_at &&
-                      !!allowance.trials?.credits && (
-                        <Extension
-                          id={l.id}
-                          days={catalogue.extensionDays}
-                          namespace={account.namespace}
-                        />
-                      )}
+                    {l.expires_at &&
+                    ["published", "expired"].includes(l.status) &&
+                    (allowance.trials?.remaining ||
+                      allowance.trials?.access?.plan ||
+                      (allowance.trials?.credits ?? 0) >= 10) ? (
+                      <small>Free resend or expiry removal available</small>
+                    ) : null}
                   </div>
                   <span className={"letter-status " + l.status}>
                     {l.status}

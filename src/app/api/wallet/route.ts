@@ -4,20 +4,21 @@ import { creator } from "@/composition/identity";
 import { extendLetter, walletFor } from "@/composition/commerce";
 import {
   extensionDays,
-  walletEnabled,
+  internalCreditsEnabled,
 } from "@/shared/infrastructure/letter-plans";
 import { z } from "zod";
 import { json, originGuard, rate } from "@/lib/security";
 import { DomainError } from "@/shared/domain/errors";
 export const GET = api(async (req) => {
-  if (!walletEnabled()) throw new DomainError("not_found");
+  if (!internalCreditsEnabled()) throw new DomainError("not_found");
   const user = await creator(req);
   if (!user.owner.startsWith("user:"))
     throw new DomainError("sign_in_required");
   await rate(req, "wallet", 90, user.owner);
-  if (!(await accessFor(user.owner)).purchased)
+  const wallet = (await walletFor(user.owner)) as { points: number };
+  if (!wallet.points && !(await accessFor(user.owner)).purchased)
     throw new DomainError("not_found");
-  return reply(await walletFor(user.owner));
+  return reply(wallet);
 });
 
 export const POST = api(async (req) => {

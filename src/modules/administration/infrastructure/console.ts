@@ -1,3 +1,4 @@
+import { requireTrialLimit } from "@/shared/infrastructure/trial-limit";
 import "server-only";
 import { rpc, supabaseAdmin } from "@/shared/infrastructure/database";
 import { DomainError, requireResult } from "@/shared/domain/errors";
@@ -18,6 +19,9 @@ export async function consoleRows(
 ) {
   const result = await consoleCall<{ rows: Record<string, unknown>[] }>(actor, {
     section,
+    ...(section === "members"
+      ? { trialLimit: requireTrialLimit("user:" + actor) }
+      : {}),
     days,
     page,
   });
@@ -90,6 +94,22 @@ export async function identifiedReport(actor: string, report: unknown) {
   return report;
 }
 
-export async function infrastructureReport(p_admin:string){return requireResult(await rpc<Record<string,unknown>>("app_infrastructure_v39",{p_admin}))}
+export async function infrastructureReport(p_admin: string) {
+  return requireResult(
+    await rpc<Record<string, unknown>>("app_infrastructure_v39", { p_admin }),
+  );
+}
 
-export async function supportCall(p_admin:string|null,p_action:string,p_data:object){return requireResult(await rpc<Record<string,unknown>>("app_support_v41",{p_admin,p_action,p_data}));}
+export async function supportCall(
+  p_admin: string | null,
+  p_action: string,
+  p_data: object,
+) {
+  return requireResult(
+    await rpc<Record<string, unknown>>("app_support_v41", {
+      p_admin,
+      p_action,
+      p_data,
+    }),
+  );
+}

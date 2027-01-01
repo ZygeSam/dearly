@@ -2,7 +2,7 @@ import { liveCheckoutReady } from "@/shared/infrastructure/paystack-mode";
 import { sampleCheckoutEnabled } from "@/composition/sample-checkout";
 import {
   extensionDays,
-  walletEnabled,
+  internalCreditsEnabled,
   letterPlansEnabled,
 } from "@/shared/infrastructure/letter-plans";
 import { api, reply } from "@/lib/http";
@@ -14,7 +14,7 @@ export const GET = api(async (req) => {
   return reply({
     ...(liveCheckoutReady() ? { live: true } : {}),
     offers: list.filter((i) => i.code.startsWith("plan-")),
-    walletEnabled: walletEnabled(),
+    walletEnabled: internalCreditsEnabled(),
     extensionDays: extensionDays(),
     sampleCheckout: sampleCheckoutEnabled(),
     items: list

@@ -147,9 +147,10 @@ export function Wallet({
       )}
       {balance?.awards?.map((a, i) => (
         <p key={i}>
-          {a.balance} promotional{" "}
-          {a.balance === 1 ? "credit expires" : "credits expire"}{" "}
-          {new Date(a.expiry).toLocaleString()}
+          {a.balance} granted {a.balance === 1 ? "credit" : "credits"}{" "}
+          {a.expiry === "infinity"
+            ? "(no expiry)"
+            : "until " + new Date(a.expiry).toLocaleString()}
         </p>
       ))}
       {error && (

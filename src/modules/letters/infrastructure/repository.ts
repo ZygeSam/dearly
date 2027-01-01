@@ -1,8 +1,17 @@
-import { letterPlansEnabled } from "@/shared/infrastructure/letter-plans";
+import {
+  letterPlansEnabled,
+  internalCreditsEnabled,
+} from "@/shared/infrastructure/letter-plans";
 import "server-only";
 import { rpc } from "@/shared/infrastructure/database";
 import { requireResult } from "@/shared/domain/errors";
 import type { LetterRepository } from "../application/ports";
+function creditAccess(owner: string | null) {
+  return (
+    letterPlansEnabled() ||
+    (internalCreditsEnabled() && !!owner?.startsWith("user:"))
+  );
+}
 function action<T>(
   p_action: string,
   p_owner: string | null,
@@ -33,10 +42,10 @@ export const letterRepository: LetterRepository = {
     rotate
       ? action("rotate", owner, id, { hash })
       : rpc<{ expiresAt: string | null }>(
-          letterPlansEnabled() ? "app_publish_v28" : "app_publish_letter_v7",
+          creditAccess(owner) ? "app_publish_v28" : "app_publish_letter_v7",
           {
             p_owner: owner,
-            ...(letterPlansEnabled()
+            ...(creditAccess(owner)
               ? { p_paid_only: paidOnly, p_allow_debit: allowDebit }
               : {}),
             p_id: id,
@@ -51,7 +60,7 @@ export const letterRepository: LetterRepository = {
   resolve: (hash) => action("public", null, null, { hash }),
   trials: (owner, limit, trialOwner) =>
     rpc<import("../domain/model").TrialUsage>(
-      letterPlansEnabled() ? "app_credit_usage_v9" : "app_trial_usage_v7",
+      creditAccess(owner) ? "app_credit_usage_v9" : "app_trial_usage_v7",
       {
         p_owner: owner,
         p_limit: limit,

@@ -7,7 +7,7 @@ import {
 } from "@/composition/admin";
 import { api, reply } from "@/lib/http";
 import { originGuard, json, rate } from "@/lib/security";
-import { walletEnabled } from "@/shared/infrastructure/letter-plans";
+import { internalCreditsEnabled } from "@/shared/infrastructure/letter-plans";
 const reason = z.string().trim().min(3).max(120);
 const schema = z.discriminatedUnion("action", [
   z.strictObject({
@@ -39,7 +39,10 @@ const schema = z.discriminatedUnion("action", [
           id: z.uuid(),
           user: z.uuid(),
           points: z.number().int().min(1).max(1000),
-          expiry: z.iso.datetime().refine((d) => Date.parse(d) > Date.now()),
+          expiry: z.union([
+            z.literal("infinity"),
+            z.iso.datetime().refine((d) => Date.parse(d) > Date.now()),
+          ]),
           reason,
         }),
       )
@@ -62,7 +65,7 @@ export const POST = api(async (req) => {
   if (data.action === "alerts")
     return reply(await consoleCall(actor, { section: "alerts" }));
   if (data.action === "access") return reply(await memberAccess(actor, data));
-  if (!walletEnabled() || process.env.PRICING_ADMIN_ENABLED !== "true")
+  if (!internalCreditsEnabled() || process.env.PRICING_ADMIN_ENABLED !== "true")
     return reply({ error: "not_found" }, 404);
   if (new Set(data.awards.map((a) => a.user)).size !== data.awards.length)
     return reply({ error: "invalid_input" }, 400);

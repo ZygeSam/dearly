@@ -11,6 +11,7 @@ import {
   type Arguments as Args,
 } from "../application/database";
 const rpcArgs: Record<string, string[]> = {
+  app_resend_v48: ["p_owner","p_id","p_limit","p_mode","p_hash"],
   app_money_v43: ["p_action", "p_payload"],
   app_access_v28: ["p_owner"],
   app_publish_v28: [

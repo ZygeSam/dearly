@@ -22,9 +22,6 @@ export const GET = api(async (req) => {
   const access = identity?.owner.startsWith("user:")
     ? await accessFor(identity.owner)
     : undefined;
-  if (access && !access.purchased) {
-    delete usage.credits;
-    delete usage.purchasedPoints;
-  }
+
   return reply({ ...usage, access, letterCost: 10 });
 });

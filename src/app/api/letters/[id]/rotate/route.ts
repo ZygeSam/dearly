@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { handle, reply } from "@/lib/http";
 import { originGuard, rate, appOrigin } from "@/lib/security";
 import { uuidSchema } from "@/lib/contracts";
-import {letters,accessFor} from "@/composition/letters";
+import { resendLetter } from "@/composition/letters";
 export const POST = (
   req: NextRequest,
   ctx: { params: Promise<{ id: string }> },
@@ -13,13 +13,15 @@ export const POST = (
     const account = await requireAccount(req);
     const owner = "user:" + account.userId;
     await rate(req, "rotate", 12, owner);
-    if(!(await accessFor(owner)).plan)return reply({error:"not_found"},404);const result = await letters.publish(
+    const mode = req.nextUrl.searchParams.get("mode");
+    const result = await resendLetter(
       owner,
       uuidSchema.parse((await ctx.params).id),
-      true,
+      mode === "permanent" ? "permanent" : "rotate",
     );
+    if (!result.eligible) return reply({ error: "trial_limit_reached" }, 402);
     return reply({
-      url: appOrigin(req) + "/open/" + result.token,
+      url: result.token ? appOrigin(req) + "/open/" + result.token : undefined,
       expiresAt: result.expiresAt,
     });
   });
