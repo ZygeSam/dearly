@@ -125,7 +125,7 @@ it("enforces enrolment, new buyers, plan rates, expiry, renewal, reservations an
           market: "NG",
           price: (
             await db.query<{ id: string }>(
-              "select id from price_versions where product_code=$1",
+              "select v.id from price_versions v join price_books b on b.id=v.price_book_id where v.product_code=$1 and b.market='NG' and b.currency='NGN' and v.enabled",
               [code],
             )
           ).rows[0].id,
