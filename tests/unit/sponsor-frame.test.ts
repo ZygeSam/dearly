@@ -17,7 +17,8 @@ it.each([
   expect(response.headers.get("Referrer-Policy")).toBe("origin");
   const html = await response.text();
   expect(html).toContain(tag);
-  expect(html).toContain('data-cfasync="false"');
+  expect(html).toContain('<script data-cfasync="false">var atOptions=');
+  expect(html).toContain('<script data-cfasync="false" src="' + tag + '">');
   expect(html).toContain('key:"' + "a".repeat(32));
   expect(html).toContain("width:" + width + ",height:" + height);
 });

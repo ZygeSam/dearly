@@ -12,7 +12,7 @@ export function GET(req: Request) {
       src?.match(/^https:\/\/[a-z0-9.-]+\/([a-f0-9]{32})\/invoke\.js$/i));
   const body =
     match && src
-      ? `<script>var atOptions={key:"${match[1]}",format:"iframe",width:${desktop ? 728 : 320},height:${desktop ? 90 : 50},params:{}};</script><script data-cfasync="false" src="${src}"></script>`
+      ? `<script data-cfasync="false">var atOptions={key:"${match[1]}",format:"iframe",width:${desktop ? 728 : 320},height:${desktop ? 90 : 50},params:{}};</script><script data-cfasync="false" src="${src}"></script>`
       : "<p>Dearly &middot; Send a little joy with a letter.</p>";
   return new Response(
     '<!doctype html><html lang="en"><meta charset="utf-8"><title>Advertisement</title><style>body{margin:0;text-align:center;font:14px system-ui;color:#194a40}iframe{border:0}body:has(iframe,img,video,canvas,object,a) .fallback{display:none}.fallback{position:fixed;inset:0;display:grid;place-content:center;background:#edf6ed;color:#194a40;pointer-events:none;z-index:-1}</style><body>' +
