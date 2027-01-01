@@ -188,7 +188,7 @@ test("free dashboard ad is dismissible and the guide explains all four paths", a
   }
 });
 
-test("a member can recheck an existing order without a new charge and cannot extend twice", async ({
+test("a member can recheck an existing order without a new charge and sees no paid extension offers", async ({
   page,
 }) => {
   const order = "c95d10c7-cae3-44d2-8b4e-a860f3348d63";
@@ -254,7 +254,7 @@ test("a member can recheck an existing order without a new charge and cannot ext
   await page.goto("/dashboard");
   await expect(page.getByText("One-time extension used")).toHaveCount(1);
   await expect(page.getByRole("button", { name: /Extend 7 days/ })).toHaveCount(
-    1,
+    0,
   );
   if (
     await page

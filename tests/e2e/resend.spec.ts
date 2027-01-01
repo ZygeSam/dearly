@@ -15,6 +15,8 @@ test("an expired letter can be restored and shared without publishing a new draf
       return route.fulfill({
         json: { signedIn: true, enabled: true, namespace: "account:example" },
       });
+    if (url.pathname === "/api/addons")
+      return route.fulfill({ json: { catalogue: [], attached: [] } });
     if (url.pathname.endsWith("/rotate"))
       return route.fulfill({
         json: {
