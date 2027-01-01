@@ -147,10 +147,10 @@ export default function Account({
                 <Check size={17} />
                 <span>
                   <strong>
-                    {memberLimit} complimentary{" "}
+                    {memberLimit} bonus{" "}
                     {memberLimit === 1 ? "letter" : "letters"} for new members
                   </strong>
-                  <small>Separate from your guest allowance.</small>
+                  <small>Plus any unused guest letters.</small>
                 </span>
               </li>
             )}
@@ -307,7 +307,7 @@ export default function Account({
                 Write a letter
               </Link>
               <Link href="/referrals" className="auth-guest-link">
-                Ambassador preferences
+                Referrals and earnings
               </Link>
               <button
                 className="auth-signout link-button"

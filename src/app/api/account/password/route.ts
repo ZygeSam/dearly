@@ -1,3 +1,4 @@
+import { recordSignupTrials } from "@/composition/identity";
 import {
   startReferral,
   completeReferral,
@@ -99,7 +100,8 @@ export const POST = api(async (req) => {
         input.code,
         accountCookie(req),
       );
-      const fresh = await completeReferral(req, result.identity.userId).catch(
+      await recordSignupTrials(req,result.identity.userId).catch(()=>console.warn("Signup trial snapshot unavailable"));
+    const fresh = await completeReferral(req, result.identity.userId).catch(
         () => false,
       );
       return finishReferral(

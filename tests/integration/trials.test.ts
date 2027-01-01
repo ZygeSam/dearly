@@ -251,19 +251,32 @@ describe("migration 007 compatibility", () => {
       "supabase/migrations/202612230007_separate_allowances.sql",
       "utf8",
     );
-    await db.exec(sql);
-    expect(await usage(owner, 2)).toEqual({ limit: 2, used: 1, remaining: 1 });
-    await claim(owner, uid);
-    await db.exec(sql);
-    expect(await usage(owner, 2)).toEqual({ limit: 2, used: 1, remaining: 1 });
-    expect(await usage(account, 1)).toEqual({
-      limit: 1,
-      used: 0,
-      remaining: 1,
-    });
-    expect(
-      (await letter("public", null, null, { hash: historicToken })).message,
-    ).toBe(sampleLetter.message);
+    await db.exec("begin");
+    try {
+      await db.exec(sql);
+      expect(await usage(owner, 2)).toEqual({
+        limit: 2,
+        used: 1,
+        remaining: 1,
+      });
+      await claim(owner, uid);
+      await db.exec(sql);
+      expect(await usage(owner, 2)).toEqual({
+        limit: 2,
+        used: 1,
+        remaining: 1,
+      });
+      expect(await usage(account, 1)).toEqual({
+        limit: 1,
+        used: 0,
+        remaining: 1,
+      });
+      expect(
+        (await letter("public", null, null, { hash: historicToken })).message,
+      ).toBe(sampleLetter.message);
+    } finally {
+      await db.exec("rollback");
+    }
   });
 });
 
@@ -333,3 +346,41 @@ describe("independent member allowance", () => {
     ).toBe("ownership_required");
   });
 });
+
+it.each([0, 1, 2])(
+  "carries forward unused trials after %i guest sends",
+  async (spent) => {
+    const g = hash();
+    for (let i = 0; i < spent; i++)
+      expect(await publish(g, await draft(g), 2)).toHaveProperty("expiresAt");
+    expect(await usage(g, 2)).toHaveProperty("used", spent);
+    const uid = await user(),
+      owner = "user:" + uid;
+    await rpc("app_signup_trials_v51", {
+      p_user: uid,
+      p_guest: spent ? g : null,
+    });
+    await rpc("app_signup_trials_v51", { p_user: uid, p_guest: null });
+    expect(await usage(owner)).toEqual({
+      limit: 3,
+      used: spent,
+      remaining: 3 - spent,
+    });
+    if (spent) await claim(g, uid);
+    for (let i = spent; i < 3; i++)
+      expect(
+        (await publish(owner, await draft(owner), 3)).expiresAt,
+      ).toBeTruthy();
+    expect(await usage(owner)).toEqual({ limit: 3, used: 3, remaining: 0 });
+    expect(await publish(owner, await draft(owner), 3)).toMatchObject({
+      error: "trial_limit_reached",
+    });
+    expect(
+      await rpc("app_referral_summary_v51", { p_user: uid }),
+    ).toMatchObject({
+      referredUsers: 0,
+      lastReferralAt: null,
+      enrolled: false,
+    });
+  },
+);

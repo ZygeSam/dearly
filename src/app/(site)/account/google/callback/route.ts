@@ -1,3 +1,4 @@
+import { recordSignupTrials } from "@/composition/identity";
 import { completeReferral, finishReferral } from "@/composition/referrals";
 import { NextRequest, NextResponse } from "next/server";
 import { handle } from "@/lib/http";
@@ -36,6 +37,7 @@ export async function GET(req: NextRequest) {
       state,
       accountCookie(req),
     );
+    await recordSignupTrials(req,account.identity.userId).catch(()=>console.warn("Signup trial snapshot unavailable"));
     const fresh = await completeReferral(req, account.identity.userId).catch(
       () => false,
     );

@@ -748,6 +748,11 @@ CREATE TABLE "stage_risk_signals" (
   "created_at" timestamp(6) with time zone NOT NULL
 );
 
+CREATE TABLE "stage_signup_trial_usage" (
+  "user_id" varchar2(36) NOT NULL,
+  "spent" number(10) NOT NULL
+);
+
 CREATE TABLE "stage_support_requests" (
   "id" varchar2(36) NOT NULL,
   "receipt_hash" clob,

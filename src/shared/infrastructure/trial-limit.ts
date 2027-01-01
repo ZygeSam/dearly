@@ -29,5 +29,7 @@ export function requireTrialLimit(owner: string | null = null): number {
     owner?.startsWith("user:") ?? false,
   );
   if (limit === null) throw new DomainError("trial_limit_invalid");
+  if (owner?.startsWith("user:") && limit > 0)
+    return Math.min(10000, limit + requireTrialLimit());
   return limit;
 }

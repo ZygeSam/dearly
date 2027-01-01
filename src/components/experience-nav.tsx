@@ -8,6 +8,7 @@ const entries = [
   ["/#experiences", "Experiences"],
   ["/dashboard", "My letters"],
   ["/pricing", "Plans & credits"],
+  ["/referrals", "Referrals"],
   ["/groups", "Groups"],
   ["/enterprise", "Enterprise"],
   ["/achievements", "Achievements"],
@@ -18,7 +19,8 @@ const entries = [
 export function ExperienceNav() {
   const member = useMember();
   const links = entries.filter(
-    ([href]) => member || !["/groups", "/enterprise"].includes(href),
+    ([href]) =>
+      member || !["/referrals", "/groups", "/enterprise"].includes(href),
   );
   const ref = useRef<HTMLDialogElement>(null);
   const extra = useRef<HTMLDetailsElement>(null);
@@ -44,7 +46,7 @@ export function ExperienceNav() {
   return (
     <nav className={s.nav} aria-label="Main navigation">
       <div className={s.desktop}>
-        {links.slice(0, 3).map(([href, label]) => (
+        {links.slice(0, member ? 4 : 3).map(([href, label]) => (
           <Link key={href} href={href}>
             {label}
           </Link>
@@ -60,7 +62,7 @@ export function ExperienceNav() {
         >
           <summary>More</summary>
           <div>
-            {links.slice(3).map(([href, label]) => (
+            {links.slice(member ? 4 : 3).map(([href, label]) => (
               <Link
                 key={href}
                 href={href}

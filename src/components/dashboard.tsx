@@ -237,15 +237,16 @@ export default function Dashboard({
             : "Your next letter starts here."}
         </h1>
         <p>
-          {allowance.trials.remaining ? "Your registered trial is ready. " : ""}
+          <strong>{allowance.trials.remaining} of {allowance.trials.limit} free letters remaining.</strong>{" "}
           Choose a pass for monthly letters or top up with credits.
         </p>
         <a className="btn btn-primary" href="/pricing">
           Explore plans and buy credits
         </a>
+        {referrals && <a href="/referrals" className="btn btn-secondary">Referrals</a>}
         {!!allowance.trials.remaining && (
           <a href="/create?new=1" className="btn btn-secondary">
-            Write my trial letter
+            Write a free letter
           </a>
         )}
         {(a.purchased || !!allowance.trials.credits) &&
@@ -344,6 +345,7 @@ export default function Dashboard({
       <DeskMenu
         panel={panel}
         responses={responses}
+        referrals={referrals}
         ambassador={Boolean(
           referrals && account.namespace && enrolledAs === account.namespace,
         )}

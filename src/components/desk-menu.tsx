@@ -45,10 +45,12 @@ export function useDesk() {
 export function DeskMenu({
   panel,
   responses,
+  referrals,
   ambassador,
 }: {
   panel: Panel;
   responses: boolean;
+  referrals: boolean;
   ambassador: boolean;
 }) {
   const [expanded, toggle] = useState(false);
@@ -102,10 +104,10 @@ export function DeskMenu({
         <small>Account</small>
         {entry("wallet", WalletCards)}
         {entry("orders", ReceiptText)}
-        {ambassador && (
+        {referrals && (
           <Link href="/referrals">
             <HeartHandshake size={18} />
-            Ambassador programme
+            {ambassador ? "Ambassador programme" : "Referrals"}
           </Link>
         )}
         <LogoutButton />

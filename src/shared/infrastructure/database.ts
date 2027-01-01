@@ -12,6 +12,8 @@ import {
 } from "../application/database";
 const rpcArgs: Record<string, string[]> = {
   app_resend_v48: ["p_owner","p_id","p_limit","p_mode","p_hash"],
+  app_signup_trials_v51: ["p_user", "p_guest"],
+  app_referral_summary_v51: ["p_user"],
   app_switch_v50: ["p_owner", "p_payload"],
   app_crypto_v49: ["p_action", "p_payload"],
   app_money_v43: ["p_action", "p_payload"],

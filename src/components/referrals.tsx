@@ -13,6 +13,8 @@ import {
 
 import { price, type CatalogueResponse } from "./plan-menu";
 type SummaryWithPending = ReferralSummary & {
+  lastReferralAt?: string | null;
+  referredUsers?: number;
   packs: CatalogueResponse["items"];
   subscriptionState: "free" | "active" | "grace" | "paused" | "inactive";
   rateBps: number;
@@ -114,9 +116,7 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
       <header>
         <HeartHandshake aria-hidden />
         <Link href="/dashboard">My letters</Link>
-        <h1>
-          {data?.enrolled ? "Ambassador centre" : "Ambassador preferences"}
-        </h1>
+        <h1>{data?.enrolled ? "Ambassador centre" : "Referrals"}</h1>
         <p>
           {data?.enrolled
             ? "Share your personal link and follow eligible purchases from review to cleared earnings."
@@ -137,12 +137,69 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
 
       {!data && !error && <p className="text-sm opacity-75">Loading…</p>}
 
+      {data && (
+        <section aria-label="Referral overview">
+          <h2>Your referrals</h2>
+          <dl className={ui.referralStats}>
+            <div>
+              <dt>Registered referrals</dt>
+              <dd>{data.referredUsers ?? 0}</dd>
+            </div>
+            <div>
+              <dt>Last referral</dt>
+              <dd>
+                {data.lastReferralAt
+                  ? new Date(data.lastReferralAt).toLocaleDateString(
+                      undefined,
+                      { day: "numeric", month: "short", year: "numeric" },
+                    )
+                  : "None yet"}
+              </dd>
+            </div>
+            {data.enrolled && (
+              <>
+                <div>
+                  <dt>Current balance</dt>
+                  <dd>
+                    {data.balances.length
+                      ? data.balances.map((b) => (
+                          <span key={b.currency}>
+                            {formatMoney(b.available_minor, b.currency)}
+                          </span>
+                        ))
+                      : formatMoney(0, "NGN")}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Total withdrawn</dt>
+                  <dd>
+                    {data.balances.length
+                      ? data.balances.map((b) => (
+                          <span key={b.currency}>
+                            {formatMoney(b.paid_minor, b.currency)}
+                          </span>
+                        ))
+                      : formatMoney(0, "NGN")}
+                  </dd>
+                </div>
+              </>
+            )}
+          </dl>
+          {data.enrolled && (
+            <small>
+              Balance excludes pending commissions and reserved withdrawals.
+              Only completed payouts count toward withdrawals.
+            </small>
+          )}
+        </section>
+      )}
       {data && !data.enrolled && !active && (
         <section>
           <h2>Monetization is available with every paid plan</h2>
           <p>
             Choose Basic, Standard or Premium, then accept the terms to get your
-            personal referral ID.
+            personal referral ID. Earn 10% on Basic and 10% to 20% on Standard
+            and Premium for the first three paid months.
           </p>
           <Terms />
           <Link className="btn btn-primary" href="/pricing">
@@ -306,10 +363,6 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
               </div>
             )}
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 text-sm">
-              <div>
-                <dt className="opacity-70">Referred users</dt>
-                <dd className="text-lg font-semibold">{data.referredUsers}</dd>
-              </div>
               <div>
                 <dt className="opacity-70">Eligible buyers</dt>
                 <dd className="text-lg font-semibold">{data.eligibleBuyers}</dd>

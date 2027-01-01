@@ -748,6 +748,11 @@ CREATE TABLE "stage_risk_signals" (
   "created_at" timestamptz NOT NULL
 );
 
+CREATE TABLE "stage_signup_trial_usage" (
+  "user_id" uuid NOT NULL,
+  "spent" integer NOT NULL
+);
+
 CREATE TABLE "stage_support_requests" (
   "id" uuid NOT NULL,
   "receipt_hash" text NOT NULL,

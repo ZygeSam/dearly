@@ -90,14 +90,14 @@ describe("live trial configuration", () => {
   });
 });
 
-it("selects a distinct runtime limit per verified creator including zero", async () => {
+it("adds unused guest capacity for members and respects a disabled member trial", async () => {
   vi.stubEnv("GUEST_FREE_TRIAL_LIMIT", "5");
   vi.stubEnv("REGISTERED_FREE_TRIAL_LIMIT", "1");
   try {
     expect(requireTrialLimit(null)).toBe(5);
     expect(requireTrialLimit("a".repeat(64))).toBe(5);
     expect(requireTrialLimit("user:a6d8c53e-66ed-45a3-b379-aa2f78078c36")).toBe(
-      1,
+      6,
     );
     vi.stubEnv("REGISTERED_FREE_TRIAL_LIMIT", "0");
     expect(requireTrialLimit("user:a6d8c53e-66ed-45a3-b379-aa2f78078c36")).toBe(

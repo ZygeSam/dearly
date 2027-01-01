@@ -1,4 +1,5 @@
 import "server-only";
+import {rpc as trialRpc} from "@/shared/infrastructure/database";
 import type { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { sha } from "@/shared/infrastructure/crypto";
@@ -236,3 +237,8 @@ export function clearAdminGoogle(res: NextResponse) {
 }
 
 export { memberDisplayName } from "@/shared/infrastructure/database";
+
+export async function recordSignupTrials(req: NextRequest,userId:string){
+ const g=await optionalGuest(req);
+ await trialRpc("app_signup_trials_v51",{p_user:userId,p_guest:g?.trialOwner??null});
+}

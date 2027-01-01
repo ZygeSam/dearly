@@ -371,3 +371,14 @@
 .copy[data-copied=true]{animation:confirm .33s ease-out}
 @keyframes confirm{45%{scale:1.035;box-shadow:0 0 0 5px #336c5430}}
 }
+
+.referralStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,185px),1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.desk .referralStats > div { background:var(--wash); border-radius:16px; padding:18px; }
+.referralStats dt { font: 600 14px/1.45 system-ui; }
+.desk .referralStats dd { color:var(--ink); margin:8px 0 0; font: 650 clamp(19px,2vw,26px)/1.25 system-ui; font-variant-numeric: tabular-nums; }
+.referralStats span { display:block; }

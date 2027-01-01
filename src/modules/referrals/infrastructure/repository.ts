@@ -43,9 +43,8 @@ export const referralRepository = {
       p_payload: { registrationStart, referredUserId, code, channel },
     }).then(requireResult),
   summary: (userId: string) =>
-    rpc<ReferralSummary>("app_referrals_v19", {
-      p_action: "summary",
-      p_payload: { userId },
+    rpc<ReferralSummary>("app_referral_summary_v51", {
+      p_user: userId,
     }).then(requireResult),
   mature: () =>
     rpc<{ matured: number; milestonesUnlocked: number }>("app_referrals_v19", {

@@ -49,7 +49,8 @@
     "202701010047_collaboration_allowances.sql",
     "202701010048_member_resends.sql",
     "202701010049_crypto_invoices.sql",
-    "202701010050_switch_unpaid_invoice.sql"
+    "202701010050_switch_unpaid_invoice.sql",
+    "202701010051_member_trials_referral_stats.sql"
   ],
   "columns": [
     {
@@ -5263,6 +5264,26 @@
       "is_identity": "NO"
     },
     {
+      "table_name": "signup_trial_usage",
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "character_maximum_length": null,
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "signup_trial_usage",
+      "column_name": "spent",
+      "data_type": "integer",
+      "character_maximum_length": null,
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
       "table_name": "support_requests",
       "column_name": "id",
       "data_type": "uuid",
@@ -7355,6 +7376,21 @@
       "definition": "PRIMARY KEY (id)"
     },
     {
+      "source": "signup_trial_usage",
+      "conname": "signup_trial_usage_pkey",
+      "definition": "PRIMARY KEY (user_id)"
+    },
+    {
+      "source": "signup_trial_usage",
+      "conname": "signup_trial_usage_spent_check",
+      "definition": "CHECK ((spent >= 0))"
+    },
+    {
+      "source": "signup_trial_usage",
+      "conname": "signup_trial_usage_user_id_fkey",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
       "source": "support_requests",
       "conname": "support_requests_category_check",
       "definition": "CHECK ((category = ANY (ARRAY['support'::text, 'feedback'::text, 'suggestion'::text])))"
@@ -8210,6 +8246,10 @@
       "indexdef": "CREATE UNIQUE INDEX risk_signals_pkey ON public.risk_signals USING btree (id)"
     },
     {
+      "tablename": "signup_trial_usage",
+      "indexdef": "CREATE UNIQUE INDEX signup_trial_usage_pkey ON public.signup_trial_usage USING btree (user_id)"
+    },
+    {
       "tablename": "support_requests",
       "indexdef": "CREATE INDEX support_recent ON public.support_requests USING btree (created_at DESC)"
     },
@@ -8571,6 +8611,11 @@
       "security_definer": true
     },
     {
+      "proname": "app_referral_summary_v51",
+      "arguments": "p_user uuid",
+      "security_definer": true
+    },
+    {
       "proname": "app_referrals_v19",
       "arguments": "p_action text, p_payload jsonb",
       "security_definer": true
@@ -8611,6 +8656,11 @@
       "security_definer": false
     },
     {
+      "proname": "app_signup_trials_v51",
+      "arguments": "p_user uuid, p_guest text",
+      "security_definer": true
+    },
+    {
       "proname": "app_support_v41",
       "arguments": "p_admin uuid, p_action text, p_data jsonb",
       "security_definer": true
@@ -8633,7 +8683,7 @@
     {
       "proname": "app_trial_usage_v7",
       "arguments": "p_owner text, p_limit integer, p_trial_owner text",
-      "security_definer": false
+      "security_definer": true
     },
     {
       "proname": "app_valid_letter_v2",
@@ -8724,6 +8774,11 @@
       "proname": "trg_referral_purchase_commission",
       "arguments": "",
       "security_definer": true
+    },
+    {
+      "proname": "trial_usage_before_v51",
+      "arguments": "p_owner text, p_limit integer, p_trial_owner text",
+      "security_definer": false
     },
     {
       "proname": "xp_for_level",
@@ -9063,6 +9118,10 @@
     },
     {
       "tablename": "risk_signals",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "signup_trial_usage",
       "rowsecurity": true
     },
     {

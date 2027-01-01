@@ -258,7 +258,7 @@ export default function Pricing() {
           <small>No payment required</small>
           <ul>
             <li>Two guest letters</li>
-            <li>One personal letter after registration</li>
+            <li>Keep unused guest letters and get one extra when you register. Start with three if you sign up directly.</li>
             <li>
               One group publication and one enterprise campaign per registered
               account, once only
