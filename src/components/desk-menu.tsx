@@ -1,4 +1,5 @@
 "use client";
+import { LogoutButton } from "./account-entry";
 import Link from "next/link";
 import { useState, useRef, useSyncExternalStore } from "react";
 import {
@@ -107,6 +108,7 @@ export function DeskMenu({
             Ambassador programme
           </Link>
         )}
+        <LogoutButton />
         <small>Explore</small>
         <Link href="/reveals">
           <PanelsTopLeft size={18} />

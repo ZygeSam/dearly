@@ -51,3 +51,46 @@ for (const width of [375, 1080, 1440]) {
     await expect(dialog).toBeHidden();
   });
 }
+
+for (const width of [390, 1080]) {
+  test("member can cancel or confirm logout at " + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    let signedIn = true,
+      posts = 0;
+    await page.route("**/api/account", (route) =>
+      route.fulfill({
+        json: {
+          enabled: true,
+          signedIn,
+          namespace: signedIn ? "account:synthetic" : "guest",
+        },
+      }),
+    );
+    await page.route("**/api/account/logout", (route) => {
+      expect(route.request().method()).toBe("POST");
+      expect(route.request().headers()["x-dearly-draft-context"]).toBe(
+        "account:synthetic",
+      );
+      posts++;
+      signedIn = false;
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.goto("/pricing");
+    await expect(page.locator(".header-account")).toHaveText("Your account");
+    if (width < 1080)
+      await page.getByRole("button", { name: "Menu", exact: true }).click();
+    const logout = page.getByRole("button", { name: "Log out", exact: true });
+    page.once("dialog", (dialog) => dialog.dismiss());
+    await logout.click();
+    await expect(logout).toBeEnabled();
+    expect(posts).toBe(0);
+    page.once("dialog", (dialog) => dialog.accept());
+    await logout.click();
+    await expect(page).toHaveURL(/account\?intent=signin$/);
+    await expect(page.locator(".header-account")).toHaveText(
+      "Sign in / Create account",
+    );
+    await expect(page.locator(".member-logout")).toHaveCount(0);
+    expect(posts).toBe(1);
+  });
+}

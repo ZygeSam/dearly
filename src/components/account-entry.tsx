@@ -8,13 +8,21 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
-import { getAccountStatus } from "@/lib/client";
+import { LogOut } from "lucide-react";
+import {
+  getAccountStatus,
+  request,
+  clearAccountDrafts,
+  type DraftNamespace,
+  type AccountStatus,
+} from "@/lib/client";
 
-const Member = createContext<boolean | null>(null);
-export const useMember = () => useContext(Member);
+type Session = Pick<AccountStatus, "signedIn" | "namespace">;
+const Member = createContext<Session | null>(null);
+export const useMember = () => useContext(Member)?.signedIn ?? null;
 export function Membership({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<Session | null>(null);
   useEffect(() => {
     let live = true;
     let current = 0;
@@ -22,10 +30,11 @@ export function Membership({ children }: { children: ReactNode }) {
       const id = ++current;
       void getAccountStatus()
         .then((account) => {
-          if (live && current === id) setSignedIn(account.signedIn);
+          if (live && current === id) setStatus(account);
         })
         .catch(() => {
-          if (live && current === id) setSignedIn(false);
+          if (live && current === id)
+            setStatus({ signedIn: false, namespace: null });
         });
     }
     refresh();
@@ -35,14 +44,17 @@ export function Membership({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", refresh);
     };
   }, [path]);
-  return <Member.Provider value={signedIn}>{children}</Member.Provider>;
+  return <Member.Provider value={status}>{children}</Member.Provider>;
 }
 export function AccountEntry() {
   const signedIn = useMember();
   return (
-    <Link className="header-account" href="/account">
-      {signedIn ? "Your account" : "Sign in / Create account"}
-    </Link>
+    <>
+      <Link className="header-account" href="/account">
+        {signedIn ? "Your account" : "Sign in / Create account"}
+      </Link>
+      <LogoutButton className="header-logout" />
+    </>
   );
 }
 
@@ -87,5 +99,56 @@ export function MembersOnly({
         </a>
       </div>
     </main>
+  );
+}
+
+export async function logoutAccount(
+  namespace?: DraftNamespace | null,
+  confirmLogout = true,
+) {
+  if (
+    confirmLogout &&
+    !window.confirm(
+      "Log out of Dearly? Unsaved edits on this device will be cleared. Your saved letters will stay in your account.",
+    )
+  )
+    return;
+  await request(
+    "/api/account/logout",
+    "POST",
+    undefined,
+    namespace ?? undefined,
+  );
+  try {
+    if (namespace) clearAccountDrafts(namespace);
+  } finally {
+    window.location.replace("/account?intent=signin");
+  }
+}
+export function LogoutButton({ className = "" }: { className?: string }) {
+  const account = useContext(Member);
+  const [busy, setBusy] = useState(false);
+  if (!account?.signedIn) return null;
+  return (
+    <button
+      type="button"
+      className={"member-logout " + className}
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await logoutAccount(account.namespace);
+        } catch {
+          window.alert(
+            "We could not confirm logout. Check your connection and try again.",
+          );
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <LogOut size={17} aria-hidden />
+      {busy ? "Logging out..." : "Log out"}
+    </button>
   );
 }

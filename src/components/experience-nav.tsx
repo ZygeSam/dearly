@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import s from "./navigation.module.css";
 
-import { useMember } from "./account-entry";
+import { LogoutButton, useMember } from "./account-entry";
 const entries = [
   ["/#experiences", "Experiences"],
   ["/dashboard", "My letters"],
@@ -107,9 +107,12 @@ export function ExperienceNav() {
         }}
       >
         <div className={s.inner}>
-          <button className={s.close} onClick={() => ref.current?.close()}>
-            Close
-          </button>
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <LogoutButton />
+            <button className={s.close} onClick={() => ref.current?.close()}>
+              Close
+            </button>
+          </div>
           <div className={s.links}>
             {links.map(([href, label], i) => (
               <Link

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { logoutAccount } from "./account-entry";
 import Link from "next/link";
 import AccountAuthForm from "./account-auth-form";
 import { TemplateArt } from "./art";
@@ -18,7 +19,6 @@ import {
   getAccountStatus,
   accountErrorMessage,
   ClientError,
-  clearAccountDrafts,
   clearClaimedGuestDrafts,
   type AccountStatus,
 } from "@/lib/client";
@@ -119,23 +119,7 @@ export default function Account({
     });
   }
   function logout() {
-    if (
-      account?.signedIn &&
-      !confirm(
-        "Sign out? Unsaved account edits on this browser will be cleared. Server-saved letters stay in your account.",
-      )
-    )
-      return;
-    void perform(async () => {
-      await request(
-        "/api/account/logout",
-        "POST",
-        undefined,
-        account?.namespace ?? undefined,
-      );
-      if (account?.namespace) clearAccountDrafts(account.namespace);
-      window.location.replace("/account");
-    });
+    void perform(() => logoutAccount(account?.namespace,!!account?.signedIn));
   }
   const memberLimit = account?.registeredTrialLimit;
   const redirecting = welcome && account?.signedIn;
@@ -331,7 +315,7 @@ export default function Account({
                 disabled={busy}
                 onClick={logout}
               >
-                <LogOut size={16} /> Sign out
+                <LogOut size={16} /> Log out
               </button>
             </div>
           ) : account.enabled ? (
