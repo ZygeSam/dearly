@@ -1,5 +1,6 @@
 "use client";
 import { Terms, Progress } from "./ambassador";
+import { BankAccount } from "./bank-account";
 import ui from "./member-space.module.css";
 import { HeartHandshake } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -202,6 +203,28 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
       {data?.enrolled && (
         <>
           <Progress buyers={data.eligibleBuyers} />
+          {data.status === "active" && (
+            <BankAccount
+              available={
+                active
+                  ? (data.balances.find((b) => b.currency === "NGN")
+                      ?.available_minor ?? 0)
+                  : 0
+              }
+              refresh={() => setTick((t) => t + 1)}
+            />
+          )}
+          {!!data.payouts?.length && (
+            <section>
+              <h2>Withdrawal history</h2>
+              {data.payouts.map((p) => (
+                <p key={p.id}>
+                  {new Date(p.requested_at).toLocaleDateString()} &middot;{" "}
+                  {formatMoney(p.amount_minor, p.currency)} &middot; {p.status}
+                </p>
+              ))}
+            </section>
+          )}
           {!active && (
             <section>
               <h2>Cash withdrawals are paused</h2>
@@ -424,28 +447,6 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
                             )}
                           </div>
                         ))}
-                    {data.status === "active" &&
-                      active &&
-                      b.available_minor >= data.settings.minPayoutMinor && (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            submit(async () => {
-                              await request("/api/referrals", "POST", {
-                                action: "request_payout",
-                                currency: b.currency,
-                                amountMinor: b.available_minor,
-                              });
-                              setNotice(`Payout requested for ${b.currency}.`);
-                            })
-                          }
-                          className="rounded border px-3 py-1.5 text-sm"
-                        >
-                          Request payout (
-                          {formatMoney(b.available_minor, b.currency)})
-                        </button>
-                      )}
                   </div>
                 ))}
               </div>

@@ -41,7 +41,8 @@
     "202612310039_infrastructure.sql",
     "202701010040_included_experiences.sql",
     "202701010041_support.sql",
-    "202701010042_ambassador_terms.sql"
+    "202701010042_ambassador_terms.sql",
+    "202701010043_payouts_and_checkout.sql"
   ],
   "columns": [
     {
@@ -1785,6 +1786,56 @@
       "is_identity": "NO"
     },
     {
+      "table_name": "hosted_checkouts",
+      "column_name": "reference",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "hosted_checkouts",
+      "column_name": "provider",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "hosted_checkouts",
+      "column_name": "session_id",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "hosted_checkouts",
+      "column_name": "proof",
+      "data_type": "jsonb",
+      "character_maximum_length": null,
+      "udt_name": "jsonb",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "hosted_checkouts",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
       "table_name": "letter_access_tokens",
       "column_name": "id",
       "data_type": "uuid",
@@ -3312,6 +3363,176 @@
       "udt_name": "timestamptz",
       "is_nullable": "YES",
       "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_accounts",
+      "column_name": "member",
+      "data_type": "uuid",
+      "character_maximum_length": null,
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_accounts",
+      "column_name": "bank",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_accounts",
+      "column_name": "holder",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_accounts",
+      "column_name": "last4",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_accounts",
+      "column_name": "recipient",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_accounts",
+      "column_name": "mode",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_accounts",
+      "column_name": "changed_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "payout",
+      "data_type": "uuid",
+      "character_maximum_length": null,
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "recipient",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "mode",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "bank",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "last4",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "ref",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "state",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'reserved'::text",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "transfer_code",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "fee_minor",
+      "data_type": "bigint",
+      "character_maximum_length": null,
+      "udt_name": "int8",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "payout_transfers",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
       "is_identity": "NO"
     },
     {
@@ -5877,6 +6098,26 @@
       "definition": "PRIMARY KEY (owner_key)"
     },
     {
+      "source": "hosted_checkouts",
+      "conname": "hosted_checkouts_pkey",
+      "definition": "PRIMARY KEY (reference)"
+    },
+    {
+      "source": "hosted_checkouts",
+      "conname": "hosted_checkouts_provider_check",
+      "definition": "CHECK ((provider = ANY (ARRAY['stripe'::text, 'bachs'::text])))"
+    },
+    {
+      "source": "hosted_checkouts",
+      "conname": "hosted_checkouts_reference_fkey",
+      "definition": "FOREIGN KEY (reference) REFERENCES purchases(paystack_reference)"
+    },
+    {
+      "source": "hosted_checkouts",
+      "conname": "hosted_checkouts_session_id_key",
+      "definition": "UNIQUE (session_id)"
+    },
+    {
       "source": "letter_access_tokens",
       "conname": "letter_access_tokens_letter_id_fkey",
       "definition": "FOREIGN KEY (letter_id) REFERENCES letters(id) ON DELETE CASCADE"
@@ -6365,6 +6606,51 @@
       "source": "payment_events",
       "conname": "payment_events_pkey",
       "definition": "PRIMARY KEY (fingerprint)"
+    },
+    {
+      "source": "payout_accounts",
+      "conname": "payout_accounts_last4_check",
+      "definition": "CHECK ((last4 ~ '^[0-9]{4}$'::text))"
+    },
+    {
+      "source": "payout_accounts",
+      "conname": "payout_accounts_member_fkey",
+      "definition": "FOREIGN KEY (member) REFERENCES ambassadors(user_id) ON DELETE CASCADE"
+    },
+    {
+      "source": "payout_accounts",
+      "conname": "payout_accounts_mode_check",
+      "definition": "CHECK ((mode = ANY (ARRAY['test'::text, 'live'::text])))"
+    },
+    {
+      "source": "payout_accounts",
+      "conname": "payout_accounts_pkey",
+      "definition": "PRIMARY KEY (member)"
+    },
+    {
+      "source": "payout_accounts",
+      "conname": "payout_accounts_recipient_check",
+      "definition": "CHECK ((recipient ~ '^RCP_[a-zA-Z0-9]+$'::text))"
+    },
+    {
+      "source": "payout_transfers",
+      "conname": "payout_transfers_payout_fkey",
+      "definition": "FOREIGN KEY (payout) REFERENCES referral_payouts(id)"
+    },
+    {
+      "source": "payout_transfers",
+      "conname": "payout_transfers_pkey",
+      "definition": "PRIMARY KEY (payout)"
+    },
+    {
+      "source": "payout_transfers",
+      "conname": "payout_transfers_ref_key",
+      "definition": "UNIQUE (ref)"
+    },
+    {
+      "source": "payout_transfers",
+      "conname": "payout_transfers_state_check",
+      "definition": "CHECK ((state = ANY (ARRAY['reserved'::text, 'submitted'::text, 'otp'::text, 'pending'::text, 'success'::text, 'failed'::text, 'reversed'::text, 'cancelled'::text])))"
     },
     {
       "source": "point_awards",
@@ -7275,6 +7561,14 @@
       "indexdef": "CREATE UNIQUE INDEX guest_networks_pkey ON public.guest_networks USING btree (owner_key)"
     },
     {
+      "tablename": "hosted_checkouts",
+      "indexdef": "CREATE UNIQUE INDEX hosted_checkouts_pkey ON public.hosted_checkouts USING btree (reference)"
+    },
+    {
+      "tablename": "hosted_checkouts",
+      "indexdef": "CREATE UNIQUE INDEX hosted_checkouts_session_id_key ON public.hosted_checkouts USING btree (session_id)"
+    },
+    {
       "tablename": "letter_access_tokens",
       "indexdef": "CREATE UNIQUE INDEX letter_access_tokens_letter_id_key ON public.letter_access_tokens USING btree (letter_id)"
     },
@@ -7489,6 +7783,18 @@
     {
       "tablename": "payment_events",
       "indexdef": "CREATE UNIQUE INDEX payment_events_pkey ON public.payment_events USING btree (fingerprint)"
+    },
+    {
+      "tablename": "payout_accounts",
+      "indexdef": "CREATE UNIQUE INDEX payout_accounts_pkey ON public.payout_accounts USING btree (member)"
+    },
+    {
+      "tablename": "payout_transfers",
+      "indexdef": "CREATE UNIQUE INDEX payout_transfers_pkey ON public.payout_transfers USING btree (payout)"
+    },
+    {
+      "tablename": "payout_transfers",
+      "indexdef": "CREATE UNIQUE INDEX payout_transfers_ref_key ON public.payout_transfers USING btree (ref)"
     },
     {
       "tablename": "point_awards",
@@ -7968,6 +8274,11 @@
       "security_definer": true
     },
     {
+      "proname": "app_money_v43",
+      "arguments": "p_action text, p_payload jsonb",
+      "security_definer": true
+    },
+    {
       "proname": "app_notifications_v15",
       "arguments": "p_action text, p_owner text, p_payload jsonb",
       "security_definer": true
@@ -8344,6 +8655,10 @@
       "rowsecurity": true
     },
     {
+      "tablename": "hosted_checkouts",
+      "rowsecurity": true
+    },
+    {
       "tablename": "letter_access_tokens",
       "rowsecurity": true
     },
@@ -8433,6 +8748,14 @@
     },
     {
       "tablename": "payment_events",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "payout_accounts",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "payout_transfers",
       "rowsecurity": true
     },
     {

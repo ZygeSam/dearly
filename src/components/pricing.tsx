@@ -154,7 +154,7 @@ export default function Pricing() {
     }
   }
   return (
-    <main className="container legal plan-page">
+    <main className="container legal plan-page" style={{ maxWidth: 1240 }}>
       <span className="eyebrow">DEARLY / PLANS & CREDITS</span>
       <h1>Give them a moment to keep.</h1>
       <p>
@@ -216,6 +216,24 @@ export default function Pricing() {
           ))}
       </div>
       <div className={m.grid}>
+        <article>
+          <h2>Free</h2>
+          <p>For your first letters</p>
+          <div>
+            <strong>{money(0)}</strong> / month
+          </div>
+          <small>No payment required</small>
+          <ul>
+            <li>Two guest letters</li>
+            <li>One new trial after registration</li>
+            <li>Choose any experience during your trial</li>
+            <li>Guest links last 3 days</li>
+            <li>No cash commissions</li>
+          </ul>
+          <Link className="btn btn-secondary" href="/create?new=1">
+            Write a free letter
+          </Link>
+        </article>
         {memberships.map((p, index) => {
           const total = cost(p, cycle),
             saving = cost(p, "month") * months - total;
@@ -273,10 +291,7 @@ export default function Pricing() {
         Allowances refresh monthly. Each payment covers one term without
         automatic renewal. Paid experiences cost extra.
       </p>
-      <p>
-        Free &middot; Two guest letters with 3-day links.{" "}
-        <Link href="/create?new=1">Write a letter</Link>
-      </p>
+
       <h2 id="pay-as-you-go">Pay as you go</h2>
       <p>
         One letter costs 10 credits after your allowance. We ask before
@@ -370,7 +385,9 @@ export default function Pricing() {
             Payment provider
             <select name="processor">
               {data?.processors.map((p) => (
-                <option key={p}>{p}</option>
+                <option key={p} value={p}>
+                  {p.charAt(0).toUpperCase() + p.slice(1)}
+                </option>
               ))}
             </select>
           </label>

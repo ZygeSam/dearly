@@ -1,3 +1,4 @@
+import { reconcile, bankMode } from "@/composition/banking";
 import { livePaymentsReady } from "@/shared/infrastructure/paystack-mode";
 import { api, reply } from "@/lib/http";
 import { body, ApiError, sha } from "@/lib/security";
@@ -31,6 +32,20 @@ export const POST = api(async (req) => {
     event = eventSchema.parse(JSON.parse(raw.toString("utf8")));
   } catch {
     throw new ApiError(400, "invalid_event");
+  }
+  if (
+    ["transfer.success", "transfer.failed", "transfer.reversed"].includes(
+      event.event,
+    )
+  ) {
+    const reference = event.data.reference;
+    if (
+      bankMode() &&
+      typeof reference === "string" &&
+      /^dearly-[a-f0-9-]{36}$/.test(reference)
+    )
+      await reconcile(reference);
+    return reply({ ok: true });
   }
   const nested = event.data.transaction;
   const candidate =

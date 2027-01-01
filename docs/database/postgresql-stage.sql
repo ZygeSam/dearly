@@ -248,6 +248,14 @@ CREATE TABLE "stage_guest_networks" (
   "seen_at" timestamptz NOT NULL
 );
 
+CREATE TABLE "stage_hosted_checkouts" (
+  "reference" text NOT NULL,
+  "provider" text NOT NULL,
+  "session_id" text NOT NULL,
+  "proof" jsonb,
+  "created_at" timestamptz NOT NULL
+);
+
 CREATE TABLE "stage_letter_access_tokens" (
   "id" uuid NOT NULL,
   "letter_id" uuid NOT NULL,
@@ -468,6 +476,29 @@ CREATE TABLE "stage_payment_events" (
   "reference" text,
   "created_at" timestamptz NOT NULL,
   "processed_at" timestamptz
+);
+
+CREATE TABLE "stage_payout_accounts" (
+  "member" uuid NOT NULL,
+  "bank" text NOT NULL,
+  "holder" text NOT NULL,
+  "last4" text NOT NULL,
+  "recipient" text NOT NULL,
+  "mode" text NOT NULL,
+  "changed_at" timestamptz NOT NULL
+);
+
+CREATE TABLE "stage_payout_transfers" (
+  "payout" uuid NOT NULL,
+  "recipient" text NOT NULL,
+  "mode" text NOT NULL,
+  "bank" text NOT NULL,
+  "last4" text NOT NULL,
+  "ref" text NOT NULL,
+  "state" text NOT NULL,
+  "transfer_code" text,
+  "fee_minor" bigint,
+  "updated_at" timestamptz NOT NULL
 );
 
 CREATE TABLE "stage_point_awards" (

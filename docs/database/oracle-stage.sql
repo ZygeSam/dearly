@@ -248,6 +248,14 @@ CREATE TABLE "stage_guest_networks" (
   "seen_at" timestamp(6) with time zone NOT NULL
 );
 
+CREATE TABLE "stage_hosted_checkouts" (
+  "reference" clob,
+  "provider" clob,
+  "session_id" clob,
+  "proof" clob,
+  "created_at" timestamp(6) with time zone NOT NULL
+);
+
 CREATE TABLE "stage_letter_access_tokens" (
   "id" varchar2(36) NOT NULL,
   "letter_id" varchar2(36) NOT NULL,
@@ -468,6 +476,29 @@ CREATE TABLE "stage_payment_events" (
   "reference" clob,
   "created_at" timestamp(6) with time zone NOT NULL,
   "processed_at" timestamp(6) with time zone
+);
+
+CREATE TABLE "stage_payout_accounts" (
+  "member" varchar2(36) NOT NULL,
+  "bank" clob,
+  "holder" clob,
+  "last4" clob,
+  "recipient" clob,
+  "mode" clob,
+  "changed_at" timestamp(6) with time zone NOT NULL
+);
+
+CREATE TABLE "stage_payout_transfers" (
+  "payout" varchar2(36) NOT NULL,
+  "recipient" clob,
+  "mode" clob,
+  "bank" clob,
+  "last4" clob,
+  "ref" clob,
+  "state" clob,
+  "transfer_code" clob,
+  "fee_minor" number(19),
+  "updated_at" timestamp(6) with time zone NOT NULL
 );
 
 CREATE TABLE "stage_point_awards" (

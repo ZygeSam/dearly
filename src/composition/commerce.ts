@@ -13,7 +13,11 @@ export {
   verifiedFlutterwaveRefund,
 } from "@/modules/commerce/infrastructure/flutterwave";
 const primary = process.env.PAYMENT_DEFAULT_PROVIDER || "paystack";
+import { hostedProvider } from "@/modules/commerce/infrastructure/hosted";
+export { hostedEvent } from "@/modules/commerce/infrastructure/hosted";
 const providers = {
+  stripe: hostedProvider("stripe"),
+  bachs: hostedProvider("bachs"),
   paystack: paystackProvider,
   flutterwave: flutterwaveProvider,
 };

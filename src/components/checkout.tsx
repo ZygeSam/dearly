@@ -167,7 +167,7 @@ export default function Checkout({
               >
                 {order.processors.map((id) => (
                   <option key={id} value={id}>
-                    {id === "paystack" ? "Paystack" : "Flutterwave"}
+                    {id.charAt(0).toUpperCase() + id.slice(1)}
                   </option>
                 ))}
               </select>

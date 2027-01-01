@@ -248,6 +248,14 @@ CREATE TABLE [stage_guest_networks] (
   [seen_at] datetimeoffset(6) NOT NULL
 );
 
+CREATE TABLE [stage_hosted_checkouts] (
+  [reference] nvarchar(max) NOT NULL,
+  [provider] nvarchar(max) NOT NULL,
+  [session_id] nvarchar(max) NOT NULL,
+  [proof] nvarchar(max),
+  [created_at] datetimeoffset(6) NOT NULL
+);
+
 CREATE TABLE [stage_letter_access_tokens] (
   [id] uniqueidentifier NOT NULL,
   [letter_id] uniqueidentifier NOT NULL,
@@ -468,6 +476,29 @@ CREATE TABLE [stage_payment_events] (
   [reference] nvarchar(max),
   [created_at] datetimeoffset(6) NOT NULL,
   [processed_at] datetimeoffset(6)
+);
+
+CREATE TABLE [stage_payout_accounts] (
+  [member] uniqueidentifier NOT NULL,
+  [bank] nvarchar(max) NOT NULL,
+  [holder] nvarchar(max) NOT NULL,
+  [last4] nvarchar(max) NOT NULL,
+  [recipient] nvarchar(max) NOT NULL,
+  [mode] nvarchar(max) NOT NULL,
+  [changed_at] datetimeoffset(6) NOT NULL
+);
+
+CREATE TABLE [stage_payout_transfers] (
+  [payout] uniqueidentifier NOT NULL,
+  [recipient] nvarchar(max) NOT NULL,
+  [mode] nvarchar(max) NOT NULL,
+  [bank] nvarchar(max) NOT NULL,
+  [last4] nvarchar(max) NOT NULL,
+  [ref] nvarchar(max) NOT NULL,
+  [state] nvarchar(max) NOT NULL,
+  [transfer_code] nvarchar(max),
+  [fee_minor] bigint,
+  [updated_at] datetimeoffset(6) NOT NULL
 );
 
 CREATE TABLE [stage_point_awards] (

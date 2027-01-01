@@ -1,3 +1,4 @@
+import { checkTransfers } from "@/composition/banking";
 import { consoleCall } from "@/composition/admin";
 import { clearExpiredImages } from "@/composition/mail-images";
 import { deliverResponses } from "@/composition/response-alerts";
@@ -23,6 +24,7 @@ export const POST = api(async (req) => {
     riskCleanup,
     referralMaturity,
     networkCleanup,
+    transfers,
   ] = await Promise.allSettled([
     deliverResponses(),
     processMail?.(),
@@ -30,9 +32,11 @@ export const POST = api(async (req) => {
     riskAdmin.cleanup(),
     referralsEnabled() ? referrals.mature() : Promise.resolve(null),
     consoleCall(null, { section: "cleanup" }),
+    checkTransfers(),
   ]);
   const failed =
     networkCleanup.status === "rejected" ||
+    transfers.status === "rejected" ||
     responses.status === "rejected" ||
     mail.status === "rejected" ||
     (mail.value?.statusUnavailable ?? 0) > 0 ||
@@ -42,6 +46,10 @@ export const POST = api(async (req) => {
   return reply(
     {
       ...stats,
+      transfers:
+        transfers.status === "fulfilled"
+          ? transfers.value
+          : { unavailable: true },
       responseAlerts:
         responses.status === "fulfilled"
           ? responses.value

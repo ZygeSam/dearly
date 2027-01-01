@@ -1,3 +1,5 @@
+import { money } from "@/composition/money";
+import { bankMode } from "@/composition/banking";
 import { catalogue } from "@/composition/catalogue";
 import { walletEnabled } from "@/shared/infrastructure/letter-plans";
 import { z } from "zod";
@@ -32,6 +34,7 @@ const postSchema = z.discriminatedUnion("action", [
 
   z.strictObject({
     action: z.literal("request_payout"),
+    changedAt: z.string().datetime({ offset: true }),
     currency: z.string().regex(/^[A-Z]{3}$/),
     amountMinor: z.number().int().positive().max(10000000000),
   }),
@@ -87,10 +90,11 @@ export const POST = api(async (req) => {
       risk.deviceCookie,
     );
   }
-  const payout = await referrals.requestPayout(
-    identity.userId,
-    data.currency,
-    data.amountMinor,
-  );
+  if (!bankMode()) throw new DomainError("payments_not_configured");
+  const payout = await money("reserve", {
+    ...data,
+    userId: identity.userId,
+    mode: bankMode(),
+  });
   return setDevice(reply(payout, 201), risk.deviceCookie);
 });

@@ -1,9 +1,9 @@
-import { livePaymentsReady } from "@/shared/infrastructure/paystack-mode";
+import { liveCheckoutReady } from "@/shared/infrastructure/paystack-mode";
 import "server-only";
 export function letterPlansEnabled() {
   return (
     process.env.LETTER_PLANS_ENABLED === "true" &&
-    (process.env.APP_ENV !== "production" || livePaymentsReady())
+    (process.env.APP_ENV !== "production" || liveCheckoutReady())
   );
 }
 

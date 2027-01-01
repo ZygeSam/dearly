@@ -37,6 +37,11 @@ type ReferralAdminPayload = {
     eligible_buyers: number;
   }>;
   payouts: Array<{
+    bank?: string;
+    last4?: string;
+    transferState?: string;
+    mode?: string;
+    feeMinor?: number;
     id: string;
     ambassador_user_id: string;
     member_email?: string;
@@ -371,7 +376,24 @@ export function AdminGrowthPanels({
                     <div key={p.id} className="share-row">
                       <span>
                         {p.member_email} {p.currency}{" "}
-                        {(p.amount_minor / 100).toFixed(2)} — {p.status}
+                        {(p.amount_minor / 100).toFixed(2)} — {p.status}{" "}
+                        {p.bank} {p.last4 && " ending " + p.last4} {p.mode}{" "}
+                        {p.transferState}{" "}
+                        {p.currency === "NGN" && p.status === "requested" && (
+                          <small>
+                            Estimated Paystack fee NGN{" "}
+                            {p.amount_minor <= 500000
+                              ? 10
+                              : p.amount_minor <= 5000000
+                                ? 25
+                                : 50}
+                            {p.amount_minor >= 1000000
+                              ? " + NGN 50 stamp duty"
+                              : ""}
+                          </small>
+                        )}
+                        {p.feeMinor != null &&
+                          " / fee " + (p.feeMinor / 100).toFixed(2)}
                       </span>
                       {(p.status === "requested" ||
                         p.status === "approved") && (
@@ -381,44 +403,54 @@ export function AdminGrowthPanels({
                             className="btn btn-secondary btn-small"
                             disabled={busy}
                             onClick={() => {
-                              if (p.status === "requested") {
-                                void post(
-                                  "/api/admin/referrals",
-                                  {
-                                    action: "process_payout",
-                                    id: p.id,
-                                    status: "approved",
-                                  },
-                                  "Payout approved. No money has been transferred.",
-                                );
-                                return;
-                              }
-                              const reference = window
-                                .prompt(
-                                  "Enter the completed bank transfer reference. This only records a transfer already made.",
+                              const send = p.status === "requested";
+                              if (
+                                send &&
+                                !window.confirm(
+                                  "Approve and send " +
+                                    p.currency +
+                                    " " +
+                                    (p.amount_minor / 100).toFixed(2) +
+                                    " to " +
+                                    p.bank +
+                                    " ending " +
+                                    p.last4 +
+                                    " (" +
+                                    p.mode +
+                                    ")?",
                                 )
-                                ?.trim();
-                              if (reference && reference.length >= 3)
-                                void post(
-                                  "/api/admin/referrals",
-                                  {
-                                    action: "process_payout",
-                                    id: p.id,
-                                    status: "paid",
-                                    reference,
-                                  },
-                                  "Transfer recorded.",
-                                );
+                              )
+                                return;
+                              const otp =
+                                p.transferState === "otp"
+                                  ? window
+                                      .prompt(
+                                        "Paystack transfer OTP. Leave empty to check status.",
+                                      )
+                                      ?.trim()
+                                  : undefined;
+                              void post(
+                                "/api/admin/referrals",
+                                {
+                                  action: "process_payout",
+                                  id: p.id,
+                                  status: send ? "approved" : "check",
+                                  ...(otp ? { otp } : {}),
+                                },
+                                "Payout updated. Check the transfer status.",
+                              );
                             }}
                           >
                             {p.status === "approved"
-                              ? "Record completed transfer"
-                              : "Approve payout"}
+                              ? p.transferState === "otp"
+                                ? "Enter Paystack OTP"
+                                : "Check transfer"
+                              : "Approve and send"}
                           </button>
                           <button
                             type="button"
                             className="link-button"
-                            disabled={busy}
+                            disabled={busy || p.status !== "requested"}
                             onClick={() =>
                               void post(
                                 "/api/admin/referrals",

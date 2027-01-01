@@ -75,7 +75,14 @@ export function createCommerceService(
               ? { credits: p.credits }
               : {}),
         };
-      const verified = verifyMapping(p, await provider.verify(reference));
+      let verified: VerifiedPayment;
+      try {
+        verified = verifyMapping(p, await provider.verify(reference));
+      } catch (e) {
+        if (e instanceof DomainError && e.code === "payment_pending")
+          return { status: "pending", letterId: p.letter_id };
+        throw e;
+      }
       const result =
         verified.status === "refunded" || verified.status === "reversed"
           ? await repo.revoke(owner, reference, verified.status)

@@ -1,3 +1,5 @@
+import { money } from "@/composition/money";
+import { processTransfer } from "@/composition/banking";
 import { z } from "zod";
 import { api, reply } from "@/lib/http";
 import { json, originGuard, rate } from "@/lib/security";
@@ -9,7 +11,11 @@ const postSchema = z.discriminatedUnion("action", [
   z.strictObject({
     action: z.literal("process_payout"),
     id: z.uuid(),
-    status: z.enum(["approved", "paid", "rejected"]),
+    status: z.enum(["approved", "check", "rejected"]),
+    otp: z
+      .string()
+      .regex(/^\d{4,10}$/)
+      .optional(),
     reference: z.string().trim().max(120).optional(),
   }),
   z.strictObject({
@@ -27,7 +33,7 @@ export const GET = api(async (req) => {
   if (!referralsEnabled()) throw new DomainError("not_found");
   await rate(req, "admin-referrals", 60);
   const admin = await requireAdmin(req);
-  return reply(await identifiedReport(admin, await referrals.adminList(admin)));
+  return reply(await identifiedReport(admin, await money("admin", { admin })));
 });
 
 export const POST = api(async (req) => {
@@ -38,11 +44,15 @@ export const POST = api(async (req) => {
   const data = postSchema.parse(await json(req));
   if (data.action === "process_payout") {
     return reply(
-      await referrals.processPayout(
+      await processTransfer(
         admin,
         data.id,
-        data.status,
-        data.reference,
+        data.status === "approved"
+          ? "send"
+          : data.status === "check"
+            ? "check"
+            : "reject",
+        data.otp,
       ),
     );
   }

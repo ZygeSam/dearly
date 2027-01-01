@@ -12,3 +12,21 @@ export function livePaymentsReady(env: NodeJS.ProcessEnv = process.env) {
     /^https:\/\//.test(env.APP_BASE_URL || "")
   );
 }
+
+export function liveCheckoutReady(env: NodeJS.ProcessEnv = process.env) {
+  return (
+    livePaymentsReady(env) ||
+    (env.NODE_ENV === "production" &&
+      env.APP_ENV === "production" &&
+      env.PRODUCTION_RELEASE_APPROVED === "true" &&
+      env.COMMERCIAL_HOSTING_APPROVED === "true" &&
+      env.LIVE_PAYMENTS_APPROVED === "true" &&
+      !!env.APP_BASE_URL?.startsWith("https://") &&
+      ["STRIPE", "BACHS"].some(
+        (id) =>
+          env[id + "_MODE"] === "live" &&
+          env[id + "_SECRET_KEY"]?.startsWith("sk_live_") &&
+          (env[id + "_WEBHOOK_SECRET"]?.length || 0) >= 16,
+      ))
+  );
+}
