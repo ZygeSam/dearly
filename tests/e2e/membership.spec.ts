@@ -5,10 +5,17 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   test.setTimeout(180000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/pricing");
-  await expect(page.getByText(/1,500 \/ month/)).toBeVisible();
-  await page.getByLabel("Billing").selectOption("annual");
+  await expect(page.getByText(/4,000 upfront for 3 months/)).toBeVisible();
+  await page.getByRole("button", { name: "Pay monthly" }).click();
+  await expect(
+    page.locator("article").filter({ hasText: "Basic" }).first(),
+  ).toContainText("1,500");
+  await page
+    .getByRole("group", { name: "Billing cycle" })
+    .getByRole("button", { name: /Annual/ })
+    .click();
   await page.getByLabel("Currency").selectOption("USD");
-  await expect(page.getByText("$64 / year", { exact: true })).toBeVisible();
+  await expect(page.getByText(/64 upfront for 12 months/)).toBeVisible();
   await page.goto("/create?new=1");
   await expect(page.getByRole("searchbox")).toBeVisible();
   await expect(page.getByText(/Find an experience \(66\)/)).toBeVisible({
@@ -35,7 +42,9 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   await page.getByRole("button", { name: "Create private link" }).click();
   const field = page.getByLabel("Private share link");
   await expect(field).toHaveValue(/\/open\//);
-  await expect(page.getByRole("button",{name:"Share",exact:true})).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Share", exact: true }),
+  ).toBeVisible();
   await page.goto(await field.inputValue());
   await expect(
     page.getByText("Something for you", { exact: true }).first(),
@@ -53,9 +62,7 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
       const path = (await saved.path()) + ".html";
       await saved.saveAs(path);
       const copy = await page.context().newPage();
-      await copy.goto(
-        (await import("node:url")).pathToFileURL(path).href,
-      );
+      await copy.goto((await import("node:url")).pathToFileURL(path).href);
       await copy.locator("summary").click();
       await expect(copy.locator("article")).toContainText("Dear Ben,");
       await copy.locator("summary").click();
@@ -63,7 +70,9 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
       await copy.close();
     }
   }
-  await expect(page.getByRole("button",{name:"Share letter",exact:true})).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Share letter", exact: true }),
+  ).toBeVisible();
   await page.getByText("Make a shareable GIF").click();
   await page
     .getByLabel("Caption", { exact: true })

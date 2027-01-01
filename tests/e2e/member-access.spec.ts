@@ -34,6 +34,10 @@ test("signed-in archive survives plan expiry and ambassador navigation respects 
       },
       referrals: {
         enrolled,
+        subscriptionState: enrolled ? "paused" : "free",
+        rateBps: 1000,
+        eligibleBuyers: 0,
+        acceptedTerms: enrolled,
         settings: { directBps: 500, holdDays: 7, attributionDays: 30 },
         balances: [],
         history: [],
@@ -79,13 +83,19 @@ test("signed-in archive survives plan expiry and ambassador navigation respects 
   await expect(p.getByText("Saved example")).toBeVisible({ timeout: 25000 });
   await expect(p.getByText("Ambassador programme")).toHaveCount(0);
   await p.goto("/referrals");
-  await expect(p.getByText("Join as an ambassador")).toBeVisible({
+  await expect(
+    p.getByText("Monetization is available with every paid plan"),
+  ).toBeVisible({
     timeout: 15000,
   });
   await expect(p.getByText("Earnings wallet")).toHaveCount(0);
+  await expect(
+    p.getByRole("button", { name: "Create my referral link" }),
+  ).toHaveCount(0);
   enrolled = true;
   await p.reload();
   await expect(p.getByText("Earnings wallet")).toBeVisible({ timeout: 15000 });
+  await expect(p.getByText("Cash withdrawals are paused")).toBeVisible();
   await p.goto("/dashboard");
   await expect(p.getByText("Ambassador programme")).toBeVisible({
     timeout: 15000,

@@ -299,11 +299,15 @@ test("ambassadors opt in before seeing earnings and confirm a credit purchase", 
         expect(body.key).toBeTruthy();
         spent = true;
       }
-      return route.fulfill({ json: { credits: 2 } });
+      return route.fulfill({ json: { credits: 12 } });
     }
     return route.fulfill({
       json: {
         enrolled,
+        subscriptionState: "active",
+        rateBps: 1000,
+        eligibleBuyers: 0,
+        acceptedTerms: enrolled,
         code: "amb-test",
         status: "active",
         settings: {
@@ -325,7 +329,13 @@ test("ambassadors opt in before seeing earnings and confirm a credit purchase", 
           },
         ],
         packs: [
-          { priceVersionId, currency: "NGN", amountMinor: 75000, credits: 2 },
+          {
+            code: "wax-single",
+            priceVersionId,
+            currency: "NGN",
+            amountMinor: 75000,
+            credits: 10,
+          },
         ],
       },
     });
@@ -337,10 +347,10 @@ test("ambassadors opt in before seeing earnings and confirm a credit purchase", 
   await page.getByRole("checkbox").check();
   await join.click();
   await expect(page.getByText("Earnings wallet")).toBeVisible();
-  const buy = page.getByRole("button", { name: /Buy 2 credits/ });
+  const buy = page.getByRole("button", { name: /Buy 12 letter credits/ });
   await buy.click();
   expect(spent).toBe(false);
-  await page.getByRole("button", { name: "Confirm purchase" }).click();
+  await page.getByRole("button", { name: "Confirm exchange" }).click();
   await expect(buy).toBeDisabled();
   expect(spent).toBe(true);
 });
