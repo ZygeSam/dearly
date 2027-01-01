@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { GET } from "../../src/app/sponsor-frame/route";
 afterEach(() => vi.unstubAllEnvs());
-const tag = "https://example.test/" + "a".repeat(32) + "/invoke.js";
+const tag = "https://bicea.org/22/" + "a".repeat(32);
 it.each([
   ["mobile", 320, 50],
   ["desktop", 728, 90],
@@ -17,6 +17,8 @@ it.each([
   expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
   const html = await response.text();
   expect(html).toContain(tag);
+  expect(html).toContain('data-cfasync="false"');
+  expect(html).toContain('key:"' + "a".repeat(32));
   expect(html).toContain("width:" + width + ",height:" + height);
 });
 it("does not run a disabled or malformed placement", async () => {

@@ -8,10 +8,11 @@ export function GET(req: Request) {
   const match =
     process.env.NEXT_PUBLIC_ADSTERRA_ENABLED === "true" &&
     (desktop || size === "mobile") &&
-    src?.match(/^https:\/\/[a-z0-9.-]+\/([a-f0-9]{32})\/invoke\.js$/i);
+    (src?.match(/^https:\/\/bicea\.org\/22\/([a-f0-9]{32})$/) ??
+      src?.match(/^https:\/\/[a-z0-9.-]+\/([a-f0-9]{32})\/invoke\.js$/i));
   const body =
     match && src
-      ? `<script>var atOptions={key:"${match[1]}",format:"iframe",width:${desktop ? 728 : 320},height:${desktop ? 90 : 50},params:{}};</script><script src="${src}"></script>`
+      ? `<script>var atOptions={key:"${match[1]}",format:"iframe",width:${desktop ? 728 : 320},height:${desktop ? 90 : 50},params:{}};</script><script data-cfasync="false" src="${src}"></script>`
       : "<p>Dearly &middot; Send a little joy with a letter.</p>";
   return new Response(
     '<!doctype html><html lang="en"><meta charset="utf-8"><title>Advertisement</title><style>body{margin:0;text-align:center;font:14px system-ui;color:#194a40}iframe{border:0}</style><body>' +
