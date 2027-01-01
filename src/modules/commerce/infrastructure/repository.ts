@@ -35,7 +35,13 @@ const action = <T>(
   ).then(requireResult);
 export const purchaseRepository: PurchaseRepository = {
   initialize: (owner, input) =>
-    action<StoredPurchase>("initialize", owner, input).then(fromStorage),
+    (input.replaceCrypto
+      ? rpc<StoredPurchase>("app_switch_v50", {
+          p_owner: owner,
+          p_payload: input,
+        }).then(requireResult)
+      : action<StoredPurchase>("initialize", owner, input)
+    ).then(fromStorage),
   read: (reference, owner) =>
     action<StoredPurchase>("read", owner, { reference }).then(fromStorage),
   saveCheckout: (owner, reference, url) =>

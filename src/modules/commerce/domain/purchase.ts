@@ -16,6 +16,7 @@ export type Purchase = {
 export type PurchaseInput = {
   letterId: string;
   product: string;
+  replaceCrypto?: string;
   idempotencyKey: string;
   email: string;
   priceVersionId?: string;

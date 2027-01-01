@@ -48,7 +48,8 @@
     "202701010046_us_pass_catalogue.sql",
     "202701010047_collaboration_allowances.sql",
     "202701010048_member_resends.sql",
-    "202701010049_crypto_invoices.sql"
+    "202701010049_crypto_invoices.sql",
+    "202701010050_switch_unpaid_invoice.sql"
   ],
   "columns": [
     {
@@ -8612,6 +8613,11 @@
     {
       "proname": "app_support_v41",
       "arguments": "p_admin uuid, p_action text, p_data jsonb",
+      "security_definer": true
+    },
+    {
+      "proname": "app_switch_v50",
+      "arguments": "p_owner text, p_payload jsonb",
       "security_definer": true
     },
     {

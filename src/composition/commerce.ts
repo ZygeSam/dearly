@@ -88,3 +88,24 @@ export {
   memberOrderReference,
   usedExtensions,
 } from "@/shared/infrastructure/database";
+
+export async function unpaidInvoice(owner: string) {
+  const w = (await walletFor(owner)) as { pending?: { reference: string } };
+  const reference = w.pending?.reference;
+  if (!reference?.startsWith("dearly-nowpayments-")) return;
+  const invoice = await rpc<{ state: string; payment: string | null }>(
+    "app_crypto_v49",
+    { p_action: "read", p_payload: { reference } },
+  );
+  if (invoice.state !== "waiting" || invoice.payment) return;
+  const p = await purchaseRepository.read(reference, owner);
+  if (p.status !== "pending" || p.currency !== "USD" || !p.checkout_url) return;
+  const url = new URL(p.checkout_url);
+  if (
+    !["https://nowpayments.io", "https://sandbox.nowpayments.io"].includes(
+      url.origin,
+    )
+  )
+    return;
+  return { reference, amount: p.amount_minor, url: url.href };
+}

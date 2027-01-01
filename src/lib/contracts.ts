@@ -88,6 +88,7 @@ export const purchaseSchema = z
     idempotencyKey: uuidSchema,
     email: z.string().trim().pipe(z.email().max(254)),
     priceVersionId: z.uuid().optional(),
+    replaceCrypto: z.string().regex(/^dearly-nowpayments-[a-f0-9]{48}$/).optional(),
     processor: z.string().max(20).optional(),
     customCredits: z.number().int().min(10).max(1000).optional(),
     quotedMinor: z.number().int().positive().max(1e9).optional(),

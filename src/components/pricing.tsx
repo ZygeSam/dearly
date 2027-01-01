@@ -14,6 +14,12 @@ import { price, type CatalogueResponse } from "./plan-menu";
 import m from "./membership.module.css";
 import s from "./choices.module.css";
 export default function Pricing() {
+  const [invoice, showInvoice] = useState<{
+    key: string;
+    reference: string;
+    amount: number;
+    url: string;
+  }>();
   const [data, set] = useState<CatalogueResponse>(),
     [access, status] = useState<TrialUsage["access"]>(),
     [ns, identity] = useState<DraftNamespace>("guest"),
@@ -122,11 +128,14 @@ export default function Pricing() {
     e.preventDefault();
     if (!attempt || busy || guest) return;
     const f = new FormData(e.currentTarget);
+    const switching = invoice?.key === attempt.key && f.get("unpaid") === "on";
     wait(true);
     say("");
     try {
-      const { checkoutUrl } = await request<{ checkoutUrl: string }>(
-        "/api/payments/initialize?currency=" + currency,
+      const result = await request<
+        { checkoutUrl: string } | { invoice: NonNullable<typeof invoice> }
+      >(
+        "/api/payments/initialize?currency=" + currency + "&switch=offer",
         "POST",
         {
           letterId: "wallet",
@@ -139,12 +148,18 @@ export default function Pricing() {
             : {}),
           priceVersionId: attempt.item.priceVersionId,
           processor: f.get("processor"),
+          ...(switching ? { replaceCrypto: invoice.reference } : {}),
           email: String(f.get("email")).trim(),
           idempotencyKey: attempt.key,
         },
         ns,
       );
-      location.assign(checkoutUrl);
+      if ("invoice" in result) {
+        showInvoice({ ...result.invoice, key: attempt.key });
+        wait(false);
+        return;
+      }
+      location.assign(result.checkoutUrl);
     } catch (err) {
       say(errorMessage(err));
       wait(false);
@@ -454,8 +469,46 @@ export default function Pricing() {
               ? "Your payment method will be charged."
               : "Sandbox checkout. Use test payment details only."}
           </p>
+          {invoice?.key === attempt.key && (
+            <aside
+              key={invoice.reference}
+              role="region"
+              aria-label="Pending crypto checkout"
+            >
+              <h3 role="status">
+                You already have a US${(invoice.amount / 100).toFixed(2)} crypto
+                invoice
+              </h3>
+              <p>
+                If you sent crypto, wait for confirmation. Paying again could
+                charge you twice.
+              </p>
+              <a href={invoice.url} className="btn btn-secondary">
+                Return to NOWPayments
+              </a>
+              <label
+                style={{
+                  display: "flex",
+                  gap: 12,
+                  alignItems: "center",
+                  marginBlock: 16,
+                }}
+              >
+                <input
+                  style={{ width: 22, height: 22 }}
+                  type="checkbox"
+                  name="unpaid"
+                  required
+                />
+                I have not sent crypto. Switch to Paystack and retire this
+                invoice in Dearly. I will not pay the old link.
+              </label>
+            </aside>
+          )}
           <button disabled={busy} className="btn btn-primary">
-            Continue to checkout
+            {invoice?.key === attempt.key
+              ? "Switch to Paystack"
+              : "Continue to checkout"}
           </button>
           <small>
             {currency === "USD"

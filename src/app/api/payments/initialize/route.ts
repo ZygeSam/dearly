@@ -11,7 +11,7 @@ import { api, reply } from "@/lib/http";
 import { json, originGuard, rate } from "@/lib/security";
 import { purchaseSchema } from "@/lib/contracts";
 import { DomainError } from "@/shared/domain/errors";
-import { checkoutService } from "@/composition/commerce";
+import { checkoutService, unpaidInvoice } from "@/composition/commerce";
 export const POST = api(async (req) => {
   const catalogue = marketCatalogue(req);
   originGuard(req);
@@ -59,8 +59,24 @@ export const POST = api(async (req) => {
   }
   if ((item.credits ?? 0) > 10 && !g.owner.startsWith("user:"))
     throw new DomainError("sign_in_required");
-  return setDevice(
-    reply(await service.initialize(g.owner, input)),
-    risk.deviceCookie,
-  );
+  try {
+    return setDevice(
+      reply(await service.initialize(g.owner, input)),
+      risk.deviceCookie,
+    );
+  } catch (e) {
+    if (
+      e instanceof DomainError &&
+      e.code === "pending_purchase_conflict" &&
+      processor === "paystack" &&
+      input.letterId === "wallet" &&
+      !input.replaceCrypto &&
+      g.owner.startsWith("user:") &&
+      req.nextUrl.searchParams.get("switch") === "offer"
+    ) {
+      const invoice = await unpaidInvoice(g.owner);
+      if (invoice) return setDevice(reply({ invoice }), risk.deviceCookie);
+    }
+    throw e;
+  }
 });
