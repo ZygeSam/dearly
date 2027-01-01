@@ -1,4 +1,8 @@
 "use client";
+import {
+  CollaborationAllowance,
+  type Allowance,
+} from "./collaboration-allowance";
 import ui from "./member-space.module.css";
 import { Building2 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -23,14 +27,19 @@ export function EnterprisePanel({ enabled }: { enabled: boolean }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [allowance, setAllowance] = useState<Allowance>();
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    request<{ items: OrganisationSummary[] }>("/api/enterprise", "GET")
+    request<{ allowance?: Allowance; items: OrganisationSummary[] }>(
+      "/api/enterprise",
+      "GET",
+    )
       .then((res) => {
         if (!active) return;
+        setAllowance(res.allowance);
         setOrgs(res.items);
         if (res.items.length > 0 && !selectedOrg) {
           setSelectedOrg(res.items[0].id);
@@ -107,6 +116,7 @@ export function EnterprisePanel({ enabled }: { enabled: boolean }) {
           <span>3 . Recipients</span>
           <span>4 . Launch</span>
         </div>
+        <CollaborationAllowance value={allowance} kind="enterprise" />
       </header>
 
       {error && (

@@ -40,6 +40,7 @@ export const POST = api(async (req) => {
     responses.status === "rejected" ||
     mail.status === "rejected" ||
     (mail.value?.statusUnavailable ?? 0) > 0 ||
+    (mail.value?.sendErrors ?? 0) > 0 ||
     cleanup.status === "rejected" ||
     riskCleanup.status === "rejected" ||
     referralMaturity.status === "rejected";

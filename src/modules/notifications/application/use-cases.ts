@@ -131,6 +131,7 @@ export function createMailWorker(
       accepted: 0,
       delivered: 0,
       statusUnavailable: 0,
+      sendErrors: 0,
       bounced: 0,
       failed: 0,
       retry: 0,
@@ -162,6 +163,7 @@ export function createMailWorker(
         }
       } catch {
         if (job.messageId) stats.statusUnavailable++;
+        else stats.sendErrors++;
         // Keep the same idempotency key on ambiguous sends. Never log addresses or provider responses.
       }
       if ((await outbox.finish(result)).saved) stats[result.outcome]++;

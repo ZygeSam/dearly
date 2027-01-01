@@ -121,6 +121,15 @@ CREATE TABLE "stage_challenges" (
   "active" boolean NOT NULL
 );
 
+CREATE TABLE "stage_collaboration_usage" (
+  "member" uuid NOT NULL,
+  "kind" text NOT NULL,
+  "item" uuid NOT NULL,
+  "purchase" uuid,
+  "period_start" timestamptz,
+  "recorded_at" timestamptz NOT NULL
+);
+
 CREATE TABLE "stage_commission_ledger" (
   "id" uuid NOT NULL,
   "event_key" text NOT NULL,

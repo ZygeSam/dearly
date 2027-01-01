@@ -121,6 +121,15 @@ CREATE TABLE [stage_challenges] (
   [active] bit NOT NULL
 );
 
+CREATE TABLE [stage_collaboration_usage] (
+  [member] uniqueidentifier NOT NULL,
+  [kind] nvarchar(max) NOT NULL,
+  [item] uniqueidentifier NOT NULL,
+  [purchase] uniqueidentifier,
+  [period_start] datetimeoffset(6),
+  [recorded_at] datetimeoffset(6) NOT NULL
+);
+
 CREATE TABLE [stage_commission_ledger] (
   [id] uniqueidentifier NOT NULL,
   [event_key] nvarchar(max) NOT NULL,

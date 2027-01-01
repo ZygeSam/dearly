@@ -1,4 +1,8 @@
 "use client";
+import {
+  CollaborationAllowance,
+  type Allowance,
+} from "./collaboration-allowance";
 import ui from "./member-space.module.css";
 import { Check, Copy, Users } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -22,14 +26,19 @@ export function GroupsPanel({ enabled }: { enabled: boolean }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [allowance, setAllowance] = useState<Allowance>();
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    request<{ items: GroupExperienceSummary[] }>("/api/groups", "GET")
+    request<{ allowance?: Allowance; items: GroupExperienceSummary[] }>(
+      "/api/groups",
+      "GET",
+    )
       .then((res) => {
         if (active) {
+          setAllowance(res.allowance);
           setItems(res.items);
           setError("");
         }
@@ -60,7 +69,6 @@ export function GroupsPanel({ enabled }: { enabled: boolean }) {
       </main>
     );
   }
-
 
   async function copy(url: string) {
     try {
@@ -137,6 +145,7 @@ export function GroupsPanel({ enabled }: { enabled: boolean }) {
           Bring everyone&rsquo;s words together in one letter. Invite writers,
           choose the notes and share it when you&rsquo;re ready.
         </p>
+        <CollaborationAllowance value={allowance} kind="group" />
       </header>
       <section>
         <h2>Start a group letter</h2>

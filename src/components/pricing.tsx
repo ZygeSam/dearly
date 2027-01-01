@@ -243,7 +243,11 @@ export default function Pricing() {
           <small>No payment required</small>
           <ul>
             <li>Two guest letters</li>
-            <li>One new trial after registration</li>
+            <li>One personal letter after registration</li>
+            <li>
+              One group publication and one enterprise campaign per registered
+              account, once only
+            </li>
             <li>Choose any experience during your trial</li>
             <li>Guest links last 3 days</li>
             <li>No cash commissions</li>
@@ -296,6 +300,11 @@ export default function Pricing() {
               )}
               <ul>
                 <li>{p.letters} custom letters every month</li>
+                <li>{p.groups} group messages every month</li>
+                <li>
+                  {p.enterprise} enterprise{" "}
+                  {p.enterprise === 1 ? "message" : "messages"} every month
+                </li>
                 {p.extras > 0 && (
                   <li>{p.extras} included add-ons every month</li>
                 )}
@@ -314,7 +323,9 @@ export default function Pricing() {
       </div>
       <p>
         Allowances refresh monthly. Each payment covers one term without
-        automatic renewal. You don&apos;t need credits to use included letters.
+        automatic renewal. One published group letter or launched enterprise
+        campaign counts as one message in its category, regardless of recipient
+        count. You don&apos;t need credits to use included letters.
       </p>
 
       {hasPacks && (
@@ -362,8 +373,13 @@ export default function Pricing() {
                 )}
               </p>
               <p>
-                {selected.letters} letters + {selected.extras} add-ons each
-                month for {months} {months === 1 ? "month" : "months"}
+                {selected.letters} letters, {selected.groups} group messages,{" "}
+                {selected.enterprise} enterprise{" "}
+                {selected.enterprise === 1 ? "message" : "messages"}
+                {selected.extras > 0 && (
+                  <> and {selected.extras} add-ons</>
+                )}{" "}
+                each month for {months} {months === 1 ? "month" : "months"}
               </p>
               {months > 1 && (
                 <p>

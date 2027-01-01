@@ -45,7 +45,8 @@
     "202701010043_payouts_and_checkout.sql",
     "202701010044_payout_snapshot.sql",
     "202701010045_usd_passes.sql",
-    "202701010046_us_pass_catalogue.sql"
+    "202701010046_us_pass_catalogue.sql",
+    "202701010047_collaboration_allowances.sql"
   ],
   "columns": [
     {
@@ -876,6 +877,66 @@
       "udt_name": "bool",
       "is_nullable": "NO",
       "column_default": "true",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "collaboration_usage",
+      "column_name": "member",
+      "data_type": "uuid",
+      "character_maximum_length": null,
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "collaboration_usage",
+      "column_name": "kind",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "collaboration_usage",
+      "column_name": "item",
+      "data_type": "uuid",
+      "character_maximum_length": null,
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "collaboration_usage",
+      "column_name": "purchase",
+      "data_type": "uuid",
+      "character_maximum_length": null,
+      "udt_name": "uuid",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "collaboration_usage",
+      "column_name": "period_start",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "collaboration_usage",
+      "column_name": "recorded_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
       "is_identity": "NO"
     },
     {
@@ -5816,6 +5877,21 @@
       "definition": "CHECK ((xp_reward >= 0))"
     },
     {
+      "source": "collaboration_usage",
+      "conname": "collaboration_usage_kind_check",
+      "definition": "CHECK ((kind = ANY (ARRAY['group'::text, 'enterprise'::text])))"
+    },
+    {
+      "source": "collaboration_usage",
+      "conname": "collaboration_usage_member_fkey",
+      "definition": "FOREIGN KEY (member) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "source": "collaboration_usage",
+      "conname": "collaboration_usage_pkey",
+      "definition": "PRIMARY KEY (kind, item)"
+    },
+    {
       "source": "commission_ledger",
       "conname": "commission_ledger_ambassador_user_id_fkey",
       "definition": "FOREIGN KEY (ambassador_user_id) REFERENCES ambassadors(user_id) ON DELETE RESTRICT"
@@ -7453,6 +7529,14 @@
       "indexdef": "CREATE UNIQUE INDEX challenges_pkey ON public.challenges USING btree (code)"
     },
     {
+      "tablename": "collaboration_usage",
+      "indexdef": "CREATE INDEX collaboration_period ON public.collaboration_usage USING btree (member, kind, purchase, period_start)"
+    },
+    {
+      "tablename": "collaboration_usage",
+      "indexdef": "CREATE UNIQUE INDEX collaboration_usage_pkey ON public.collaboration_usage USING btree (kind, item)"
+    },
+    {
       "tablename": "commission_ledger",
       "indexdef": "CREATE INDEX commission_ambassador_curr ON public.commission_ledger USING btree (ambassador_user_id, currency, created_at DESC)"
     },
@@ -8467,6 +8551,11 @@
       "security_definer": true
     },
     {
+      "proname": "collaboration_core_v47",
+      "arguments": "p_action text, p_payload jsonb",
+      "security_definer": true
+    },
+    {
       "proname": "convert_expired_v42",
       "arguments": "u uuid",
       "security_definer": true
@@ -8612,6 +8701,10 @@
     },
     {
       "tablename": "challenges",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "collaboration_usage",
       "rowsecurity": true
     },
     {

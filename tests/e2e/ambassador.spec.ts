@@ -37,6 +37,7 @@ test("quarterly is upfront, monthly nudge replaces the order and annual displays
   await choose.click();
   const review = page.locator("#order-review");
   await expect(review).toContainText("18,900");
+  await expect(review).toContainText("5 group messages, 2 enterprise messages");
   await cycle.getByText("Pay monthly").click();
   await choose.click();
   await expect(review).toContainText("2,100");
@@ -86,6 +87,7 @@ test("USD one-time pass upgrades use the published quarterly order", async ({
   await page.getByRole("button", { name: "Choose Standard" }).click();
   const review = page.locator("#order-review");
   await expect(review).toContainText("US$1.50");
+  await expect(review).toContainText("5 group messages, 2 enterprise messages");
   await review.getByRole("button", { name: /Switch to 3-Month Pass/ }).click();
   await expect(review).toContainText("Total due today US$13.50");
   await expect(review).toContainText("No subscription lock-in");

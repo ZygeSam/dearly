@@ -313,7 +313,10 @@ test("password account entry points, verification and recovery use the new flow"
   ).toBeVisible();
   await page.getByLabel("Verification code").fill("123456");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
-  await page.waitForURL(/\/dashboard\?welcome=1$/, { waitUntil: "domcontentloaded", timeout: 45000 });
+  await page.waitForURL(/\/dashboard\?welcome=1$/, {
+    waitUntil: "domcontentloaded",
+    timeout: 45000,
+  });
   await expect(
     page.getByRole("heading", { name: "My letters." }),
   ).toBeVisible();
@@ -338,7 +341,10 @@ test("password account entry points, verification and recovery use the new flow"
     .getByLabel("Password", { exact: true })
     .fill("updated-synthetic-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(/\/dashboard\?welcome=1$/, {waitUntil:"domcontentloaded",timeout:45000});
+  await page.waitForURL(/\/dashboard\?welcome=1$/, {
+    waitUntil: "domcontentloaded",
+    timeout: 45000,
+  });
   await expect(
     page.getByRole("heading", { name: "My letters." }),
   ).toBeVisible();
@@ -383,11 +389,10 @@ test("account status error has a working retry and never treats an unavailable s
   await expect(
     page.getByRole("link", { name: "Continue without an account" }),
   ).toHaveCount(0);
-  await expect(
-    page
-      .getByRole("alert")
-      .filter({ hasText: "Reference: synthetic-reference" }),
-  ).toBeVisible();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("alert")).not.toContainText(
+    "synthetic-reference",
+  );
   failing = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(
@@ -406,4 +411,42 @@ test("account status error has a working retry and never treats an unavailable s
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test("sign-in hides support IDs and an unverified account can request another code", async ({
+  page,
+}) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: { enabled: true, signedIn: false, namespace: "guest" },
+    }),
+  );
+  const calls: string[] = [];
+  await page.route("**/api/account/password", (route) => {
+    const action = route.request().postDataJSON().action;
+    calls.push(action);
+    return action === "resend"
+      ? route.fulfill({ json: { ok: true } })
+      : route.fulfill({
+          status: 400,
+          headers: { "X-Request-Id": "hidden-id" },
+          json: {
+            error: action === "login" ? "invalid_credentials" : "invalid_code",
+          },
+        });
+  });
+  await page.goto("/account?intent=signin");
+  await page.getByLabel("Email address").fill("writer@example.test");
+  await page.getByLabel("Password", { exact: true }).fill("synthetic-password");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("incorrect");
+  await expect(page.getByRole("alert")).not.toContainText("hidden-id");
+  await page
+    .getByRole("button", { name: "Send a new verification code" })
+    .click();
+  await page.getByLabel("Verification code").fill("12345678");
+  await page.getByRole("button", { name: "Verify email", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("expired");
+  await expect(page.getByRole("alert")).not.toContainText("Reference:");
+  expect(calls).toEqual(["login", "resend", "verify"]);
 });

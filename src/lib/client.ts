@@ -45,6 +45,8 @@ export function errorMessage(e: unknown) {
   return (
     (
       {
+        collaboration_trial_used:"You have used your one-time trial. Choose a paid pass to send more.",
+        collaboration_limit:"You have used this monthly allowance. Your draft is saved until your next monthly refresh.",
         already_contributed:
           "This note has already been submitted. Write a different message to add another note.",
         contributor_cap_reached:

@@ -121,6 +121,15 @@ CREATE TABLE "stage_challenges" (
   "active" number(1) NOT NULL
 );
 
+CREATE TABLE "stage_collaboration_usage" (
+  "member" varchar2(36) NOT NULL,
+  "kind" clob,
+  "item" varchar2(36) NOT NULL,
+  "purchase" varchar2(36),
+  "period_start" timestamp(6) with time zone,
+  "recorded_at" timestamp(6) with time zone NOT NULL
+);
+
 CREATE TABLE "stage_commission_ledger" (
   "id" varchar2(36) NOT NULL,
   "event_key" clob,

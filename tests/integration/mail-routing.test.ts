@@ -124,8 +124,7 @@ it("records non-Resend acceptance without polling or resending it", async () => 
 
 it("uses separate read keys for non-sending checks and throttles scheduled checks", async () => {
   const send = vi.fn<typeof fetch>(
-    async () =>
-      new Response(null, { status: 401 }),
+    async () => new Response(null, { status: 401 }),
   );
   await mailRouter(
     { ...env, RESEND_STATUS_API_KEY: "status", SMTP_HOST: "" },
@@ -167,3 +166,21 @@ it.each([
     expect(send).toHaveBeenCalledTimes(2);
   },
 );
+
+it("falls back for a test sender restriction but never for suppressed recipients", async () => {
+  const send = vi
+    .fn(async () => Response.json({ messageId: "brevo-receipt" }))
+    .mockResolvedValueOnce(
+      Response.json(
+        {
+          message:
+            "You can only send testing emails to your own email address. To send emails to other recipients verify a domain.",
+        },
+        { status: 403 },
+      ),
+    );
+  expect((await mailRouter(env, run, send).send(message())).service).toBe(
+    "brevo",
+  );
+  expect(send).toHaveBeenCalledTimes(2);
+});

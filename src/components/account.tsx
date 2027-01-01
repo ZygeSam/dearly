@@ -206,9 +206,6 @@ export default function Account({
               {error && (
                 <div className="error auth-feedback" role="alert">
                   {accountErrorMessage(error)}
-                  {error.requestId && (
-                    <small>Reference: {error.requestId}</small>
-                  )}
                 </div>
               )}
               <button
@@ -311,9 +308,6 @@ export default function Account({
               {error && (
                 <div className="error auth-feedback" role="alert">
                   {accountErrorMessage(error)}
-                  {error.requestId && (
-                    <small>Reference: {error.requestId}</small>
-                  )}
                 </div>
               )}
               <Link

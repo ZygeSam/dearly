@@ -121,6 +121,15 @@ CREATE TABLE `stage_challenges` (
   `active` tinyint(1) NOT NULL
 );
 
+CREATE TABLE `stage_collaboration_usage` (
+  `member` char(36) NOT NULL,
+  `kind` longtext NOT NULL,
+  `item` char(36) NOT NULL,
+  `purchase` char(36),
+  `period_start` datetime(6),
+  `recorded_at` datetime(6) NOT NULL
+);
+
 CREATE TABLE `stage_commission_ledger` (
   `id` char(36) NOT NULL,
   `event_key` longtext NOT NULL,

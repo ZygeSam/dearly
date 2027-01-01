@@ -146,7 +146,7 @@ export default function AccountAuthForm({
     signup:
       "Create your account and keep your heartfelt letters in one private place.",
     verify:
-      "Enter the one-time verification code from your email. No links to follow.",
+      "Enter the latest code from your email. If it expires, request a new one below. You will not need to register again.",
     forgot: "We’ll send a reset code to your registered email address.",
     reset: "Enter the code from your email and choose a new password.",
   };
@@ -265,7 +265,6 @@ export default function AccountAuthForm({
       {error && (
         <div className="auth-feedback error" role="alert">
           {accountErrorMessage(error)}
-          {error.requestId && <small>Reference: {error.requestId}</small>}
         </div>
       )}
       <form className="auth-fields" onSubmit={submit}>
@@ -392,6 +391,8 @@ export default function AccountAuthForm({
                 await passwordRequest(
                   mode === "verify" ? "resend" : "request-reset",
                 );
+                setCode("");
+                codeField.current?.focus();
                 setCooldown(60);
                 setNotice(
                   "If eligible, a fresh code is on its way. Check spam too.",
@@ -426,7 +427,7 @@ export default function AccountAuthForm({
               });
             }}
           >
-            Send a code
+            Send a new verification code
           </button>
         </div>
       )}

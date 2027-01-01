@@ -66,6 +66,8 @@ function statusFor(code: string) {
   )
     return 401;
   if (
+    code === "collaboration_trial_used" ||
+    code === "collaboration_limit" ||
     code === "premium_required" ||
     code === "trial_limit_reached" ||
     code === "media_quota_exceeded"

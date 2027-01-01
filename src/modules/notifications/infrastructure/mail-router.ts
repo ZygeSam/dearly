@@ -211,6 +211,14 @@ export function mailRouter(
     if (!res.ok) {
       if (m && res.status >= 400 && res.status < 500) {
         const data = await res.json().catch(() => null);
+        // A sender-domain restriction is not a recipient suppression.
+        if (
+          s === "resend" &&
+          /only send testing emails|verify a domain|domain is not verified/i.test(
+            String(data?.message),
+          )
+        )
+          throw new Failure("access denied");
         if (
           data?.ErrorCode === 406 ||
           /recipient|suppressed|unsubscrib|blacklist|blocklist|invalid.*address|inactive/i.test(
