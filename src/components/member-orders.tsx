@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { CheckoutActions } from "./pending-checkout";
 import { request, type DraftNamespace } from "@/lib/client";
 import styles from "./desk.module.css";
 type Order = {
@@ -123,15 +124,17 @@ export function MemberOrders({
                     <p>Paid with referral earnings</p>
                   )}
                   <p>
-                    {date.toLocaleDateString()} · {o.status} · {total}
+                    {date.toLocaleDateString()} ·{" "}
+                    {o.status === "abandoned" ? "Cancelled" : o.status} ·{" "}
+                    {total}
                   </p>
                 </div>
                 {o.status === "pending" && (
-                  <Link
-                    href={"/purchase/return?order=" + encodeURIComponent(o.id)}
-                  >
-                    Check payment status
-                  </Link>
+                  <CheckoutActions
+                    id={o.id}
+                    namespace={namespace}
+                    done={() => go(offset)}
+                  />
                 )}
                 {o.status === "paid" && o.paid_at && (
                   <a

@@ -107,6 +107,7 @@ export function errorMessage(e: unknown) {
           "This action is unavailable for this letter’s current status.",
         price_changed_conflict:
           "The price changed. Refresh and review the price before retrying.",
+        payment_in_progress: "Payment activity detected. Check the payment status before trying again.",
         pending_purchase_conflict:
           "An earlier payment is pending. Verify it before starting another.",
         not_draft: "This letter has already been published.",

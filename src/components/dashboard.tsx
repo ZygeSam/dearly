@@ -4,6 +4,7 @@ import { DeskMenu, useDesk } from "./desk-menu";
 import { expiryCalendar } from "./expiry-calendar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MailImageSetting } from "./mail-image-setting";
+import {PendingCheckout} from "./pending-checkout";
 import { MemberOrders } from "./member-orders";
 import {
   deviceSettings,
@@ -218,6 +219,7 @@ export default function Dashboard({
   if (
     account?.signedIn &&
     allowance.trials?.access &&
+    panel !== "orders" &&
     !allowance.trials.access.plan &&
     enrolledAs !== account.namespace &&
     !items.length &&
@@ -231,6 +233,8 @@ export default function Dashboard({
       <main className="container narrow legal">
         {referrals && welcome && <Cashback />}
         <span className="eyebrow">MY ACCOUNT</span>
+        <a href="#orders" className="link-button">Orders &amp; receipts</a>
+        {account.namespace&&<PendingCheckout key={account.namespace} namespace={account.namespace}/>}
         <h1>
           {a.purchased || allowance.trials.credits
             ? "Your credits"

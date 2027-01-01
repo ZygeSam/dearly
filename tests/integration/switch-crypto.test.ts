@@ -43,6 +43,28 @@ it("switches an untouched Standard quarterly invoice to NGN only after confirmat
       p_action: "bind",
       p_payload: { reference, invoice: "567" },
     });
+    const manage = (
+      p_action: string,
+      p_id: string | null = null,
+      p_owner = owner,
+      p_expected = "",
+    ) =>
+      rpcLocal<{ items: { id: string }[]; status: string }>(
+        db,
+        "app_checkout_v52",
+        { p_action, p_id, p_owner, p_expected },
+      );
+    const crypto = (await manage("list")).items[0].id;
+    expect(
+      await manage("cancel", crypto, "user:" + randomUUID()),
+    ).toHaveProperty("error");
+    await db.query(
+      "update crypto_invoices set payment='991',state='confirming'",
+    );
+    expect(await manage("cancel", crypto)).toMatchObject({
+      error: "payment_in_progress",
+    });
+    await db.query("update crypto_invoices set payment=null,state='waiting'");
     const next = {
       letterId: "wallet",
       market: "NG",
@@ -77,6 +99,40 @@ it("switches an untouched Standard quarterly invoice to NGN only after confirmat
     expect(
       (await db.query("select status from purchases order by currency")).rows,
     ).toEqual([{ status: "pending" }, { status: "abandoned" }]);
+    const current = (await manage("list")).items[0].id;
+    expect(await manage("cancel", current, owner, "wrong")).toHaveProperty(
+      "error",
+    );
+    for (let i = 0; i < 2; i++)
+      expect(await manage("cancel", current)).toMatchObject({
+        status: "abandoned",
+      });
+    expect((await manage("list")).items).toHaveLength(0);
+    expect(
+      await start({
+        ...next,
+        idempotencyKey: randomUUID(),
+        reference: "dearly-" + "f".repeat(48),
+      }),
+    ).toMatchObject({ status: "pending" });
+    const payment = {
+      reference: next.reference,
+      transactionId: "late-payment",
+      status: "success",
+      letterId: "wallet",
+      orderId: current,
+      amount: 1890000,
+      currency: "NGN",
+    };
+    for (let i = 0; i < 2; i++)
+      expect(
+        await rpcLocal(db, "app_payment_v10", {
+          p_owner: null,
+          p_action: "fulfill",
+          p_payload: payment,
+        }),
+      ).toMatchObject({ status: "paid" });
+    expect(await manage("cancel", current)).toHaveProperty("error");
   } finally {
     await db.close();
   }

@@ -172,7 +172,8 @@ export function Wallet({
             }
           >
             Check payment
-          </Link>
+          </Link>{" "}
+          <Link href="/dashboard#orders">View or cancel order</Link>
         </p>
       )}
       {balance &&

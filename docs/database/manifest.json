@@ -50,7 +50,8 @@
     "202701010048_member_resends.sql",
     "202701010049_crypto_invoices.sql",
     "202701010050_switch_unpaid_invoice.sql",
-    "202701010051_member_trials_referral_stats.sql"
+    "202701010051_member_trials_referral_stats.sql",
+    "202701010052_pending_checkout.sql"
   ],
   "columns": [
     {
@@ -8374,6 +8375,11 @@
       "proname": "app_catalogue_v9",
       "arguments": "p_market text",
       "security_definer": false
+    },
+    {
+      "proname": "app_checkout_v52",
+      "arguments": "p_owner text, p_action text, p_id uuid, p_expected text",
+      "security_definer": true
     },
     {
       "proname": "app_claim_guest_v4",

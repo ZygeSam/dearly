@@ -92,6 +92,7 @@ function statusFor(code: string) {
       "already_published",
       "token_unavailable",
       "invalid_state",
+      "payment_in_progress",
       "verification_mismatch",
       "purchase_already_processed",
     ].includes(code) ||

@@ -1,4 +1,5 @@
 "use client";
+import { PendingCheckout } from "./pending-checkout";
 import { CreditCalculator } from "./credit-calculator";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -169,6 +170,22 @@ export default function Pricing() {
     <main className="container legal plan-page" style={{ maxWidth: 1240 }}>
       <span className="eyebrow">DEARLY / PASSES & CREDITS</span>
       <h1>How often do you write?</h1>
+      {!guest && (
+        <>
+          <Link href="/dashboard#orders" className="link-button">
+            Orders &amp; receipts
+          </Link>
+          <PendingCheckout
+            key={ns}
+            namespace={ns}
+            onCancel={() => {
+              save(undefined);
+              showInvoice(undefined);
+              say("");
+            }}
+          />
+        </>
+      )}
       <p>
         <strong>Write regularly?</strong> Pay once for a pass. Your letters
         refresh monthly. No automatic renewal.{" "}
@@ -258,7 +275,10 @@ export default function Pricing() {
           <small>No payment required</small>
           <ul>
             <li>Two guest letters</li>
-            <li>Keep unused guest letters and get one extra when you register. Start with three if you sign up directly.</li>
+            <li>
+              Keep unused guest letters and get one extra when you register.
+              Start with three if you sign up directly.
+            </li>
             <li>
               One group publication and one enterprise campaign per registered
               account, once only
@@ -371,6 +391,19 @@ export default function Pricing() {
       {attempt && (
         <form id="order-review" className="form-stack" onSubmit={buy}>
           <h2>Review {attempt.name}</h2>
+          <button
+            type="button"
+            className="link-button"
+            disabled={busy}
+            onClick={() => {
+              save(undefined);
+              showInvoice(undefined);
+              say("");
+            }}
+          >
+            Close review
+          </button>
+          <Link href="/dashboard#orders">View or cancel pending orders</Link>
           {selected ? (
             <div className={m.review}>
               <p>

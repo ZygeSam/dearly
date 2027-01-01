@@ -127,6 +127,7 @@ export default function Checkout({
         {order?.live ? "CHECKOUT" : "SANDBOX CHECKOUT"}
       </span>
       <h1>Review your order.</h1>
+      {order&&order.namespace!=="guest"&&<a href="/dashboard#orders">View or cancel pending orders</a>}
       {!order && !error && <p role="status">Checking your draft and price?</p>}
       {order && (
         <>

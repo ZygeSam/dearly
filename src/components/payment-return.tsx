@@ -156,6 +156,7 @@ export default function PaymentReturn() {
           >
             Check again
           </button>
+          <a className="btn btn-secondary" href="/dashboard#orders">Manage pending orders</a>
         </>
       ) : (
         <>

@@ -1,0 +1,53 @@
+.card {
+  background: #edf6ef;
+  color: #123f36;
+  border: 1px solid #b8d5c7;
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 28px);
+  margin: 20px 0;
+  text-align: left;
+}
+.card > span {
+  font: 650 14px/1.5 system-ui;
+  color: #70511d;
+}
+.card h2 {
+  text-transform: capitalize;
+  margin: 8px 0;
+  font-size: clamp(22px, 3vw, 32px);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  min-width: 0;
+}
+.actions p {
+  flex-basis: 100%;
+  margin: 0;
+  max-width: 60ch;
+}
+.cancel {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: #952e28;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font: 600 15px system-ui;
+  padding: 12px;
+  min-height: 46px;
+}
+@media (max-width: 560px) {
+  .actions > * {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+  }
+}
+
+.actions.actions button {
+  margin-left: 0;
+}

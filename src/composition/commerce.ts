@@ -1,3 +1,4 @@
+import { DomainError } from "@/shared/domain/errors";
 import "server-only";
 import { randomBytes } from "node:crypto";
 import {
@@ -108,4 +109,59 @@ export async function unpaidInvoice(owner: string) {
   )
     return;
   return { reference, amount: p.amount_minor, url: url.href };
+}
+
+type PendingCheckout = {
+  gateway: string;
+  safe: boolean;
+  reference: string;
+  url: string | null;
+  status?: string;
+};
+async function pending<T>(
+  owner: string,
+  action: string,
+  id: string | null = null,
+  expected: string | null = null,
+) {
+  return requireResult(
+    await rpc<T>("app_checkout_v52", {
+      p_owner: owner,
+      p_action: action,
+      p_id: id,
+      p_expected: expected,
+    }),
+  );
+}
+export const pendingOrders = (owner: string) =>
+  pending<{ items: unknown[] }>(owner, "list");
+export async function manageCheckout(
+  owner: string,
+  id: string,
+  action: "resume" | "cancel",
+) {
+  const p = await pending<PendingCheckout>(owner, "inspect", id);
+  if (p.status === "abandoned") return { status: p.status };
+  if (!p.safe) throw new DomainError("payment_in_progress");
+  if (action === "resume") {
+    if (!p.url) throw new DomainError("invalid_state");
+    const url = new URL(p.url);
+    const allowed =
+      p.gateway === "Paystack"
+        ? ["https://checkout.paystack.com"]
+        : ["https://nowpayments.io", "https://sandbox.nowpayments.io"];
+    if (!allowed.includes(url.origin) || url.username || url.password)
+      throw new DomainError("invalid_state");
+    return { checkoutUrl: url.href };
+  }
+  if (p.gateway === "Paystack" && p.url) {
+    const v = await paystackProvider.verify(p.reference);
+    if (v.reference !== p.reference || v.orderId !== id)
+      throw new DomainError("verification_mismatch");
+    if (v.status === "success")
+      return commerce.verifyPurchase(p.reference, owner);
+    if (!["abandoned", "failed"].includes(v.status))
+      throw new DomainError("payment_in_progress");
+  }
+  return pending<{ status: string }>(owner, "cancel", id, p.url ?? "");
 }
