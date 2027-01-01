@@ -265,7 +265,7 @@
   color: #fff5de;
 }
 .opening :global(.reveal-art-button[data-opening="true"]) {
-  animation: lift 0.72s ease-in both;
+  animation: lift 1.05s ease-in-out both;
 }
 .opening :global(.reveal-art-button[data-opening="true"] .envelope-paper) {
   transform: translateY(-52px);
@@ -278,8 +278,8 @@
     transform: scale(1.025);
   }
   100% {
-    opacity: 0;
-    transform: translateY(-12px);
+    transform: scale(.96) rotateY(-5deg);
+    filter: brightness(1.18);
   }
 }
 @keyframes unfold {

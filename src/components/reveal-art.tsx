@@ -1,3 +1,4 @@
+import { Tableau, hasTableau } from "./tableaux";
 import christmas from "./christmas.json";
 import { Landscape, worlds } from "./landscape";
 import { useId } from "react";
@@ -126,6 +127,17 @@ export function RevealArt({
     );
   if (worlds.includes(revealKey))
     return <Landscape kind={revealKey} step={0} />;
+  if (hasTableau(revealKey))
+    return (
+      <svg
+        className={s.scene}
+        viewBox="0 0 480 288"
+        aria-hidden="true"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <Tableau name={revealKey} lit={lit} id={id} accent={accent} />
+      </svg>
+    );
   const [dark, light, gold] = palettes[dir];
   const ocean = revealKey === "message-in-a-bottle",
     book = revealKey === "enchanted-book",

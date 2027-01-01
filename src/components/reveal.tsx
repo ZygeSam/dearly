@@ -34,7 +34,6 @@ export function Reveal({
   const [memento, keep] = useState("");
   const [cover, showCover] = useState(false);
   function present() {
-    animate(false);
     showCover(true);
   }
   const [opened, setOpened] = useState(false);
@@ -51,6 +50,17 @@ export function Reveal({
   const [cleared, setCleared] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null);
   const [opening, animate] = useState(false);
+  useEffect(() => {
+    if (!opening) return;
+    const timer = window.setTimeout(
+      () => {
+        animate(false);
+        showCover(true);
+      },
+      reduce ? 0 : 1050,
+    );
+    return () => clearTimeout(timer);
+  }, [opening, reduce]);
   const motion = useRevealMotion(
     opened ? "read" : cover ? "cover" : opening ? "opening" : "intro",
     reduce,
@@ -116,7 +126,7 @@ export function Reveal({
         ? "Clear the frost"
         : "Light the tree";
   const description = opening
-    ? "Your letter is ready when you are."
+    ? "Your cover is ready."
     : effect === "frosted-window"
       ? "Wipe the glass with your finger or mouse, or use the button below."
       : effect === "christmas-tree"
@@ -294,25 +304,14 @@ export function Reveal({
             </p>
           </div>
           <button
-            disabled={!ready}
+            disabled={!ready || opening}
             className={"reveal-art-button " + effects.scene}
             style={{ borderBottom: "3px solid " + coverStyle(letter).color }}
             onClick={(e) => {
-              if (opening) present();
-              else if (effect !== "frosted-window" || e.detail === 0) advance();
-            }}
-            onPointerMove={(e) => {
-              if (!opening) return;
-              const r = e.currentTarget.getBoundingClientRect();
-              e.currentTarget.style.setProperty(
-                "--glow",
-                ((e.clientX - r.left) / r.width) * 100 + "%",
-              );
+              if (effect !== "frosted-window" || e.detail === 0) advance();
             }}
             data-opening={opening}
-            aria-label={
-              opening ? "Open the illustrated cover" : "Artwork: " + instruction
-            }
+            aria-label={"Artwork: " + instruction}
           >
             {effect === "frosted-window" ? (
               <FrostPane
@@ -333,22 +332,6 @@ export function Reveal({
                 lit={stage}
                 opened={opening}
               />
-            )}
-            {opening && (
-              <span
-                aria-hidden
-                className={effects.arrival}
-                style={{
-                  backgroundColor: coverStyle(letter).color,
-                  backgroundImage:
-                    "linear-gradient(180deg, rgba(7,29,29,0.28) 0%, rgba(7,29,29,0.88) 100%), url(" +
-                    coverStyle(letter).image +
-                    ")",
-                }}
-              >
-                <span>For {letter.recipientDisplayName}</span>
-                <b>Tap to open &rarr;</b>
-              </span>
             )}
             {winter && !reduce && (
               <WinterScene
@@ -371,12 +354,12 @@ export function Reveal({
               </div>
             )}
             <button
-              disabled={!ready}
+              disabled={!ready || opening}
               ref={trigger}
               className="btn btn-primary"
-              onClick={opening ? present : advance}
+              onClick={advance}
             >
-              {opening ? "Continue to cover" : instruction}{" "}
+              {opening ? "Opening cover..." : instruction}{" "}
               <ArrowRight size={18} />
             </button>
             <button

@@ -31,7 +31,6 @@ test("the book has an illustrated fallback when a cover image cannot be loaded",
     .getByRole("button", { name: "Break the seal", exact: true })
     .last()
     .click();
-  await page.getByRole("button", { name: "Continue to cover" }).click();
   const cover = page.getByRole("button", { name: "Open letter", exact: true });
   await expect(cover.locator("svg").first()).toBeVisible();
   await expect(cover.locator("img")).toHaveCount(0);

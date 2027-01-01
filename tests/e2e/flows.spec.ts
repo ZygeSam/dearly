@@ -304,7 +304,6 @@ test("three interactive sample experiences and responsive layouts", async ({
         .getByRole("button", { name: action, exact: true })
         .last()
         .click();
-    await page.getByRole("button",{name:"Continue to cover"}).click();
     await page
       .getByRole("button", { name: "Open letter", exact: true })
       .click();

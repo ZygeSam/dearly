@@ -30,7 +30,7 @@ test("Christmas cards open on mobile with reduced motion", async ({ page }) => {
         steps: 32,
       });
       await page.mouse.up();
-      await expect(scene.getByText("Continue to cover")).toHaveCount(0);
+      await expect(d.getByRole("button", { name: "Open letter", exact: true })).toHaveCount(0);
       for (let i = 0; i < 3; i++)
         await scene
           .getByRole("button", { name: "Clear the frost" })
@@ -39,7 +39,6 @@ test("Christmas cards open on mobile with reduced motion", async ({ page }) => {
     } else
       for (const c of t.mode === "choose" ? t.choices.slice(0, 1) : t.choices)
         await scene.getByRole("button", { name: c, exact: true }).click();
-    await scene.getByText("Continue to cover").click();
     await d.getByRole("button", { name: "Open letter", exact: true }).click();
     await page.getByRole("button", { name: "Read full letter" }).click();
     await d.getByRole("heading", { name: "Dear Ada," }).waitFor();

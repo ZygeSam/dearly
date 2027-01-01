@@ -1,4 +1,5 @@
 "use client";
+import { Tableau, hasTableau } from "./tableaux";
 import Image from "next/image";
 import {
   Maximize2,
@@ -25,6 +26,7 @@ export function BookCover({
   memento: string;
 }) {
   const art = coverStyle(letter);
+  const illustrationId = useId().replace(/:/g, "");
   const [attempt, retry] = useState(0);
   const coverSrc = art.image + (attempt === 1 ? "?retry=1" : "");
   const Motif =
@@ -196,6 +198,21 @@ export function BookCover({
               style={{ objectPosition: "50% " + art.focus + "%" }}
               onError={() => retry((a) => Math.min(a + 1, 2))}
             />
+          )}
+          {letter.revealKey && hasTableau(letter.revealKey) && (
+            <svg
+              className={s.frontispiece}
+              viewBox="0 0 480 288"
+              aria-hidden="true"
+              preserveAspectRatio="xMidYMid slice"
+            >
+              <Tableau
+                name={letter.revealKey}
+                lit={0}
+                id={illustrationId}
+                accent={letter.revealConfig?.accentColor}
+              />
+            </svg>
           )}
           <small>
             {letter.revealConfig?.greeting || "A private letter for"}

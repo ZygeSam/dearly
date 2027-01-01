@@ -1,0 +1,82 @@
+.piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  filter: drop-shadow(0 5px 5px #15031566);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tableau[data-playing="true"] .piece {
+    transition:
+      transform 0.95s cubic-bezier(0.2, 0.75, 0.22, 1),
+      filter 0.9s;
+    transform: translateY(-28px);
+    filter: drop-shadow(0 0 12px #ffe5a1);
+  }
+  .tableau[data-motion="part"] .piece,
+  .tableau[data-motion="wing"] .piece {
+    transform-origin: left;
+  }
+  .tableau[data-motion="part"][data-playing="true"] .piece {
+    transform: perspective(340px) rotateY(-78deg);
+  }
+  .tableau[data-motion="wing"][data-playing="true"] .piece {
+    transform-origin: right;
+    animation: flutter 0.45s ease-in-out 2 alternate;
+  }
+  .tableau:is([data-motion="unroll"], [data-motion="roll"])[data-playing="true"]
+    .piece {
+    transform: scaleY(1.22);
+  }
+  .tableau[data-motion="spin"][data-playing="true"] .piece {
+    transform: rotate(300deg);
+  }
+  .tableau[data-motion="write"][data-playing="true"] .piece {
+    animation: trace 0.95s ease-out both;
+  }
+  .tableau[data-motion="fly"][data-playing="true"] .piece {
+    transform: translate(117px, -48px) rotate(-16deg);
+  }
+  .tableau[data-motion="join"][data-playing="true"] .piece {
+    transform: translate(-14px, 12px);
+  }
+  .tableau:is([data-motion="bloom"], [data-motion="glow"])[data-playing="true"]
+    .piece {
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 20px #fff2ad) brightness(1.4);
+  }
+  .tableau[data-motion="break"][data-playing="true"] .piece {
+    transform: scale(1.65) rotate(-12deg);
+    opacity: 0.25;
+    transition:
+      transform 0.9s,
+      opacity 0.9s;
+  }
+  .tableau[data-motion="zoom"][data-playing="true"] .piece {
+    transform: scale(2.6);
+  }
+  .tableau[data-motion="shake"][data-playing="true"] .piece {
+    animation: ring 0.19s ease-in-out 5 alternate;
+  }
+}
+@keyframes flutter {
+  to {
+    transform: perspective(290px) rotateY(72deg);
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dasharray: 400;
+    stroke-dashoffset: 400;
+  }
+  to {
+    stroke-dasharray: 400;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ring {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}

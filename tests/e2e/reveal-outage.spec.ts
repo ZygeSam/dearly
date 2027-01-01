@@ -25,7 +25,6 @@ test("gallery survives a catalogue outage and recovers without reloading", async
   await dialog
     .getByRole("button", { name: "Uncork the bottle", exact: true })
     .click();
-  await dialog.getByRole("button",{name:"Continue to cover"}).click();
   await dialog
     .getByRole("button", { name: "Open letter", exact: true })
     .click();

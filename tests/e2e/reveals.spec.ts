@@ -15,7 +15,6 @@ test("guest publishes a catalogue experience without a second unlock", async ({
   await modal
     .getByRole("button", { name: "Uncork the bottle", exact: true })
     .click();
-  await modal.getByRole("button",{name:"Continue to cover"}).click();
   await modal.getByRole("button", { name: "Open my letter" }).click();
   await page.getByRole("button", { name: "Read full letter" }).click();
   await expect(modal.getByRole("heading", { name: "Dear Ada," })).toBeVisible();
@@ -43,7 +42,6 @@ test("guest publishes a catalogue experience without a second unlock", async ({
   await page
     .getByRole("button", { name: "Break the seal", exact: true })
     .click();
-  await page.getByRole("button",{name:"Continue to cover"}).click();
   await page.getByRole("button", { name: "Open my letter" }).click();
   await page.getByRole("button", { name: "Read full letter" }).click();
   await expect(page.getByRole("heading", { name: "Dear Sam," })).toBeVisible();
@@ -61,7 +59,6 @@ test("gallery fits narrow screens, respects reduced motion and restores keyboard
   await page
     .getByRole("button", { name: "Receive the dispatch", exact: true })
     .click();
-  await page.getByRole("button",{name:"Continue to cover"}).click();
   await page.getByRole("button", { name: "Open my letter" }).click();
   await page.getByRole("button", { name: "Read full letter" }).click();
   await expect(page.getByRole("heading", { name: "Dear Ada," })).toBeVisible();

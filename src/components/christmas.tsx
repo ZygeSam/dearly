@@ -1,5 +1,5 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Star, Snowflake } from "lucide-react";
 import { FrostCanvas, type FrostControl } from "./frost-pane";
 import themes from "./christmas.json";
@@ -27,6 +27,15 @@ export function ChristmasStory({
       : mode === "rub" || mode === "slide"
         ? distance === 100
         : !!chosen;
+  const token = chosen || lit.join(" / ") || choices[0];
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setTimeout(
+      () => finish(token),
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 950,
+    );
+    return () => clearTimeout(timer);
+  }, [ready, finish, token]);
   function collect(token: string) {
     if (mode === "rub") return frost.current?.clearStrip();
     if (mode === "slide") return move(100);
@@ -126,10 +135,7 @@ export function ChristmasStory({
               type="button"
               key={c}
               aria-pressed={mode === "choose" ? chosen === c : undefined}
-              disabled={
-                lit.includes(c) ||
-                ((mode === "rub" || mode === "slide") && ready)
-              }
+              disabled={lit.includes(c) || ready}
               onClick={() => collect(c)}
             >
               {mode === "rub"
@@ -140,14 +146,7 @@ export function ChristmasStory({
             </button>
           ))}
         </div>
-        {ready && (
-          <button
-            className="btn btn-primary"
-            onClick={() => finish(chosen || lit.join(" / ") || choices[0])}
-          >
-            Continue to cover
-          </button>
-        )}
+        {ready && <span role="status">Opening cover?</span>}
         <button type="button" className={s.skip} onClick={skip}>
           Skip to letter
         </button>
