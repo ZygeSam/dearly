@@ -1,4 +1,5 @@
 "use client";
+import { showEmailAuth } from "@/lib/auth-options";
 import { taggedGmail } from "@/lib/form-input";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -23,6 +24,7 @@ export default function AccountAuthForm({
   authError?: string;
   reference?: string;
 }) {
+  const emailVisible = showEmailAuth(googleEnabled);
   const [mode, setMode] = useState<Mode>(
     intent === "signup" ? "signup" : "signin",
   );
@@ -238,9 +240,11 @@ export default function AccountAuthForm({
             </span>{" "}
             Continue with Google
           </button>
-          <div className="auth-divider">
-            <span>or use email</span>
-          </div>
+          {emailVisible && (
+            <div className="auth-divider">
+              <span>or use email</span>
+            </div>
+          )}
         </>
       )}
       {usesCode && (
@@ -267,118 +271,121 @@ export default function AccountAuthForm({
           {accountErrorMessage(error)}
         </div>
       )}
-      <form className="auth-fields" onSubmit={submit}>
-        {mode === "forgot" && (
-          <button
-            type="button"
-            disabled={busy || !email.trim()}
-            onClick={() => changeMode("reset")}
-          >
-            I already have a reset code
-          </button>
-        )}
-        {!usesCode && (
-          <label htmlFor="account-email">
-            Email address
-            <input
-              id="account-email"
-              type="email"
-              autoComplete="email"
-              placeholder="you@example.com"
-              required
-              maxLength={254}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={busy}
-            />
-          </label>
-        )}
-        {usesCode && (
-          <label htmlFor="account-code">
-            {mode === "reset" ? "Password reset code" : "Verification code"}
-            <input
-              ref={codeField}
-              className="auth-code-input"
-              id="account-code"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="Enter code"
-              required
-              pattern="[0-9]{6,10}"
-              maxLength={10}
-              value={code}
-              onChange={(e) =>
-                setCode(e.target.value.replace(/\D/g, "").slice(0, 10))
-              }
-              disabled={busy}
-            />
-          </label>
-        )}
-        {usesPassword && (
-          <div>
-            <div className="auth-password-label">
-              <label htmlFor="account-password">
-                {mode === "reset" ? "New password" : "Password"}
-              </label>
-              {mode === "signin" && (
+      {emailVisible && (
+        <form className="auth-fields" onSubmit={submit}>
+          {mode === "forgot" && (
+            <button
+              type="button"
+              disabled={busy || !email.trim()}
+              onClick={() => changeMode("reset")}
+            >
+              I already have a reset code
+            </button>
+          )}
+          {!usesCode && (
+            <label htmlFor="account-email">
+              Email address
+              <input
+                id="account-email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                required
+                maxLength={254}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={busy}
+              />
+            </label>
+          )}
+          {usesCode && (
+            <label htmlFor="account-code">
+              {mode === "reset" ? "Password reset code" : "Verification code"}
+              <input
+                ref={codeField}
+                className="auth-code-input"
+                id="account-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="Enter code"
+                required
+                pattern="[0-9]{6,10}"
+                maxLength={10}
+                value={code}
+                onChange={(e) =>
+                  setCode(e.target.value.replace(/\D/g, "").slice(0, 10))
+                }
+                disabled={busy}
+              />
+            </label>
+          )}
+          {usesPassword && (
+            <div>
+              <div className="auth-password-label">
+                <label htmlFor="account-password">
+                  {mode === "reset" ? "New password" : "Password"}
+                </label>
+                {mode === "signin" && (
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => changeMode("forgot")}
+                    disabled={busy}
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <div className="auth-password-input">
+                <input
+                  id="account-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={
+                    isNewPassword ? "new-password" : "current-password"
+                  }
+                  required
+                  minLength={isNewPassword ? 12 : 1}
+                  maxLength={128}
+                  placeholder={
+                    isNewPassword
+                      ? "Choose a strong password"
+                      : "Enter your password"
+                  }
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={busy}
+                  aria-describedby={isNewPassword ? "password-hint" : undefined}
+                />
                 <button
                   type="button"
-                  className="link-button"
-                  onClick={() => changeMode("forgot")}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="auth-password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
                   disabled={busy}
                 >
-                  Forgot password?
+                  {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                 </button>
+              </div>
+              {isNewPassword && (
+                <small id="password-hint" className="auth-hint">
+                  At least 12 characters. You can show your password to check
+                  it.
+                </small>
               )}
             </div>
-            <div className="auth-password-input">
-              <input
-                id="account-password"
-                type={showPassword ? "text" : "password"}
-                autoComplete={
-                  isNewPassword ? "new-password" : "current-password"
-                }
-                required
-                minLength={isNewPassword ? 12 : 1}
-                maxLength={128}
-                placeholder={
-                  isNewPassword
-                    ? "Choose a strong password"
-                    : "Enter your password"
-                }
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={busy}
-                aria-describedby={isNewPassword ? "password-hint" : undefined}
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                aria-pressed={showPassword}
-                className="auth-password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                disabled={busy}
-              >
-                {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-              </button>
-            </div>
-            {isNewPassword && (
-              <small id="password-hint" className="auth-hint">
-                At least 12 characters. You can show your password to check it.
-              </small>
-            )}
-          </div>
-        )}
-        <button
-          type="submit"
-          className="btn btn-primary full auth-submit"
-          disabled={busy}
-        >
-          {busy ? "Please wait…" : buttons[mode]}{" "}
-          {!busy && <ArrowRight size={18} />}
-        </button>
-      </form>
+          )}
+          <button
+            type="submit"
+            className="btn btn-primary full auth-submit"
+            disabled={busy}
+          >
+            {busy ? "Please wait…" : buttons[mode]}{" "}
+            {!busy && <ArrowRight size={18} />}
+          </button>
+        </form>
+      )}
       {usesCode && (
         <div className="auth-resend">
           <span>Didn’t get the code?</span>
@@ -404,7 +411,7 @@ export default function AccountAuthForm({
           </button>
         </div>
       )}
-      {mode === "signin" && (
+      {emailVisible && mode === "signin" && (
         <div className="auth-resend">
           <span>Haven’t verified your email?</span>
           <button

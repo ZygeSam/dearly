@@ -262,6 +262,39 @@ test("email link requires explicit confirmation then shows guest recovery", asyn
   expect(verification).toBe(1);
 });
 
+test("Google-only entry keeps referral codes and hides password recovery", async ({
+  page,
+}) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: {
+        enabled: true,
+        googleEnabled: true,
+        signedIn: false,
+        namespace: "guest",
+        registeredTrialLimit: 1,
+      },
+    }),
+  );
+  await page.goto("/account");
+  await expect(
+    page.getByRole("button", { name: "Continue with Google" }),
+  ).toBeVisible();
+  await expect(
+    page.locator(
+      "input[type=password], input[type=email], .auth-resend, .auth-divider",
+    ),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Switch to create account" }).click();
+  await expect(page.getByLabel("Referral ID (optional)")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Continue with Google" }),
+  ).toBeVisible();
+  await expect(
+    page.locator("input[type=password], input[type=email], .auth-divider"),
+  ).toHaveCount(0);
+});
+
 test("password account entry points, verification and recovery use the new flow", async ({
   page,
 }) => {
@@ -271,7 +304,7 @@ test("password account entry points, verification and recovery use the new flow"
     route.fulfill({
       json: {
         enabled: true,
-        googleEnabled: true,
+        googleEnabled: false,
         signedIn,
         namespace: signedIn ? "account:synthetic" : "guest",
         sessionExpired: false,
@@ -293,9 +326,7 @@ test("password account entry points, verification and recovery use the new flow"
     await route.fulfill({ json: { ok: true } });
   });
   await page.goto("/account?intent=signup");
-  await expect(
-    page.getByRole("button", { name: "Continue with Google" }),
-  ).toBeVisible();
+
   await page.getByLabel("Email address").fill("synthetic@example.test");
   await page
     .getByLabel("Password", { exact: true })

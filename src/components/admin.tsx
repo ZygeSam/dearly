@@ -1,4 +1,5 @@
 "use client";
+import { showEmailAuth } from "@/lib/auth-options";
 import { AdminGrid } from "./admin-grid";
 
 import { useState, useEffect, useCallback } from "react";
@@ -6,7 +7,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { Eye, EyeOff, ShieldCheck, AlertCircle } from "lucide-react";
 import { Operations, type Section } from "./operations";
 import { SupportAdmin } from "./support-admin";
-import {Infrastructure} from "./infrastructure";
+import { Infrastructure } from "./infrastructure";
 import { AdminEmail } from "./admin-email";
 import { Flourish } from "./flourish";
 import { Management } from "./management";
@@ -52,6 +53,7 @@ export default function Admin({
         )
       : null,
   );
+  const emailVisible = showEmailAuth(googleEnabled);
   const [showPassword, show] = useState(false);
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
@@ -751,7 +753,12 @@ export default function Admin({
         </p>
       )}
       {!data ? (
-        <form onSubmit={factor ? mfa : login} className="form-stack narrow">
+        <form
+          onSubmit={
+            factor ? mfa : emailVisible ? login : (e) => e.preventDefault()
+          }
+          className="form-stack narrow"
+        >
           <div className="admin-glow">
             <Flourish theme="stars" />
           </div>
@@ -767,7 +774,7 @@ export default function Admin({
               </button>
               <p className="muted">
                 Use your authorised Google account, then verify with your
-                authenticator. You can also sign in with a password below.
+                authenticator.
               </p>
             </>
           )}
@@ -801,48 +808,52 @@ export default function Admin({
               />
             </label>
           ) : (
-            <>
-              <label>
-                Admin email
-                <input
-                  type="email"
-                  maxLength={254}
-                  autoComplete="username"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
-              <div>
-                <label htmlFor="admin-password">Password</label>
-                <div className="auth-password-input">
+            emailVisible && (
+              <>
+                <label>
+                  Admin email
                   <input
-                    id="admin-password"
-                    autoComplete="current-password"
-                    type={showPassword ? "text" : "password"}
+                    type="email"
+                    maxLength={254}
+                    autoComplete="username"
                     required
-                    maxLength={128}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
-                  <button
-                    type="button"
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    aria-pressed={showPassword}
-                    className="auth-password-toggle"
-                    onClick={() => show(!showPassword)}
-                  >
-                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
-                  </button>
+                </label>
+                <div>
+                  <label htmlFor="admin-password">Password</label>
+                  <div className="auth-password-input">
+                    <input
+                      id="admin-password"
+                      autoComplete="current-password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      maxLength={128}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      aria-pressed={showPassword}
+                      className="auth-password-toggle"
+                      onClick={() => show(!showPassword)}
+                    >
+                      {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </>
+              </>
+            )
           )}
-          <button className="btn btn-primary" disabled={busy}>
-            {busy ? "Checking…" : factor ? "Verify MFA" : "Sign in"}
-          </button>
+          {(factor || emailVisible) && (
+            <button className="btn btn-primary" disabled={busy}>
+              {busy ? "Checking…" : factor ? "Verify MFA" : "Sign in"}
+            </button>
+          )}
           {factor && (
             <button
               type="button"
@@ -871,7 +882,15 @@ export default function Admin({
           full={!!data.operations}
           refresh={() => load(access)}
         >
-          {section==="support" || section==="journeys"? <SupportAdmin key={section} token={access} funnel={section==="journeys"}/>:section==="infrastructure"?<Infrastructure token={access}/>:section === "management" ? (
+          {section === "support" || section === "journeys" ? (
+            <SupportAdmin
+              key={section}
+              token={access}
+              funnel={section === "journeys"}
+            />
+          ) : section === "infrastructure" ? (
+            <Infrastructure token={access} />
+          ) : section === "management" ? (
             <Management token={access} />
           ) : section === "finance" ? (
             <Finance token={access} />
