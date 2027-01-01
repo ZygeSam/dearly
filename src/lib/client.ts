@@ -45,8 +45,10 @@ export function errorMessage(e: unknown) {
   return (
     (
       {
-        already_contributed: "This note has already been submitted. Write a different message to add another note.",
-        contributor_cap_reached: "This letter is full. No more notes can be added.",
+        already_contributed:
+          "This note has already been submitted. Write a different message to add another note.",
+        contributor_cap_reached:
+          "This letter is full. No more notes can be added.",
         gmail_alias: "Use your main Gmail address without a + tag.",
         account_locked:
           "Password sign-in is temporarily locked. Try again later or reset your password.",
@@ -170,9 +172,17 @@ export async function persistDraft(
   return next;
 }
 export function track(event: string, properties: object) {
+  let journey = "";
+  try {
+    journey = sessionStorage.getItem("dearly:journey") || crypto.randomUUID();
+    sessionStorage.setItem("dearly:journey", journey);
+  } catch {}
   void fetch("/api/analytics", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Dearly-Journey": journey,
+    },
     body: JSON.stringify({ event, properties }),
     keepalive: true,
   }).catch(() => {});

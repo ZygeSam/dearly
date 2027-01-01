@@ -51,7 +51,7 @@ export function Footer() {
 
           <Link href="/legal/privacy">Privacy</Link>
           <Link href="/legal/terms">Terms</Link>
-          <Link href="/help">Help & support</Link>
+          <Link href="/help">Help & support</Link><Link className="btn btn-secondary" href="/help#contact">Send feedback</Link>
           <Link href="/dashboard">My letters</Link>
           <Link href="/legal/refunds">Refunds</Link>
         </div>

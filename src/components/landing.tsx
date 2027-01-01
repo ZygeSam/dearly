@@ -17,13 +17,19 @@ import { track } from "@/lib/client";
 export default function Landing() {
   useEffect(() => {
     track("landing_view", {});
+    function writing(e: MouseEvent) {
+      if (e.target instanceof Element && e.target.closest('a[href^="/create"]'))
+        track("write_click", {});
+    }
+    document.addEventListener("click", writing, true);
+    return () => document.removeEventListener("click", writing, true);
   }, []);
   return (
     <main className="landing-motion">
       <section className="container hero">
         <div className="hero-copy">
           <span className="eyebrow">
-            <span className="dot" /> THE SEASON OF MEANINGFUL WORDS
+            <span className="dot" /> A PRIVATE LETTER, MADE BY YOU
           </span>
           <h1>
             Some things
@@ -35,16 +41,19 @@ export default function Landing() {
             </em>
           </h1>
           <p>
-            Send two letters free. Choose an opening, write your message and
-            share one private link.
+            Turn your words into a card they can open, read and keep. Send two
+            letters free.
           </p>
           <div className="hero-buttons">
             <Link className="btn btn-primary" href="/create">
               Write a letter <ArrowRight size={19} />
             </Link>
-            <a className="btn btn-secondary" href="#experiences">
-              Explore experiences
-            </a>
+            <Link
+              className="btn btn-secondary"
+              href="/examples?template=wax-seal"
+            >
+              Try a sample letter
+            </Link>
           </div>
           <div className="hero-meta">
             <LockKeyhole size={15} /> Private by link <span /> No account needed
@@ -62,8 +71,8 @@ export default function Landing() {
               </h2>
             </div>
             <p>
-              Choose your stationery, then try the opening your recipient will
-              see.
+              Tap a cover to see what your reader will experience. Every opening
+              is included.
             </p>
           </div>
           <div className="template-grid">
@@ -120,26 +129,26 @@ export default function Landing() {
         <div className="section-head">
           <div>
             <span className="eyebrow">MADE TO MEAN SOMETHING</span>
-            <h2>Three little steps.</h2>
+            <h2>How to send a letter</h2>
           </div>
-          <p>All the feeling, none of the fuss.</p>
+          <p>You choose who receives the link.</p>
         </div>
         <div className="how-grid">
           {[
             {
               Icon: PenLine,
-              title: "Write from the heart",
-              body: "Pick a template and put your feelings into words.",
+              title: "1. Pick an opening",
+              body: "Choose a cover and the surprise your reader will see.",
             },
             {
               Icon: Sparkles,
-              title: "Make it a moment",
-              body: "Preview their surprise before you send anything.",
+              title: "2. Write your message",
+              body: "Add your names and your words. Preview the card as your reader will see it.",
             },
             {
               Icon: Send,
-              title: "Send a little joy",
-              body: "Share your private link, wherever they are.",
+              title: "3. Share the link",
+              body: "Create your private link. Share the cover or copy the link into a chat.",
             },
           ].map(({ Icon, title, body }) => (
             <div className="how-item" key={title}>
@@ -205,7 +214,7 @@ export default function Landing() {
           ],
           [
             "Can I keep my letter?",
-            "Use Download letter for plain text or Save offline experience for a folding card. Open the saved HTML file in a browser. The GIF option shares just the artwork and your caption.",
+            "Use Save as text for plain text or Save interactive card for a folding card. Open the saved HTML file in a browser. The GIF option shares just the artwork and your caption.",
           ],
           [
             "Can I take back a downloaded copy?",
@@ -221,7 +230,7 @@ export default function Landing() {
           ],
           [
             "Can I save or share the book/card animation as a GIF?",
-            "Yes. On an opened letter, choose Save offline experience for a self-contained folding book/card HTML file, or use Make a shareable GIF to generate an animated opening card you can save to your phone, send on WhatsApp, or caption as a meme.",
+            "Yes. On an opened letter, choose Save interactive card for a self-contained folding book/card HTML file, or use Make a shareable GIF to generate an animated opening card you can save to your phone, send on WhatsApp, or caption as a meme.",
           ],
           [
             "Do I need an account to write or save my letters?",
@@ -236,6 +245,15 @@ export default function Landing() {
             <p>{a}</p>
           </details>
         ))}
+      </section>
+      <section className="container support-invite">
+        <div>
+          <h2>How did it feel?</h2>
+          <p>Tell us what was confusing, share an idea or ask for help.</p>
+        </div>
+        <Link className="btn btn-primary" href="/help#contact">
+          Help &amp; feedback <ArrowRight size={18} />
+        </Link>
       </section>
     </main>
   );

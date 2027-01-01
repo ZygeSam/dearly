@@ -697,6 +697,19 @@ CREATE TABLE `stage_risk_signals` (
   `created_at` datetime(6) NOT NULL
 );
 
+CREATE TABLE `stage_support_requests` (
+  `id` char(36) NOT NULL,
+  `receipt_hash` longtext NOT NULL,
+  `category` longtext NOT NULL,
+  `email` longtext,
+  `message` longtext NOT NULL,
+  `status` longtext NOT NULL,
+  `reply` longtext NOT NULL,
+  `revision` int NOT NULL,
+  `created_at` datetime(6) NOT NULL,
+  `updated_at` datetime(6) NOT NULL
+);
+
 CREATE TABLE `stage_user_badges` (
   `user_id` char(36) NOT NULL,
   `badge_code` longtext NOT NULL,

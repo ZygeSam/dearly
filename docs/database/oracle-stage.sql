@@ -697,6 +697,19 @@ CREATE TABLE "stage_risk_signals" (
   "created_at" timestamp(6) with time zone NOT NULL
 );
 
+CREATE TABLE "stage_support_requests" (
+  "id" varchar2(36) NOT NULL,
+  "receipt_hash" clob,
+  "category" clob,
+  "email" clob,
+  "message" clob,
+  "status" clob,
+  "reply" clob,
+  "revision" number(10) NOT NULL,
+  "created_at" timestamp(6) with time zone NOT NULL,
+  "updated_at" timestamp(6) with time zone NOT NULL
+);
+
 CREATE TABLE "stage_user_badges" (
   "user_id" varchar2(36) NOT NULL,
   "badge_code" clob,

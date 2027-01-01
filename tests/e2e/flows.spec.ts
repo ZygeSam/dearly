@@ -60,7 +60,7 @@ test("guest mobile letter lifecycle, ownership, report, plain text and account-g
     .getByRole("button", { name: "Read now — skip the reveal" })
     .click();
   await expect(page.getByText("Thank you!", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: "Publish free letter" }).click();
+  await page.getByRole("button", { name: "Create private link" }).click();
   const share = page.getByRole("textbox", { name: "Private share link" });
   await expect(share).toHaveValue(/\/open\//);
   const url = await share.inputValue();
@@ -237,7 +237,7 @@ test("guest mobile letter lifecycle, ownership, report, plain text and account-g
   );
   await newCreator.getByRole("button", { name: "Preview letter" }).click();
   await expect(newCreator).toHaveURL(scopedPreview);
-  await newCreator.getByRole("button", { name: "Publish free letter" }).click();
+  await newCreator.getByRole("button", { name: "Create private link" }).click();
   await expect(
     newCreator.getByRole("textbox", { name: "Private share link" }),
   ).toHaveValue(/\/open\//);
@@ -333,7 +333,7 @@ test("Frosted Window is included with a guest send and unauthenticated admin is 
   await page.getByLabel("Their name").fill("Jordan");
   await page.getByLabel("Your message").fill("A premium preview.");
   await page.getByRole("button", { name: "Preview letter" }).click();
-  await page.getByRole("button",{name:"Publish free letter"}).click();
+  await page.getByRole("button",{name:"Create private link"}).click();
   await expect(page.getByLabel("Private share link")).toHaveValue(/\/open\//);
   await expect(page.getByRole("button",{name:"Share",exact:true})).toBeVisible();
   const admin = await request.get("/api/admin");
@@ -373,9 +373,9 @@ test("network failure preserves local draft and allows retry without duplicate p
   );
   await page.getByRole("button", { name: "Preview letter" }).click();
   await expect(
-    page.getByRole("button", { name: "Publish free letter" }),
+    page.getByRole("button", { name: "Create private link" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Publish free letter" }).click();
+  await page.getByRole("button", { name: "Create private link" }).click();
   await expect(
     page.getByRole("textbox", { name: "Private share link" }),
   ).toHaveValue(/\/open\//);

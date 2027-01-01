@@ -32,7 +32,7 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   await page.getByText("Personalise the cover").click();
   await page.getByLabel("Cover greeting").fill("Something for you");
 
-  await page.getByRole("button", { name: "Publish free letter" }).click();
+  await page.getByRole("button", { name: "Create private link" }).click();
   const field = page.getByLabel("Private share link");
   await expect(field).toHaveValue(/\/open\//);
   await expect(page.getByRole("button",{name:"Share",exact:true})).toBeVisible();
@@ -42,8 +42,8 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   ).toBeVisible();
   await page.getByRole("button", { name: /Read now/ }).click();
   for (const [name, file] of [
-    ["Download letter", "Dearly-letter.txt"],
-    ["Save offline experience", "Dearly-experience.html"],
+    ["Save as text", "Dearly-letter.txt"],
+    ["Save interactive card", "Dearly-experience.html"],
   ]) {
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name }).click();

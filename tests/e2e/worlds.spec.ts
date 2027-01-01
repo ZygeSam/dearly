@@ -49,7 +49,7 @@ for (const [index, [name, ...steps]] of paths.entries()) {
     await page.getByLabel("Sign-off").fill("With love");
     await click("Preview letter");
 
-    await click("Publish free letter");
+    await click("Create private link");
     const field = page.getByLabel("Private share link");
     await expect(field).toHaveValue(/\/open\//);
     await page.goto(await field.inputValue());

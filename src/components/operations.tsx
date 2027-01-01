@@ -39,6 +39,8 @@ const tabs = [
   ["groups", "Groups & teams", Building2],
   ["reveals", "Experiences", Sparkles],
   ["media", "Media", Images],
+  ["support","Support & feedback",MessagesSquare],
+  ["journeys","Customer journeys",LayoutDashboard],
   ["infrastructure","System health",ShieldAlert],
   ["email", "Email delivery", Send],
   ["risk", "Risk & fraud", ShieldAlert],
@@ -506,7 +508,7 @@ export function Operations({
         "guests",
         "responses",
         "audit",
-        "infrastructure","email",
+        "support","journeys","infrastructure","email",
       ].includes(id),
   );
   const view = useRef<HTMLDivElement>(null);

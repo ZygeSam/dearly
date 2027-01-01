@@ -35,7 +35,7 @@ test("guest publishes a catalogue experience without a second unlock", async ({
   await page.getByLabel("Your message").fill("A letter to test the opening.");
   await page.getByRole("button", { name: "Preview letter" }).click();
   await expect(page.getByText(/Paid reveals require/)).toHaveCount(0);
-  await page.getByRole("button", { name: "Publish free letter" }).click();
+  await page.getByRole("button", { name: "Create private link" }).click();
   const link = page.getByRole("textbox", { name: "Private share link" });
   await expect(link).toHaveValue(/\/open\//);
   await page.goto(await link.inputValue());

@@ -7,7 +7,12 @@ export const POST = api(async (req) => {
   const payload = analyticsSchema.parse(await json(req));
   if (process.env.ANALYTICS_ENABLED === "true") {
     await rate(req, "analytics", 200);
-    await audit.record(payload.event, payload.properties);
+    const key = req.headers.get("X-Dearly-Journey");
+    const journey = key && /^[0-9a-f-]{36}$/.test(key) ? key : undefined;
+    await audit.record(
+      payload.event,
+      journey ? { ...payload.properties, journey } : payload.properties,
+    );
   }
   return reply({ ok: true });
 });

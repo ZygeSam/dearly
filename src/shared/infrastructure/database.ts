@@ -67,6 +67,7 @@ const rpcArgs: Record<string, string[]> = {
   app_payment_v10: ["p_action", "p_owner", "p_payload"],
   app_payment_v9: ["p_action", "p_owner", "p_payload"],
   app_contact_labels_v38: ["p_admin", "p_payload"],
+  app_support_v41: ["p_admin","p_action","p_data"],
   app_infrastructure_v39: ["p_admin"],
   app_console_v37: ["p_admin", "p_payload"],
   app_mail_routing_v36: ["p_action","p_payload"],

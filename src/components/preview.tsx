@@ -382,6 +382,7 @@ export default function Preview({ scope }: { scope?: string }) {
       };
       if (navigator.canShare?.(data)) {
         await navigator.share(data);
+        track("share_action", { method: "cover", source: "creator" });
         setNotice(
           "Check that your app included the private link with the cover.",
         );
@@ -393,6 +394,7 @@ export default function Preview({ scope }: { scope?: string }) {
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
       await copyText(url);
+      track("share_action", { method: "copy", source: "creator" });
       setNotice("Cover saved. Attach Dearly.png and paste the copied link.");
     } catch {
       setNotice(
@@ -449,7 +451,7 @@ export default function Preview({ scope }: { scope?: string }) {
           </Link>
         )}
         <span className="draft-saved">
-          <span /> {draft.published ? "Published" : "Not published yet"}
+          <span /> {draft.published ? "Link created" : "Only you can see this"}
         </span>
       </div>
       <Stepper step={3} />
@@ -459,8 +461,8 @@ export default function Preview({ scope }: { scope?: string }) {
       >
         <section className="preview-stage">
           <div className="preview-top">
-            <span>RECIPIENT PREVIEW</span>
-            <span>Try the reveal</span>
+            <span>WHAT THEY WILL SEE</span>
+            <span>Try the opening</span>
           </div>
           <PreviewLock
             locked={revealBlurred}
@@ -542,7 +544,10 @@ export default function Preview({ scope }: { scope?: string }) {
             namespace !== "guest" &&
             draft.id &&
             trials?.access?.purchased && (
-              <LetterAddons letterId={draft.id} namespace={namespace} />
+              <details>
+                <summary>Make it extra special (optional)</summary>
+                <LetterAddons letterId={draft.id} namespace={namespace} />
+              </details>
             )}
           {checking && <p role="status">Checking your opening...</p>}
           {choice && needsChoice && (
@@ -852,7 +857,7 @@ export default function Preview({ scope }: { scope?: string }) {
                             ? nextPurchased
                               ? "Use 10 purchased credits / No automatic expiry"
                               : "Use 10 credits to publish"
-                            : "Publish free letter"}
+                            : "Create private link"}
                 <ArrowRight size={18} />
               </button>
             </>

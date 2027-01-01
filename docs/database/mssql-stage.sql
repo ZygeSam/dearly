@@ -697,6 +697,19 @@ CREATE TABLE [stage_risk_signals] (
   [created_at] datetimeoffset(6) NOT NULL
 );
 
+CREATE TABLE [stage_support_requests] (
+  [id] uniqueidentifier NOT NULL,
+  [receipt_hash] nvarchar(max) NOT NULL,
+  [category] nvarchar(max) NOT NULL,
+  [email] nvarchar(max),
+  [message] nvarchar(max) NOT NULL,
+  [status] nvarchar(max) NOT NULL,
+  [reply] nvarchar(max) NOT NULL,
+  [revision] int NOT NULL,
+  [created_at] datetimeoffset(6) NOT NULL,
+  [updated_at] datetimeoffset(6) NOT NULL
+);
+
 CREATE TABLE [stage_user_badges] (
   [user_id] uniqueidentifier NOT NULL,
   [badge_code] nvarchar(max) NOT NULL,

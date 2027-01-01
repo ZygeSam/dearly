@@ -95,7 +95,7 @@ test("the final trial keeps sharing available and offers registration before pri
   await expect(page.getByRole("region", { name: "Pricing plans" })).toHaveCount(
     0,
   );
-  await page.getByRole("button", { name: "Publish free letter" }).click();
+  await page.getByRole("button", { name: "Create private link" }).click();
   await expect(
     page.getByRole("textbox", { name: "Private share link" }),
   ).toHaveValue(/\/open\//);

@@ -194,21 +194,22 @@ export function Reveal({
             </button>
           ) : (
             <div className="recipient-actions">
-              {token && (
-                <div className="text-actions">
-                  <button onClick={() => downloadLetter(letter, false)}>
-                    Download letter
-                  </button>
-                  <button onClick={() => downloadLetter(letter, true)}>
-                    Save offline experience
-                  </button>
-                </div>
-              )}
-              {token && <CardGif letter={letter} />}
               {token && <ReactionPanel token={token} />}
               {token && responses && (
                 <PrivateResponse token={token} key={token} />
               )}
+
+              {token && (
+                <div className="text-actions">
+                  <button onClick={() => downloadLetter(letter, false)}>
+                    Save as text
+                  </button>
+                  <button onClick={() => downloadLetter(letter, true)}>
+                    Save interactive card
+                  </button>
+                </div>
+              )}
+              {token && <CardGif letter={letter} />}
               <div className="text-actions">
                 <button onClick={replay}>Replay reveal</button>
                 {token && (
@@ -239,6 +240,9 @@ export function Reveal({
               <p role="status">{shared}</p>
               <a href="/create?source=recipient" className="recipient-next">
                 Write your own letter <ArrowRight size={15} />
+              </a>
+              <a className="link-button" href="/help#contact" rel="noreferrer">
+                Help &amp; feedback
               </a>
             </div>
           )}
@@ -410,6 +414,7 @@ function ReactionPanel({ token }: { token: string }) {
     setNotice("");
     try {
       await request("/api/reactions", "POST", { token, reaction });
+      track("appreciated", {});
       setSelected(reaction);
       setNotice("Your acknowledgement was saved.");
     } catch (e) {

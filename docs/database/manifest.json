@@ -39,7 +39,8 @@
     "202612310037_admin_console.sql",
     "202612310038_admin_contact_labels.sql",
     "202612310039_infrastructure.sql",
-    "202701010040_included_experiences.sql"
+    "202701010040_included_experiences.sql",
+    "202701010041_support.sql"
   ],
   "columns": [
     {
@@ -4893,6 +4894,106 @@
       "is_identity": "NO"
     },
     {
+      "table_name": "support_requests",
+      "column_name": "id",
+      "data_type": "uuid",
+      "character_maximum_length": null,
+      "udt_name": "uuid",
+      "is_nullable": "NO",
+      "column_default": "gen_random_uuid()",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "receipt_hash",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "category",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "email",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "message",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "status",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'new'::text",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "reply",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "''::text",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "revision",
+      "data_type": "integer",
+      "character_maximum_length": null,
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "0",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "support_requests",
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
       "table_name": "user_badges",
       "column_name": "user_id",
       "data_type": "uuid",
@@ -6775,6 +6876,46 @@
       "definition": "PRIMARY KEY (id)"
     },
     {
+      "source": "support_requests",
+      "conname": "support_requests_category_check",
+      "definition": "CHECK ((category = ANY (ARRAY['support'::text, 'feedback'::text, 'suggestion'::text])))"
+    },
+    {
+      "source": "support_requests",
+      "conname": "support_requests_email_check",
+      "definition": "CHECK ((length(email) <= 254))"
+    },
+    {
+      "source": "support_requests",
+      "conname": "support_requests_message_check",
+      "definition": "CHECK (((length(TRIM(BOTH FROM message)) >= 5) AND (length(TRIM(BOTH FROM message)) <= 3000)))"
+    },
+    {
+      "source": "support_requests",
+      "conname": "support_requests_pkey",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "source": "support_requests",
+      "conname": "support_requests_receipt_hash_check",
+      "definition": "CHECK ((receipt_hash ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "source": "support_requests",
+      "conname": "support_requests_receipt_hash_key",
+      "definition": "UNIQUE (receipt_hash)"
+    },
+    {
+      "source": "support_requests",
+      "conname": "support_requests_reply_check",
+      "definition": "CHECK ((length(reply) <= 3000))"
+    },
+    {
+      "source": "support_requests",
+      "conname": "support_requests_status_check",
+      "definition": "CHECK ((status = ANY (ARRAY['new'::text, 'reviewing'::text, 'answered'::text, 'resolved'::text])))"
+    },
+    {
       "source": "user_badges",
       "conname": "user_badges_badge_code_fkey",
       "definition": "FOREIGN KEY (badge_code) REFERENCES badge_catalogue(code)"
@@ -7550,6 +7691,18 @@
       "indexdef": "CREATE UNIQUE INDEX risk_signals_pkey ON public.risk_signals USING btree (id)"
     },
     {
+      "tablename": "support_requests",
+      "indexdef": "CREATE INDEX support_recent ON public.support_requests USING btree (created_at DESC)"
+    },
+    {
+      "tablename": "support_requests",
+      "indexdef": "CREATE UNIQUE INDEX support_requests_pkey ON public.support_requests USING btree (id)"
+    },
+    {
+      "tablename": "support_requests",
+      "indexdef": "CREATE UNIQUE INDEX support_requests_receipt_hash_key ON public.support_requests USING btree (receipt_hash)"
+    },
+    {
       "tablename": "user_badges",
       "indexdef": "CREATE UNIQUE INDEX user_badges_pkey ON public.user_badges USING btree (user_id, badge_code)"
     },
@@ -7912,6 +8065,11 @@
       "proname": "app_run_jobs_v4",
       "arguments": "p_limit integer",
       "security_definer": false
+    },
+    {
+      "proname": "app_support_v41",
+      "arguments": "p_admin uuid, p_action text, p_data jsonb",
+      "security_definer": true
     },
     {
       "proname": "app_trial_owner_v7",
@@ -8311,6 +8469,10 @@
     },
     {
       "tablename": "risk_signals",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "support_requests",
       "rowsecurity": true
     },
     {

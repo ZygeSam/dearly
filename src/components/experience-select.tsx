@@ -69,7 +69,7 @@ export function ExperienceSelect({
   const current = items.find((i) => value === i.key);
   return (
     <section className={s.picker}>
-      <h2>Choose one experience</h2>
+      <h2>Choose an opening</h2>
       <p>
         Choose the opening your reader will see. Every experience is included.
       </p>

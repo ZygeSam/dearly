@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import {
   Maximize2,
   Flower2,
@@ -24,6 +25,8 @@ export function BookCover({
   memento: string;
 }) {
   const art = coverStyle(letter);
+  const [attempt, retry] = useState(0);
+  const coverSrc = art.image + (attempt === 1 ? "?retry=1" : "");
   const Motif =
     letter.revealKey === "a-thousand-roses"
       ? Flower2
@@ -84,7 +87,10 @@ export function BookCover({
         >
           <div
             style={{
-              backgroundImage: "url(" + art.image + ")",
+              backgroundImage:
+                attempt < 2
+                  ? "url(" + coverSrc + ")"
+                  : "linear-gradient(145deg," + art.color + ",#dbb577)",
               backgroundPosition: "50% " + art.focus + "%",
             }}
           />
@@ -108,12 +114,6 @@ export function BookCover({
           aria-label="Open letter"
           style={{
             backgroundColor: art.color,
-            backgroundImage:
-              "linear-gradient(90deg,#0008,transparent 4%,#ffffff33 5%,transparent 9%),linear-gradient(180deg,#09101c22 0%,#09101c11 30%,#090815bb 56%,#080815ec 100%),url(" +
-              art.image +
-              ")",
-            backgroundSize: "cover",
-            backgroundPosition: "50% " + art.focus + "%",
             transform: "rotateY(-" + angle + "deg)",
             transitionDuration: opening ? "860ms" : dragging ? "0ms" : "250ms",
           }}
@@ -152,6 +152,51 @@ export function BookCover({
             ignore.current = false;
           }}
         >
+          <svg
+            className={s.coverFallback}
+            aria-hidden="true"
+            viewBox="0 0 320 440"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <rect width="320" height="440" fill={art.ink} />
+            <circle
+              cx="160"
+              cy="135"
+              r="98"
+              fill={art.color}
+              stroke="#ffdc99"
+              strokeWidth="1"
+            />
+            <circle
+              cx="160"
+              cy="135"
+              r="82"
+              fill="none"
+              stroke="#ffdc99"
+              strokeDasharray="2 7"
+            />
+            <path d="M100 102h120v78H100z" fill="#ffebbc" />
+            <path d="m100 102 60 46 60-46" fill="#d2995c" />
+            <path d="m100 180 60-46 60 46" fill="#f8d99e" />
+            <circle cx="160" cy="143" r="13" fill="#913e35" />
+            <path d="M18 18H302V422H18Z" fill="none" stroke="#ffdc99" />
+          </svg>
+          {attempt < 2 && (
+            <Image
+              unoptimized
+              loading="eager"
+              fetchPriority="high"
+              key={coverSrc}
+              className={s.coverPhoto}
+              src={coverSrc}
+              alt=""
+              width={680}
+              height={920}
+              draggable={false}
+              style={{ objectPosition: "50% " + art.focus + "%" }}
+              onError={() => retry((a) => Math.min(a + 1, 2))}
+            />
+          )}
           <small>
             {letter.revealConfig?.greeting || "A private letter for"}
           </small>

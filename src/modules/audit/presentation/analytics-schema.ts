@@ -11,6 +11,17 @@ const occasions = z.enum([
 export const analyticsSchema = z.discriminatedUnion("event", [
   z
     .object({
+      event: z.enum([
+        "write_click",
+        "opening_chosen",
+        "preview_started",
+        "appreciated",
+      ]),
+      properties: z.object({}).strict(),
+    })
+    .strict(),
+  z
+    .object({
       event: z.literal("create_from_recipient"),
       properties: z.object({}).strict(),
     })
@@ -45,7 +56,7 @@ export const analyticsSchema = z.discriminatedUnion("event", [
         .object({
           template: templates,
           occasion: occasions,
-          plan: z.enum(["free", "premium"]),
+          plan: z.enum(["free", "premium", "credit"]),
         })
         .strict(),
     })
@@ -55,7 +66,7 @@ export const analyticsSchema = z.discriminatedUnion("event", [
       event: z.literal("share_action"),
       properties: z
         .object({
-          method: z.enum(["copy", "native"]),
+          method: z.enum(["copy", "native", "cover"]),
           source: z.enum(["creator", "recipient"]),
         })
         .strict(),

@@ -697,6 +697,19 @@ CREATE TABLE "stage_risk_signals" (
   "created_at" timestamptz NOT NULL
 );
 
+CREATE TABLE "stage_support_requests" (
+  "id" uuid NOT NULL,
+  "receipt_hash" text NOT NULL,
+  "category" text NOT NULL,
+  "email" text,
+  "message" text NOT NULL,
+  "status" text NOT NULL,
+  "reply" text NOT NULL,
+  "revision" integer NOT NULL,
+  "created_at" timestamptz NOT NULL,
+  "updated_at" timestamptz NOT NULL
+);
+
 CREATE TABLE "stage_user_badges" (
   "user_id" uuid NOT NULL,
   "badge_code" text NOT NULL,

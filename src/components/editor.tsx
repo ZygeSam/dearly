@@ -52,7 +52,7 @@ import { AccountPrompt } from "./account-prompt";
 export function Stepper({ step }: { step: number }) {
   return (
     <div className="stepper" aria-label={"Step " + step + " of 3"}>
-      {["Experience", "Your words", "Preview & send"].map((s, i) => (
+      {["Choose", "Write", "Preview & share"].map((s, i) => (
         <div key={s} className={"step " + (step >= i + 1 ? "current" : "")}>
           <span>{step > i + 1 ? <Check size={15} /> : i + 1}</span>
           <b>{s}</b>
@@ -203,6 +203,7 @@ export default function Editor({
       return;
     }
     if (step === 1) {
+      track("opening_chosen", {});
       setStep(2);
       window.scrollTo({ top: 0 });
       return;
@@ -233,9 +234,15 @@ export default function Editor({
         return;
       }
       const allowance = await checkTrials(namespace);
-      if (allowance && (allowance.remaining > 0 || allowance.credits))
+      if (
+        allowance &&
+        (allowance.remaining > 0 ||
+          allowance.credits ||
+          allowance.access?.letters)
+      ) {
+        track("preview_started", {});
         router.push(draftHref("/create/preview", scope));
-      else
+      } else
         setNotice(
           allowance?.remaining === 0
             ? "Draft saved. Explore paid plans to send more letters."
@@ -312,7 +319,10 @@ export default function Editor({
                 <h1>
                   Set the <em>mood.</em>
                 </h1>
-                <p>Choose the occasion and the little surprise they’ll open.</p>
+                <p>
+                  Choose an occasion and an opening. Continue to write your
+                  message.
+                </p>
               </div>
               <label className="field-label">
                 What’s the occasion?

@@ -1,10 +1,11 @@
+import {SupportForm} from "@/components/support-form";
 import Link from "next/link";
 export default function Help() {
   const contact = process.env.SUPPORT_CONTACT;
   return (
     <main className="container narrow legal">
       <span className="eyebrow">WE’RE HERE TO HELP</span>
-      <h1>Help & support.</h1>
+      <h1>Help & support.</h1><SupportForm/>
       <h2>Opening a letter</h2>
       <p>
         Open the link in your browser. You can skip the reveal and read the
@@ -63,7 +64,7 @@ export default function Help() {
         {contact ? (
           <a href={"mailto:" + contact}>{contact}</a>
         ) : (
-          "A monitored support contact has not been configured for this development build."
+          <a href="#contact">Send feedback or ask for help</a>
         )}
       </p>
       <Link className="btn btn-primary" href="/create">

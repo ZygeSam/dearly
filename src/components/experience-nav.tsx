@@ -11,6 +11,7 @@ const links = [
   ["/enterprise", "Enterprise"],
   ["/achievements", "Achievements"],
   ["/#how", "How it works"],
+  ["/help#contact","Help & feedback"],
 ];
 
 export function ExperienceNav() {

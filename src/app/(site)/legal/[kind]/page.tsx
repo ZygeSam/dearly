@@ -25,7 +25,7 @@ export default async function Legal({
 <p>Where available, we keep the latest IP address for a guest session for up to 30 days from its last activity to investigate fraud and abuse. Access is restricted to authorised administrators.</p>
           <h2>Email privacy</h2>
  <p>Optional email image measurement is off by default. If enabled in My letters, a one-pixel image with a random identifier records whether images loaded for each new account email. We count each email once for up to 30 days. Mail software can load or block images automatically. You can turn this off and clear these records without losing email delivery.</p>
- <h2>How this prototype handles your letter</h2>
+ <h2>Feedback and usage</h2><p>Support receives the message and optional email you submit. Keep your reply code private. We count visits and actions using a random browser tab identifier to understand where people have trouble. These events exclude letter text and private links.</p><h2>How this prototype handles your letter</h2>
           <p>
             Your draft is saved in this browser. Previewing, publishing or
             starting a purchase stores the letter on the configured server.

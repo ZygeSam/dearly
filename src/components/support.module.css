@@ -1,0 +1,121 @@
+.panel {
+  border: 1px solid #ceddd7;
+  border-radius: 20px;
+  background: #fffdfa;
+  color: #163e37;
+  padding: clamp(16px, 3vw, 32px);
+  margin-block: 24px;
+  scroll-margin-top: 100px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font: 16px/1.55 system-ui;
+}
+.panel h2,
+.panel h3 {
+  margin: 0;
+  font-family: var(--display);
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+.panel h2 {
+  font-size: clamp(25px, 4vw, 36px);
+}
+.panel p {
+  font-size: 0.95rem;
+  margin: 0.7rem 0 1rem;
+  white-space: pre-wrap;
+  color: #435d55;
+}
+.panel button,
+.panel a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #abc3b9;
+  border-radius: 12px;
+  color: #15483c;
+  background: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+.panel button:hover,
+.panel button[aria-pressed="true"],
+.panel .primary {
+  background: #15483c;
+  color: white;
+}
+.panel button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.panel label {
+  display: grid;
+  gap: 0.45rem;
+  font-weight: 600;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.panel input,
+.panel textarea,
+.panel select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #9eb8ad;
+  background: white;
+  color: #173931;
+  padding: 0.8rem;
+  border-radius: 10px;
+  font: 400 16px/1.4 system-ui;
+}
+.panel textarea {
+  resize: vertical;
+}
+.row,
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-block: 0.8rem;
+}
+.top {
+  justify-content: space-between;
+}
+.code {
+  display: block;
+  padding: 14px;
+  border-radius: 12px;
+  background: #e6f2eb;
+  user-select: all;
+  margin-bottom: 12px;
+}
+.panel article {
+  border-top: 1px solid #d7e2dc;
+  padding-block: 16px;
+}
+.panel [role="alert"] {
+  color: #962623;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 24px;
+}
+.panel progress {
+  width: 100%;
+  height: 14px;
+  accent-color: #19614e;
+}
+.panel time {
+  font-size: 0.85rem;
+  color: #48645c;
+}
+.panel button:focus-visible,
+.panel input:focus-visible,
+.panel textarea:focus-visible {
+  outline: 3px solid #c39537;
+  outline-offset: 3px;
+}
