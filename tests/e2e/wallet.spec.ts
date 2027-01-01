@@ -119,8 +119,8 @@ test("member buys points without a letter draft on mobile", async ({
   await expect(wallet.getByText("20 purchased · 10 promotional")).toBeVisible();
   await wallet.getByText("Recent activity").click();
   await expect(wallet.getByText("Credits added")).toBeVisible();
-  await wallet.getByText("Buy credits").click();
-  await expect(wallet.getByText(/5 basic letters/)).toBeVisible();
+  await wallet.getByText("Buy credits", { exact: true }).click();
+  await expect(wallet.getByText(/5 letters/)).toBeVisible();
   await wallet.getByRole("button", { name: /Choose 50 credits/ }).click();
   await wallet.getByLabel("Checkout email").fill("fixture@example.org");
   expect(
