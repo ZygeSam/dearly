@@ -389,8 +389,8 @@ test("account status error has a working retry and never treats an unavailable s
   await expect(
     page.getByRole("link", { name: "Continue without an account" }),
   ).toHaveCount(0);
-  await expect(page.getByRole("alert")).toBeVisible();
-  await expect(page.getByRole("alert")).not.toContainText(
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("alert")).not.toContainText(
     "synthetic-reference",
   );
   failing = false;
@@ -439,14 +439,22 @@ test("sign-in hides support IDs and an unverified account can request another co
   await page.getByLabel("Email address").fill("writer@example.test");
   await page.getByLabel("Password", { exact: true }).fill("synthetic-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("incorrect");
-  await expect(page.getByRole("alert")).not.toContainText("hidden-id");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "incorrect",
+  );
+  await expect(page.getByRole("main").getByRole("alert")).not.toContainText(
+    "hidden-id",
+  );
   await page
     .getByRole("button", { name: "Send a new verification code" })
     .click();
   await page.getByLabel("Verification code").fill("12345678");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
-  await expect(page.getByRole("alert")).toContainText("expired");
-  await expect(page.getByRole("alert")).not.toContainText("Reference:");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "expired",
+  );
+  await expect(page.getByRole("main").getByRole("alert")).not.toContainText(
+    "Reference:",
+  );
   expect(calls).toEqual(["login", "resend", "verify"]);
 });
