@@ -10,7 +10,10 @@ import { verifySignature } from "@/modules/commerce/infrastructure/signature";
 import { createHmac, randomUUID } from "node:crypto";
 import { verifyMapping as verifyNormalized } from "@/modules/commerce/domain/verification";
 import { type Purchase } from "@/modules/commerce/public";
-import { parseVerification } from "@/modules/commerce/infrastructure/paystack";
+import {
+  unattemptedCheckout,
+  parseVerification,
+} from "@/modules/commerce/infrastructure/paystack";
 const verifyMapping = (purchase: Purchase, data: unknown) =>
   verifyNormalized(purchase, parseVerification(data));
 describe("trust boundaries", () => {
@@ -123,6 +126,47 @@ describe("payment verification", () => {
     status: "success",
     metadata: { orderId: p.id, letterId: p.letter_id },
   };
+  it("matches the original requested price with customer fees and rejects short payments", () => {
+    expect(
+      verifyMapping(p, { ...valid, requested_amount: 10000, amount: 10153 })
+        .amount,
+    ).toBe(10000);
+    expect(() =>
+      verifyMapping(p, { ...valid, requested_amount: 10000, amount: 9999 }),
+    ).toThrow("verification_mismatch");
+    expect(() =>
+      verifyMapping(p, { ...valid, requested_amount: 9999 }),
+    ).toThrow("verification_mismatch");
+  });
+  it("distinguishes unattempted bank checkout from money in transit", () => {
+    const log = {
+      attempts: 0,
+      success: false,
+      history: [{ type: "pending", message: "Checkout" }],
+    };
+    const d = {
+      status: "ongoing",
+      gateway_response: "The transaction was not completed",
+      channel: "bank",
+      paid_at: null,
+      log,
+    };
+    expect(unattemptedCheckout(d)).toBe(true);
+    for (const change of [
+      { log: null },
+      { status: "success" },
+      { status: "pending" },
+      { paid_at: "today" },
+      { log: { ...log, attempts: 1 } },
+      {
+        log: {
+          ...log,
+          history: [{ type: "pending", message: "Waiting for transfer" }],
+        },
+      },
+    ])
+      expect(unattemptedCheckout({ ...d, ...change })).toBe(false);
+  });
   it("checks reference, amount, currency and order mapping", () => {
     expect(verifyMapping(p, valid).status).toBe("success");
     for (const wrong of [

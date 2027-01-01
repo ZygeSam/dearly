@@ -74,6 +74,7 @@ const verification = z.object({
   reference: z.string(),
   status: z.string(),
   amount: z.number().int().nonnegative(),
+  requested_amount: z.number().int().nonnegative().nullish(),
   currency: z.string(),
   metadata: z.object({ orderId: z.string(), letterId: z.string() }),
   domain: z.string().optional(),
@@ -82,15 +83,57 @@ export function parseVerification(data: unknown, mode = "test") {
   const v = verification.parse(data);
   if ((mode === "live" || v.domain !== undefined) && v.domain !== mode)
     throw new DomainError("verification_mismatch");
+  if (v.requested_amount && v.requested_amount > v.amount)
+    throw new DomainError("verification_mismatch");
   return {
     reference: v.reference,
-    amount: v.amount,
+    amount:
+      v.requested_amount && v.requested_amount <= v.amount
+        ? v.requested_amount
+        : v.amount,
     currency: v.currency,
     orderId: v.metadata.orderId,
     letterId: v.metadata.letterId,
     transactionId: String(v.id),
     status: v.status,
   };
+}
+// A hosted bank checkout can remain ongoing even before the first attempt.
+// Only release the local reservation, never invalidate a subsequent settlement.
+export function unattemptedCheckout(data: unknown) {
+  return z
+    .object({
+      status: z.literal("ongoing"),
+      channel: z.literal("bank"),
+      paid_at: z.null(),
+      paidAt: z.null().optional(),
+      settled_at: z.null().optional(),
+      gateway_response: z.literal("The transaction was not completed"),
+      log: z.object({
+        attempts: z.literal(0),
+        success: z.literal(false),
+        history: z
+          .array(
+            z.object({
+              type: z.literal("pending"),
+              message: z
+                .string()
+                .regex(
+                  /^(?!.*(?:transfer|debit|otp|processing|authoriz|confirm)).*$/i,
+                ),
+            }),
+          )
+          .length(1),
+      }),
+    })
+    .safeParse(data).success;
+}
+export async function checkCancellation(reference: string) {
+  const raw = await paystack(
+    "/transaction/verify/" + encodeURIComponent(reference),
+  );
+  const verified = parseVerification(raw, process.env.PAYSTACK_MODE);
+  return { verified, unattempted: unattemptedCheckout(raw) };
 }
 export const paystackProvider: PaymentProvider = {
   enabled: checkoutEnabled,

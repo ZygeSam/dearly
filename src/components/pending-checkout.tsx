@@ -65,7 +65,7 @@ export function CheckoutActions({
         <>
           <p role="alert">
             Cancel this order in Dearly? Only continue if you have not sent
-            money. Close the payment page and do not use its old link.
+            money or approved a bank request. Close the payment page and do not use its old link.
             Cancellation does not reverse a payment.
           </p>
           <button

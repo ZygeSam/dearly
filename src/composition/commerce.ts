@@ -6,7 +6,10 @@ import {
   paymentRouter,
 } from "@/modules/commerce/public";
 import { purchaseRepository } from "@/modules/commerce/infrastructure/repository";
-import { paystackProvider } from "@/modules/commerce/infrastructure/paystack";
+import {
+  paystackProvider,
+  checkCancellation,
+} from "@/modules/commerce/infrastructure/paystack";
 import { catalogue } from "./catalogue";
 import { flutterwaveProvider } from "@/modules/commerce/infrastructure/flutterwave";
 export {
@@ -155,12 +158,19 @@ export async function manageCheckout(
     return { checkoutUrl: url.href };
   }
   if (p.gateway === "Paystack" && p.url) {
-    const v = await paystackProvider.verify(p.reference);
+    const { verified: v, unattempted } = await checkCancellation(p.reference);
+    const order = await purchaseRepository.read(p.reference, owner);
+    if (
+      order.amount_minor !== v.amount ||
+      order.currency !== v.currency ||
+      order.letter_id !== v.letterId
+    )
+      throw new DomainError("verification_mismatch");
     if (v.reference !== p.reference || v.orderId !== id)
       throw new DomainError("verification_mismatch");
     if (v.status === "success")
       return commerce.verifyPurchase(p.reference, owner);
-    if (!["abandoned", "failed"].includes(v.status))
+    if (!unattempted && !["abandoned", "failed"].includes(v.status))
       throw new DomainError("payment_in_progress");
   }
   return pending<{ status: string }>(owner, "cancel", id, p.url ?? "");
