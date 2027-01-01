@@ -3,7 +3,7 @@
 }
 .toggle,
 .close {
-  border-radius: 999px;
+  border-radius: 12px;
   min-width: 90px;
   min-height: 46px;
   background: var(--forest);

@@ -1,4 +1,5 @@
 "use client";
+import { TrialInvitation } from "./trial-invitation";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -286,6 +287,7 @@ export default function Editor({
   const l = draft.letter;
   return (
     <main className={"container editor " + guard}>
+      {exhausted && namespace === "guest" && !order && <TrialInvitation />}
       <div className="flow-top">
         <Link href="/" className="back-link">
           <ArrowLeft size={17} /> Home

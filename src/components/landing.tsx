@@ -35,8 +35,8 @@ export default function Landing() {
             </em>
           </h1>
           <p>
-            Two letters to send for free. Choose a surprise, add your words and
-            give someone a moment worth saving.
+            Send two letters free. Choose an opening, write your message and
+            share one private link.
           </p>
           <div className="hero-buttons">
             <Link className="btn btn-primary" href="/create">
@@ -84,7 +84,7 @@ export default function Landing() {
                       "plan-tag " + (templateInfo[t].premium ? "premium" : "")
                     }
                   >
-                    {templateInfo[t].premium ? "Premium" : "Basic"}
+                    Included
                   </span>
                 </div>
                 <div className="template-card-body">
@@ -176,8 +176,8 @@ export default function Landing() {
             "No public gallery or search listing. Anyone you share the link with, or anyone it is forwarded to, can read it. You can revoke it from your creator session.",
           ],
           [
-            "Can I try a premium reveal?",
-            "Yes. Preview every opening for free. Premium stationery and paid reveals have separate costs.",
+            "Which experiences are free?",
+            "Every experience is included. Send two letters as a guest and register for one more free letter. Only publishing uses a send.",
           ],
           [
             "How do I start a letter?",
@@ -193,7 +193,7 @@ export default function Landing() {
           ],
           [
             "How do credits work?",
-            "A basic letter costs 10 credits once your allowance runs out. Some interactive experiences cost 15 or 20. Check the preview for the total and any extras before publishing.",
+            "A letter costs 10 credits after your allowance runs out. Changing the opening costs nothing. Optional add-ons are priced separately.",
           ],
           [
             "Can several people sign one letter?",

@@ -198,7 +198,7 @@
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--line);
-  border-radius: 30px;
+  border-radius: 12px;
   background: var(--paper);
   color: var(--forest);
 }
@@ -212,15 +212,18 @@
 .next,
 .back {
   transform-origin: left center;
-  animation: turn 0.36s ease-out;
+  display: block;
+  animation: turn 0.65s cubic-bezier(0.2, 0.72, 0.2, 1);
 }
 .back {
   transform-origin: right center;
-  --angle: -35deg;
+  --angle: -65deg;
+  --slide: -18%;
 }
 @keyframes turn {
   from {
-    transform: perspective(900px) rotateY(var(--angle, 35deg));
+    transform: perspective(900px) translateX(var(--slide, 18%))
+      rotateY(var(--angle, 65deg));
     opacity: 0.5;
   }
 }
@@ -432,5 +435,35 @@
   .hint,
   .viewport:after {
     display: none;
+  }
+}
+
+.meter {
+  height: 4px;
+  position: absolute;
+  inset: 0 0 auto;
+  background: #cba55c30;
+  overflow: hidden;
+  z-index: 3;
+  pointer-events: none;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: #bd8d41;
+  transition: width 0.55s ease;
+}
+.panel {
+  position: relative;
+}
+.counter {
+  font: 600 0.92rem system-ui;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--forest);
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter i {
+    transition: none;
   }
 }

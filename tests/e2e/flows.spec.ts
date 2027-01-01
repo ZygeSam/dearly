@@ -7,7 +7,7 @@ async function expectRecipientOnly(page: Page) {
   await expect(page.locator('a[href="/dashboard"]')).toHaveCount(0);
   await expect(page.locator('a[href^="/account"]')).toHaveCount(0);
   await expect(
-    page.getByRole("link", { name: "Create a letter", exact: true }),
+    page.getByRole("link", { name: "Write a letter", exact: true }),
   ).toHaveCount(0);
 }
 test("guest mobile letter lifecycle, ownership, report, plain text and account-gated management", async ({
@@ -37,7 +37,7 @@ test("guest mobile letter lifecycle, ownership, report, plain text and account-g
   await expect(
     page.getByRole("heading", { name: /Some things/ }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Write a letter", exact: true }).click();
+  await page.getByRole("main").getByRole("link", { name: "Write a letter", exact: true }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Your name").fill("Alex");
   await page.getByLabel("Their name").fill("Jordan");
@@ -322,7 +322,7 @@ test("three interactive sample experiences and responsive layouts", async ({
     ).toBeVisible();
   }
 });
-test("premium cannot publish without an entitlement; unauthenticated admin refused", async ({
+test("Frosted Window is included with a guest send and unauthenticated admin is refused", async ({
   page,
   request,
 }) => {
@@ -333,15 +333,9 @@ test("premium cannot publish without an entitlement; unauthenticated admin refus
   await page.getByLabel("Their name").fill("Jordan");
   await page.getByLabel("Your message").fill("A premium preview.");
   await page.getByRole("button", { name: "Preview letter" }).click();
-  await expect(
-    page.getByText("This premium letter needs a plan or 10 credits.", { exact: false }),
-  ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Publish after verified purchase" })
-    .click();
-  await expect(page.locator("p[role=alert]")).toHaveText(
-    /verified premium purchase/,
-  );
+  await page.getByRole("button",{name:"Publish free letter"}).click();
+  await expect(page.getByLabel("Private share link")).toHaveValue(/\/open\//);
+  await expect(page.getByRole("button",{name:"Share",exact:true})).toBeVisible();
   const admin = await request.get("/api/admin");
   expect([401, 403, 503]).toContain(admin.status());
   const hook = await request.post("/api/webhooks/paystack", {

@@ -38,13 +38,13 @@ export const templateInfo = {
     name: "Frosted wishes",
     official: "Frosted Window",
     description: "Wipe away the winter frost to find a message.",
-    premium: true,
+    premium: false,
   },
   "christmas-tree": {
     name: "A tree of thanks",
     official: "Christmas Tree of Appreciation",
     description: "Light up a festive tree, one glow at a time.",
-    premium: true,
+    premium: false,
   },
 } as const;
 export const occasionNames: Record<Letter["occasion"], string> = {

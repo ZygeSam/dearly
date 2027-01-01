@@ -38,7 +38,8 @@
     "202612310036_mail_routing.sql",
     "202612310037_admin_console.sql",
     "202612310038_admin_contact_labels.sql",
-    "202612310039_infrastructure.sql"
+    "202612310039_infrastructure.sql",
+    "202701010040_included_experiences.sql"
   ],
   "columns": [
     {

@@ -38,6 +38,13 @@ for (const member of [false, true]) {
       await expect(plans).toHaveCount(0);
       remaining = 0;
       await page.reload();
+      if (!member) {
+        const popup = page.getByRole("dialog");
+        await expect(
+          popup.getByRole("link", { name: "Register for one free letter" }),
+        ).toHaveAttribute("href", "/account?intent=signup");
+        await popup.getByRole("button", { name: "Keep writing" }).click();
+      }
       await expect(plans.getByRole("radio")).toHaveCount(3);
       await plans.getByRole("radio", { name: /^5 letters/ }).check();
       await expect(plans.getByText(/Total for 5 letters/)).toContainText(

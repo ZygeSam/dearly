@@ -15,7 +15,7 @@ import styles from "./unfold.module.css";
 import { openingAction, RevealStage } from "./reveal-stages";
 import type { PublicLetter } from "@/lib/contracts";
 import { CardGif } from "./card-gif";
-import { downloadLetter, coverStyle } from "./keepsake-file";
+import { downloadLetter, coverStyle, coverImage } from "./keepsake-file";
 import { BookCover, LetterBook } from "./letter-book";
 import { reactionChoices, type Reaction } from "@/modules/recipient/public";
 import { request, track, errorMessage, copyText } from "@/lib/client";
@@ -139,22 +139,38 @@ export function Reveal({
     });
   }
   async function share() {
+    if (
+      !token ||
+      !confirm(
+        "Anyone with this link can read the full letter. Share the cover and private link?",
+      )
+    )
+      return;
+    const url = location.origin + location.pathname;
     try {
-      const url = location.origin + "/";
-      if (navigator.share) {
-        await navigator.share({
-          title: "A little warmth from Dearly",
-          text: "Make someone feel remembered.",
-          url,
-        });
-        track("share_action", { method: "native", source: "recipient" });
+      const file = await coverImage(letter);
+      const data = { files: [file], text: "Open this letter: " + url };
+      if (navigator.canShare?.(data)) {
+        await navigator.share(data);
+        setShared("Check that the private link was included with the cover.");
       } else {
+        const link = document.createElement("a");
+        link.download = file.name;
+        link.href = URL.createObjectURL(file);
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000);
         await copyText(url);
-        setShared("Dearly homepage copied. Your letter stays private.");
-        track("share_action", { method: "copy", source: "recipient" });
+        setShared(
+          "Cover saved and private link copied. Attach the image and paste the link.",
+        );
       }
-    } catch {
-      setShared("Sharing cancelled or unavailable.");
+      track("share_action", { method: "cover", source: "recipient" });
+    } catch (e) {
+      setShared(
+        e instanceof Error && e.name === "AbortError"
+          ? "Sharing cancelled."
+          : "Could not share automatically. Copy the private link instead.",
+      );
     }
   }
   return (
@@ -195,9 +211,27 @@ export function Reveal({
               )}
               <div className="text-actions">
                 <button onClick={replay}>Replay reveal</button>
-                <button onClick={share}>
-                  <Share2 size={16} /> Share Dearly homepage
-                </button>
+                {token && (
+                  <>
+                    <button onClick={share}>
+                      <Share2 size={16} /> Share letter
+                    </button>
+                    <button
+                      onClick={async () => {
+                        try {
+                          await copyText(location.origin + location.pathname);
+                          setShared(
+                            "Private link copied. Anyone with this link can read the letter.",
+                          );
+                        } catch {
+                          setShared("Copy the address from your browser.");
+                        }
+                      }}
+                    >
+                      Copy link
+                    </button>
+                  </>
+                )}
                 <button onClick={() => setReport(true)}>
                   <Flag size={16} /> Report letter
                 </button>

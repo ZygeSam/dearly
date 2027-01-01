@@ -3035,3 +3035,17 @@ select:focus {
 .editor-credits .link-button {display:inline-flex;align-items:center;min-height:44px}
 
 .card-gif{max-width:30rem;margin:1rem auto;padding:1rem;border:1px solid var(--line);border-radius:18px;background:var(--paper);color:var(--forest)}.card-gif summary{padding:12px;cursor:pointer;font-weight:650}.card-gif input{display:block;width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid currentColor}.card-gif .btn{margin:.3rem}
+
+/* Consistent navigation, action and status shapes */
+body :is(.btn,.plan-tag,.badge,.pill,.tag,nav button,nav a,header button,[role=menuitem],button[aria-pressed],button[aria-expanded],[class*="badge"],[class*="Badge"],[class*="pill"],[class*="Pill"],[class*="chip"],[class*="Chip"]):not(svg){border-radius:12px!important}
+.header-actions .write-cta,.hero-buttons .btn-primary{min-height:46px;display:inline-flex;align-items:center;justify-content:center;font-weight:750;background:#104d40;color:#fff;box-shadow:0 4px 0 #092f27,0 10px 19px #16453523;white-space:nowrap}
+.hero-buttons .btn-primary{min-height:56px;font-size:1.12rem;padding-inline:2rem}
+@media(max-width:540px){.hero-buttons .btn-primary{width:100%}.header-actions .write-cta{font-size:14px;padding-inline:14px}}
+.trial-invitation{margin:auto;width:min(92vw,445px);padding:3rem 1.65rem 1.4rem;border:1px solid #c7ab71;border-radius:24px;text-align:center;color:#123f37;background:radial-gradient(ellipse at top,#f6e5bf,transparent 55%),#fffdf8;box-shadow:0 25px 90px #092b2540}
+.trial-invitation::backdrop{background:#062b26a8;backdrop-filter:blur(6px)}
+.trial-invitation h2{font:clamp(30px,5vw,42px)/1.1 var(--display);margin:1rem 0}
+.trial-invitation p{line-height:1.6;margin:0 auto 1.5rem;max-width:34ch}
+.trial-invitation button{min-height:44px;min-width:44px}.trial-close{position:absolute;right:10px;top:10px;background:transparent;border:0;color:inherit;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.trial-invitation[open]{animation:invitation .7s cubic-bezier(.16,.8,.22,1) both}.trial-invitation[open]>svg{animation:invitation .75s .14s both}@keyframes invitation{from{opacity:0;transform:translateY(25px) scale(.91)}to{opacity:1;transform:none}}}
+
+.preview-grid[data-published="yes"]{display:block;max-width:640px;margin-inline:auto}.preview-grid[data-published="yes"] .preview-stage{display:none}.preview-grid[data-published="yes"] .publish-panel{position:static;width:100%}.share-row{display:flex;flex-wrap:wrap;gap:.75rem}.share-row button{flex:1;min-height:48px}

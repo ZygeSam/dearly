@@ -60,7 +60,7 @@ export function ExperienceSelect({
   const choices = items.filter(
     (i) =>
       (filter === "All" ||
-        filter === i.creditCost + " credits" ||
+        filter.toLowerCase() === i.direction ||
         (filter === "Christmas" && i.key.startsWith("christmas-"))) &&
       match(
         [i.name, i.key, i.direction, tierName(i.tier), i.tagline].join(" "),
@@ -71,8 +71,7 @@ export function ExperienceSelect({
     <section className={s.picker}>
       <h2>Choose one experience</h2>
       <p>
-        Built-in openings come with their letter. Catalogue experiences unlock
-        separately, once per letter. Preview before spending credits.
+        Choose the opening your reader will see. Every experience is included.
       </p>
       <label className="field-label">
         Find an experience ({items.length + templates.length})
@@ -86,11 +85,12 @@ export function ExperienceSelect({
       <div className={s.filters}>
         {[
           "All",
-          "Included",
           "Christmas",
-          "10 credits",
-          "15 credits",
-          "20 credits",
+          "Romantic",
+          "Magical",
+          "Royal",
+          "Playful",
+          "Cinematic",
         ].map((f) => (
           <button
             type="button"
@@ -107,11 +107,6 @@ export function ExperienceSelect({
         {value
           ? (current?.name ?? "Loading experience")
           : templateInfo[template].official}
-        {current
-          ? " / " + current.creditCost + " credits"
-          : !value && templateInfo[template].premium
-            ? " / Premium letter"
-            : ""}
       </p>
       <div
         className={s.grid}
@@ -129,10 +124,7 @@ export function ExperienceSelect({
               <TemplateArt template={t} lit={3} />
             </div>
             <strong>{templateInfo[t].official}</strong>
-            <small>
-              {templateInfo[t].premium ? "Premium letter" : "Basic letter"} /
-              Included
-            </small>
+            <small>Included / Included</small>
           </button>
         ))}
         {choices.map((i) => (
@@ -144,9 +136,7 @@ export function ExperienceSelect({
           >
             <RevealArt revealKey={i.key} />
             <strong>{i.name}</strong>
-            <small>
-              {tierName(i.tier)} / {i.creditCost} credits
-            </small>
+            <small>Included</small>
           </button>
         ))}
       </div>

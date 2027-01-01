@@ -170,8 +170,7 @@ export function RevealsMarketplace() {
           How should it <em>begin?</em>
         </h1>
         <p>
-          Choose an opening. Preview for free. Catalogue prices are per letter
-          and separate from publishing.
+          Every opening is included with your letter. Preview one, then write your message.
         </p>
         <button
           type="button"
@@ -220,7 +219,7 @@ export function RevealsMarketplace() {
             checked={free}
             onChange={(e) => toggle(e.target.checked)}
           />{" "}
-          Basic only
+          Classic style only
         </label>
         <small role="status">
           {total} {total === 1 ? "experience" : "experiences"}
@@ -238,7 +237,7 @@ export function RevealsMarketplace() {
               <TemplateArt template={t} lit={3} />
             </div>
             <span className={s.meta}>
-              {templateInfo[t].premium ? "Premium letter" : "Basic letter"}
+              Included with your letter
               <b>Included</b>
             </span>
             <strong>{templateInfo[t].official}</strong>
@@ -276,7 +275,7 @@ export function RevealsMarketplace() {
                   : i.creditCost
                     ? i.creditCost +
                       (i.creditCost === 1 ? " credit" : " credits")
-                    : "Basic"}
+                    : "Included"}
               </b>
             </span>
             <strong>{i.name}</strong>
@@ -382,7 +381,7 @@ export function RevealsMarketplace() {
                       ? active.creditCost +
                         (active.creditCost === 1 ? " credit" : " credits") +
                         " to unlock. Members only."
-                      : "Basic experience"}
+                      : "Included with your letter"}
                   </small>
                 </>
               ) : live ? (

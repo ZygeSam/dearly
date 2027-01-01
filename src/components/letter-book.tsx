@@ -187,7 +187,7 @@ export function BookCover({
 export function LetterBook({ letter }: { letter: PublicLetter }) {
   const [pages, split] = useState<string[]>([letter.message]);
   const [page, setPage] = useState(0);
-  const [paged, mode] = useState(false);
+  const [paged, mode] = useState(true);
   const [back, reverse] = useState(false);
   const text = useRef<HTMLParagraphElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -317,6 +317,11 @@ export function LetterBook({ letter }: { letter: PublicLetter }) {
         </div>
       )}
       <div className={s.panel} role="region" aria-label="Letter text">
+        {flipping && (
+          <div className={s.meter} aria-hidden="true">
+            <i style={{ width: ((index + 1) / pages.length) * 100 + "%" }} />
+          </div>
+        )}
         <ReadingView
           letter={letter}
           body={
@@ -381,7 +386,7 @@ export function LetterBook({ letter }: { letter: PublicLetter }) {
               >
                 Previous
               </button>
-              <span role="status" aria-atomic="true">
+              <span className={s.counter} role="status" aria-atomic="true">
                 Page {index + 1} of {pages.length}
               </span>
               <button

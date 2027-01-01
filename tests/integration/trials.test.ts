@@ -177,7 +177,7 @@ describe("account-only archive and free publication allowance", () => {
     ).toBe("not_found");
     expect(await usage(owner, 1)).toEqual({ limit: 1, used: 1, remaining: 0 });
   });
-  it("does not consume free trials when premium entitlement is absent", async () => {
+  it("shares one capped allowance across all templates", async () => {
     const g = hash();
     const id = String(
       (
@@ -187,8 +187,20 @@ describe("account-only archive and free publication allowance", () => {
         })
       ).id,
     );
-    expect((await publish(g, id, 0)).error).toBe("premium_required");
-    expect(await usage(g)).toEqual({ limit: 3, used: 0, remaining: 3 });
+    expect((await publish(g, id, 0)).error).toBe("trial_limit_reached");
+    expect((await publish(g, id, 2)).expiresAt).toBeTruthy();
+    const tree = String(
+      (
+        await letter("create", g, null, {
+          ...sampleLetter,
+          template: "christmas-tree",
+        })
+      ).id,
+    );
+    expect((await publish(g, tree, 2)).expiresAt).toBeTruthy();
+    const seal = String((await letter("create", g, null, sampleLetter)).id);
+    expect((await publish(g, seal, 2)).error).toBe("trial_limit_reached");
+    expect(await usage(g, 2)).toEqual({ limit: 2, used: 2, remaining: 0 });
   });
   it("preserves old user data and restricts RPC privileges", async () => {
     const g = hash(),

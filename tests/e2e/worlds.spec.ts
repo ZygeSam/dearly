@@ -48,7 +48,7 @@ for (const [index, [name, ...steps]] of paths.entries()) {
     await page.getByLabel("Your message").fill(message);
     await page.getByLabel("Sign-off").fill("With love");
     await click("Preview letter");
-    await click("Apply included experience");
+
     await click("Publish free letter");
     const field = page.getByLabel("Private share link");
     await expect(field).toHaveValue(/\/open\//);
@@ -75,11 +75,13 @@ for (const [index, [name, ...steps]] of paths.entries()) {
     await click("Read full letter");
     const paper = page.getByRole("region", { name: "Letter text" });
     await expect(paper).toBeVisible();
-    expect(await paper.locator(".letter-message").textContent()).toBe(message);
     if (index) {
+      await click("Scroll");
+      expect(await paper.locator(".letter-message").textContent()).toBe(message);
       await paper.evaluate((e) => (e.scrollTop = e.scrollHeight));
       await expect(paper.locator(".letter-signoff")).toBeInViewport();
       await click("Pages");
+      await expect(page.getByText(/Page 1 of [0-9]+/)).toBeVisible();
       let assembled = "";
       for (let i = 0; i < 12; i++) {
         assembled += await paper.locator(".letter-message").textContent();

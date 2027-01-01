@@ -239,7 +239,7 @@ test("email link requires explicit confirmation then shows guest recovery", asyn
     page.getByRole("heading", { name: "Existing letter" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("banner").getByRole("link", { name: "Create a letter" }),
+    page.getByRole("banner").getByRole("link", { name: "Write a letter" }),
   ).toHaveAttribute("href", "/create");
   await page.getByRole("button", { name: "Move guest letters" }).click();
   await page.getByRole("button", { name: "Cancel" }).click();

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-test("mobile gallery offers the included fallback to a guest choosing a paid experience", async ({
+test("guest publishes a catalogue experience without a second unlock", async ({
   page,
 }) => {
   test.setTimeout(150000);
@@ -23,7 +23,7 @@ test("mobile gallery offers the included fallback to a guest choosing a paid exp
   await page.keyboard.press("Escape");
   await expect(modal).toBeHidden();
   await page.getByRole("searchbox").fill("seal");
-  await page.getByLabel("Basic only").check();
+  await page.getByLabel("Classic style only").check();
   await page.getByRole("button", { name: "Preview Break the Seal" }).click();
   await modal.getByRole("button", { name: "Use in a letter" }).click();
   await expect(
@@ -34,10 +34,7 @@ test("mobile gallery offers the included fallback to a guest choosing a paid exp
   await page.getByLabel("Their name").fill("Sam");
   await page.getByLabel("Your message").fill("A letter to test the opening.");
   await page.getByRole("button", { name: "Preview letter" }).click();
-  await expect(
-    page.getByText(/Paid reveals require a member account/),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Use the original opening" }).click();
+  await expect(page.getByText(/Paid reveals require/)).toHaveCount(0);
   await page.getByRole("button", { name: "Publish free letter" }).click();
   const link = page.getByRole("textbox", { name: "Private share link" });
   await expect(link).toHaveValue(/\/open\//);

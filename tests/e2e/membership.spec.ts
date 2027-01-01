@@ -35,7 +35,7 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   await page.getByRole("button", { name: "Publish free letter" }).click();
   const field = page.getByLabel("Private share link");
   await expect(field).toHaveValue(/\/open\//);
-  await expect(page.getByText("WhatsApp cover + link")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Share",exact:true})).toBeVisible();
   await page.goto(await field.inputValue());
   await expect(
     page.getByText("Something for you", { exact: true }).first(),
@@ -63,6 +63,7 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
       await copy.close();
     }
   }
+  await expect(page.getByRole("button",{name:"Share letter",exact:true})).toBeVisible();
   await page.getByText("Make a shareable GIF").click();
   await page
     .getByLabel("Caption", { exact: true })

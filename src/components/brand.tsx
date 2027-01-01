@@ -30,8 +30,8 @@ export function Header({ simple = false }: { simple?: boolean }) {
         {!simple && <ExperienceNav />}
         <div className="header-actions">
           {!simple && <AccountEntry />}
-          <Link className="btn btn-small btn-primary" href="/create">
-            {simple ? "Write a letter" : "Create a letter"}{" "}
+          <Link className="btn btn-small btn-primary write-cta" href="/create">
+            Write a letter{" "}
           </Link>
         </div>
       </div>

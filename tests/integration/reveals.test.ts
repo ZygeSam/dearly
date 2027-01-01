@@ -68,20 +68,13 @@ describe("63-Reveal Marketplace & Personalization (025)", () => {
         isFlagship: boolean;
       }>;
     }>("catalogue");
-    for (const [cost, count] of [
-      [10, 45],
-      [15, 15],
-      [20, 3],
-    ])
-      expect(cat.items.filter((i) => i.creditCost === cost)).toHaveLength(
-        count,
-      );
+    expect(cat.items.every((i) => i.creditCost === 0)).toBe(true);
     expect(cat.items.length).toBe(63);
     expect(cat.items.filter((i) => i.isFlagship).length).toBe(5);
     expect(new Set(cat.items.map((i) => i.direction)).size).toBe(5);
   });
 
-  it("charges the listed price once per letter and experience", async () => {
+  it("includes every experience without debiting the wallet", async () => {
     const seal = await revRpc<{ ok: boolean; creditCost: number }>(
       "set_letter_reveal",
       {
@@ -92,9 +85,9 @@ describe("63-Reveal Marketplace & Personalization (025)", () => {
       },
     );
     expect(seal.ok).toBe(true);
-    expect(seal.creditCost).toBe(15);
+    expect(seal.creditCost).toBe(0);
 
-    // Unlock Royal Dispatch (10 credits).
+    // Unlock Royal Dispatch.
     const sigRes = await revRpc<{ ok: boolean; creditCost: number }>(
       "set_letter_reveal",
       {
@@ -105,13 +98,13 @@ describe("63-Reveal Marketplace & Personalization (025)", () => {
       },
     );
     expect(sigRes.ok).toBe(true);
-    expect(sigRes.creditCost).toBe(10);
+    expect(sigRes.creditCost).toBe(0);
 
-    // Wallet should now have 50 - 15 - 10 = 25 credits.
+    // Wallet should now have 50 credits.
     const wallet1 = await rpcLocal<{ points: number }>(db, "app_wallet_v10", {
       p_owner: owner,
     });
-    expect(Number(wallet1.points)).toBe(25);
+    expect(Number(wallet1.points)).toBe(50);
 
     // Re-applying Royal Dispatch on the same letter does NOT charge again.
     await revRpc("set_letter_reveal", {
@@ -123,7 +116,7 @@ describe("63-Reveal Marketplace & Personalization (025)", () => {
     const wallet2 = await rpcLocal<{ points: number }>(db, "app_wallet_v10", {
       p_owner: owner,
     });
-    expect(Number(wallet2.points)).toBe(25);
+    expect(Number(wallet2.points)).toBe(50);
   });
 
   it("exposes admin reveal summary and blocks anon/authenticated access", async () => {
@@ -135,7 +128,7 @@ describe("63-Reveal Marketplace & Personalization (025)", () => {
       { admin: adminId },
     );
     expect(sum.totalReveals).toBe(63);
-    expect(sum.unlockedLetters).toBe(2);
+    expect(sum.unlockedLetters).toBe(0);
 
     await expect(
       db.exec("set role anon; select public.app_reveals_v25('catalogue','{}')"),

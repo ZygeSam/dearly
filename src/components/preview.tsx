@@ -1,4 +1,5 @@
 "use client";
+import { TrialInvitation } from "./trial-invitation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTrialAllowance } from "./use-trial-allowance";
@@ -229,7 +230,11 @@ export default function Preview({ scope }: { scope?: string }) {
     choice?.item?.tier === "signature" && hasPlanLetter
       ? 0
       : (choice?.item?.creditCost ?? 0);
-  const needsChoice = !!choice && !confirmed && !draft.published;
+  const needsChoice =
+    !!choice &&
+    (!choice.item || unlockCost > 0) &&
+    !confirmed &&
+    !draft.published;
   const previewLocked =
     checking || needsChoice || (!draft.published && !canSend && !premiumAccess);
   const revealBlurred = !draft.published && blurPreview && !premiumAccess;
@@ -262,14 +267,17 @@ export default function Preview({ scope }: { scope?: string }) {
       setDraft(updated);
       if (
         !draft.published &&
-        (title.trim() || accent !== "#783346" || paper !== "ivory")
+        (choice?.item ||
+          title.trim() ||
+          accent !== "#783346" ||
+          paper !== "ivory")
       ) {
         await request(
           "/api/reveals",
           "POST",
           {
             letterId: updated.id,
-            revealKey: "cover-only",
+            revealKey: choice?.item?.key ?? "cover-only",
             revealConfig: cover,
           },
           namespace,
@@ -360,7 +368,7 @@ export default function Preview({ scope }: { scope?: string }) {
       setBusy(false);
     }
   }
-  async function whatsapp() {
+  async function share() {
     if (!draft || !url) return;
     try {
       const file = await coverImage({
@@ -374,7 +382,9 @@ export default function Preview({ scope }: { scope?: string }) {
       };
       if (navigator.canShare?.(data)) {
         await navigator.share(data);
-        setNotice("Check that WhatsApp included the link in your caption.");
+        setNotice(
+          "Check that your app included the private link with the cover.",
+        );
         return;
       }
       const a = document.createElement("a");
@@ -382,31 +392,12 @@ export default function Preview({ scope }: { scope?: string }) {
       a.href = URL.createObjectURL(file);
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-      setNotice(
-        "Cover saved. Attach Dearly.png in WhatsApp and paste the private link.",
-      );
+      setNotice("Cover saved. Attach Dearly.png and paste the copied link.");
       await copyText(url);
     } catch {
       setNotice(
         "Share cancelled or unavailable. Use Copy link to share manually.",
       );
-    }
-  }
-  async function share() {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: "A little something from Dearly",
-          text: "I wrote you a letter.",
-          url,
-        });
-        setNotice("Share sheet opened.");
-        track("share_action", { method: "native", source: "creator" });
-      } else {
-        await copy();
-      }
-    } catch {
-      setNotice("Sharing cancelled or unavailable.");
     }
   }
   async function copy() {
@@ -444,6 +435,9 @@ export default function Preview({ scope }: { scope?: string }) {
   }
   return (
     <main className={"container preview-page " + guard}>
+      {exhausted && namespace === "guest" && !draft.published && (
+        <TrialInvitation />
+      )}
       <div className="flow-top">
         {draft.published ? (
           <a className="back-link" href="/create?new=1">
@@ -459,7 +453,7 @@ export default function Preview({ scope }: { scope?: string }) {
         </span>
       </div>
       <Stepper step={3} />
-      <div className="preview-grid">
+      <div className="preview-grid" data-published={draft.published?"yes":"no"}>
         <section className="preview-stage">
           <div className="preview-top">
             <span>RECIPIENT PREVIEW</span>
@@ -490,7 +484,7 @@ export default function Preview({ scope }: { scope?: string }) {
           </PreviewLock>
         </section>
         <aside className="publish-panel">
-          <span className="eyebrow">ONE LAST LITTLE STEP</span>
+          <span className="eyebrow">{draft.published?"PRIVATE LINK CREATED":"PREVIEW & SHARE"}</span>
           <h1>
             {draft.published ? (
               <>
@@ -504,8 +498,8 @@ export default function Preview({ scope }: { scope?: string }) {
           </h1>
           <p>
             {draft.published
-              ? "Your letter is ready. Send it to someone special."
-              : "Try your reveal, then create the private link when you’re ready."}
+              ? "Your letter has not been sent yet. Share the cover and link, or copy the link into a message."
+              : "Preview the opening if you like. Publishing creates a private link for you to share."}
           </p>
           {!draft.published && (
             <details>
@@ -546,7 +540,7 @@ export default function Preview({ scope }: { scope?: string }) {
               <LetterAddons letterId={draft.id} namespace={namespace} />
             )}
           {checking && <p role="status">Checking your opening...</p>}
-          {choice && (
+          {choice && needsChoice && (
             <section className="rounded-xl border border-stone-300 bg-white/60 p-4 my-4 space-y-3">
               <strong>{choice.item?.name ?? "Reveal unavailable"}</strong>
               {confirmed ? (
@@ -649,8 +643,7 @@ export default function Preview({ scope }: { scope?: string }) {
                 )}
                 {url ? (
                   <p className="muted">
-                    Save this link now. It cannot be retrieved after leaving
-                    this screen.
+                    Keep a copy before leaving. Only people with this link can read the letter.
                   </p>
                 ) : (
                   <p className="muted">
@@ -672,23 +665,16 @@ export default function Preview({ scope }: { scope?: string }) {
                   <button
                     disabled={!url}
                     onClick={copy}
-                    className="btn btn-primary"
+                    className="btn btn-secondary"
                   >
                     <Copy size={17} /> Copy link
                   </button>
                   <button
                     disabled={!url}
                     onClick={share}
-                    className="btn btn-secondary"
+                    className="btn btn-primary"
                   >
                     <Share2 size={17} /> Share
-                  </button>
-                  <button
-                    className="btn btn-secondary"
-                    disabled={!url}
-                    onClick={whatsapp}
-                  >
-                    WhatsApp cover + link
                   </button>
                 </div>
                 <p role="status">{notice}</p>
@@ -725,7 +711,7 @@ export default function Preview({ scope }: { scope?: string }) {
                   </Link>
                 </>
               )}
-              {exhausted && (
+              {exhausted && namespace !== "guest" && (
                 <TrialPlans
                   paystack={sampleCheckout}
                   namespace={namespace}
@@ -735,14 +721,7 @@ export default function Preview({ scope }: { scope?: string }) {
                   published
                 />
               )}
-              {namespace === "guest" && (
-                <Link
-                  className="btn btn-secondary"
-                  href="/account?intent=signin"
-                >
-                  Make their day again / Register for one extra letter
-                </Link>
-              )}
+
               <a href="/create?new=1" className="link-button">
                 Write another letter
               </a>
