@@ -1,3 +1,4 @@
+import { MembersOnly } from "@/components/account-entry";
 import { groupEnterpriseEnabled } from "@/composition/group-enterprise";
 import { GroupsPanel } from "@/components/groups";
 
@@ -7,5 +8,9 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <GroupsPanel enabled={groupEnterpriseEnabled()} />;
+  return (
+    <MembersOnly action="manage group letters">
+      <GroupsPanel enabled={groupEnterpriseEnabled()} />
+    </MembersOnly>
+  );
 }

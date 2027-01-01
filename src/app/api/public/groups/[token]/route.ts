@@ -1,9 +1,11 @@
+import { requireAccount } from "@/composition/identity";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { handle, reply } from "@/lib/http";
-import { guest, json, originGuard, rate, setGuest } from "@/lib/security";
+import { json, originGuard, rate } from "@/lib/security";
 import {
-  groupEnterprise,groupNoteKey,
+  groupEnterprise,
+  groupNoteKey,
   groupEnterpriseEnabled,
   hashOpaqueToken,
 } from "@/composition/group-enterprise";
@@ -25,6 +27,7 @@ export const GET = (
     const token = tokenSchema.parse((await ctx.params).token);
     const hash = hashOpaqueToken(token);
     if (req.nextUrl.searchParams.get("mode") === "invite") {
+      await requireAccount(req);
       return reply({ invite: await groupEnterprise.groupInviteInfo(hash) });
     }
     return reply({ group: await groupEnterprise.groupPublicRead(hash) });
@@ -38,15 +41,16 @@ export const POST = (
     originGuard(req);
     if (!groupEnterpriseEnabled()) throw new DomainError("not_found");
     const token = tokenSchema.parse((await ctx.params).token);
-    const actor = await guest(req, true);
-    await rate(req, "group-contribute", 20, actor.owner);
+    const member = await requireAccount(req);
+    const owner = "user:" + member.userId;
+    await rate(req, "group-contribute", 20, owner);
     const body = contributeSchema.parse(await json(req));
     const res = await groupEnterprise.groupContribute({
       inviteHash: hashOpaqueToken(token),
-      // Scope duplicate detection to one signed note. Rate limits stay per visitor.
-      actorHash: groupNoteKey(actor.owner,body.displayName,body.message),
+      // Scope duplicate detection to one signed note. Rate limits stay per member.
+      actorHash: groupNoteKey(owner, body.displayName, body.message),
       displayName: body.displayName,
       message: body.message,
     });
-    return setGuest(reply(res, 201), actor.cookie);
+    return reply(res, 201);
   });

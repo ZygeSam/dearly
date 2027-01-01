@@ -206,7 +206,7 @@ export default function Landing() {
           ],
           [
             "Can several people sign one letter?",
-            "A group organiser shares a contribution link, reviews the notes and publishes the approved messages together. Use the recipient link to deliver the finished letter.",
+            "Organisers and contributors sign in with a free Dearly account. The organiser shares an invite, reviews the notes and publishes approved messages together. The recipient can read the finished letter without signing in.",
           ],
           [
             "Can I skip the animation?",

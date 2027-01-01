@@ -1,3 +1,4 @@
+import { Membership } from "@/components/account-entry";
 import { SampleBanner } from "@/components/sample-banner";
 import { Header, Footer } from "@/components/brand";
 import { PwaControls } from "@/components/pwa";
@@ -8,7 +9,7 @@ export default function SiteLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <Membership>
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
@@ -17,6 +18,6 @@ export default function SiteLayout({
       <SampleBanner />
       <Footer />
       <PwaControls />
-    </>
+    </Membership>
   );
 }

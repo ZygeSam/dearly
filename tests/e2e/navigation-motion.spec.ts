@@ -3,7 +3,7 @@ for (const width of [375, 1080, 1440]) {
   test("menu keyboard and link navigation at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 780 });
     await page.route("**/api/**", (route) =>
-      route.fulfill({ json: { items: [], signedIn: false } }),
+      route.fulfill({ json: { items: [], signedIn: true } }),
     );
     await page.goto("/");
     const menu = page.getByRole("button", { name: "Menu", exact: true });

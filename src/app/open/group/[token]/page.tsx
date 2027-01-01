@@ -1,3 +1,4 @@
+import { Membership, MembersOnly } from "@/components/account-entry";
 import { GroupOpenClient } from "@/components/group-open";
 
 export const metadata = {
@@ -14,5 +15,18 @@ export default async function Page({
 }) {
   const { token } = await params;
   const query = await searchParams;
-  return <GroupOpenClient key={token+String(query.mode)} token={token} invite={query.mode === "invite"} />;
+  const letter = (
+    <GroupOpenClient
+      key={token + String(query.mode)}
+      token={token}
+      invite={query.mode === "invite"}
+    />
+  );
+  return query.mode === "invite" ? (
+    <Membership>
+      <MembersOnly action="add your message">{letter}</MembersOnly>
+    </Membership>
+  ) : (
+    letter
+  );
 }

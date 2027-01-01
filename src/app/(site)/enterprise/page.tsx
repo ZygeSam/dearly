@@ -1,3 +1,4 @@
+import { MembersOnly } from "@/components/account-entry";
 import { groupEnterpriseEnabled } from "@/composition/group-enterprise";
 import { EnterprisePanel } from "@/components/enterprise";
 
@@ -7,5 +8,9 @@ export const metadata = {
 };
 
 export default function Page() {
-  return <EnterprisePanel enabled={groupEnterpriseEnabled()} />;
+  return (
+    <MembersOnly action="manage enterprise campaigns">
+      <EnterprisePanel enabled={groupEnterpriseEnabled()} />
+    </MembersOnly>
+  );
 }

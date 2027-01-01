@@ -27,6 +27,7 @@ test("mobile contribution retains a failed draft and offers a separate letter", 
     await ready;
     await route.fulfill({ json: { invite } });
   });
+  await signedIn(page);
   await page.goto(url + "?mode=invite", { waitUntil: "domcontentloaded" });
   try {
     await expect(
@@ -99,6 +100,7 @@ test("conversion ad sits above the persistent banner only on active invites", as
   await page.route("**/api/public/groups/**", (route) =>
     route.fulfill({ json: { invite } }),
   );
+  await signedIn(page);
   await page.goto(url + "?mode=invite");
   const promo = page.getByLabel("Dearly advertisement");
   await expect(promo).toBeVisible();
@@ -193,6 +195,7 @@ test("organiser controls follow group status across reloads", async ({
   });
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
+  await signedIn(page);
   await page.goto("/groups");
   await click("Manage");
   await click("Copy invite link");
@@ -223,4 +226,44 @@ test("the banner alone can be framed by Dearly", async ({ request }) => {
   expect(page.headers()["content-security-policy"]).toContain(
     "frame-ancestors 'none'",
   );
+});
+
+async function signedIn(page: import("@playwright/test").Page) {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({
+      json: { signedIn: true, enabled: true, namespace: "account:member" },
+    }),
+  );
+}
+test("guests cannot manage groups or enterprise or submit notes", async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  for (const path of ["/groups", "/enterprise", url + "?mode=invite"]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { name: /Sign in to/ }),
+    ).toBeVisible();
+    await expect(
+      page.locator(
+        'main form,main textarea,nav a[href="/groups"],nav a[href="/enterprise"]',
+      ),
+    ).toHaveCount(0);
+  }
+  for (const path of [
+    "/api/groups",
+    "/api/enterprise",
+    "/api/public/groups/demoletterpreview1234?mode=invite",
+  ]) {
+    expect((await request.get(path)).status()).toBe(401);
+    expect(
+      (
+        await request.post(path.split("?")[0], {
+          headers: { Origin: baseURL! },
+          data: { displayName: "Guest", message: "Test note" },
+        })
+      ).status(),
+    ).toBe(401);
+  }
 });

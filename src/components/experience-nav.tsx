@@ -3,7 +3,8 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import s from "./navigation.module.css";
 
-const links = [
+import { useMember } from "./account-entry";
+const entries = [
   ["/#experiences", "Experiences"],
   ["/dashboard", "My letters"],
   ["/pricing", "Plans & credits"],
@@ -11,10 +12,14 @@ const links = [
   ["/enterprise", "Enterprise"],
   ["/achievements", "Achievements"],
   ["/#how", "How it works"],
-  ["/help#contact","Help & feedback"],
+  ["/help#contact", "Help & feedback"],
 ];
 
 export function ExperienceNav() {
+  const member = useMember();
+  const links = entries.filter(
+    ([href]) => member || !["/groups", "/enterprise"].includes(href),
+  );
   const ref = useRef<HTMLDialogElement>(null);
   const extra = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
