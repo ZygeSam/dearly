@@ -52,6 +52,8 @@ import { Reveal } from "./reveal";
 import { Stepper } from "./editor";
 export default function Preview({ scope }: { scope?: string }) {
   const [sampleCheckout, setSampleCheckout] = useState(false);
+  const [invite, inviteWith] = useState("");
+  const [include, includeId] = useState(false);
   const [namespace, setNamespace] = useState<DraftNamespace>("guest");
   const guard = useCreatorGuard();
   const [title, rename] = useState(""),
@@ -63,7 +65,11 @@ export default function Preview({ scope }: { scope?: string }) {
     paperStyle: paper,
   };
   const [draft, setDraft] = useState<Draft | null>(null),
-    [url, setUrl] = useState(""),
+    [privateUrl, setUrl] = useState(""),
+    url =
+      include && invite && privateUrl
+        ? privateUrl + (privateUrl.includes("?") ? "&" : "?") + "ref=" + invite
+        : privateUrl,
     [unavailable, setUnavailable] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -177,6 +183,29 @@ export default function Preview({ scope }: { scope?: string }) {
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, [draft, namespace, refreshTrials]);
+  useEffect(() => {
+    if (!privateUrl || namespace === "guest") return;
+    let live = true;
+    void request<{ code?: string; status: string; subscriptionState: string }>(
+      "/api/referrals",
+      "GET",
+      undefined,
+      namespace,
+    )
+      .then((r) => {
+        if (
+          live &&
+          r.code &&
+          r.status === "active" &&
+          ["active", "grace"].includes(r.subscriptionState)
+        )
+          inviteWith(r.code);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [privateUrl, namespace]);
   if (unavailable)
     return (
       <main className="container narrow state-box">
@@ -368,6 +397,7 @@ export default function Preview({ scope }: { scope?: string }) {
       setBusy(false);
     }
   }
+
   async function share() {
     if (!draft || !url) return;
     try {
@@ -644,6 +674,16 @@ export default function Preview({ scope }: { scope?: string }) {
           {draft.published ? (
             <>
               <div className="share-panel">
+                {invite && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={include}
+                      onChange={(e) => includeId(e.target.checked)}
+                    />{" "}
+                    Include my referral ID ({invite}) in this link
+                  </label>
+                )}
                 {url && !expiresAt && <p>No automatic expiry.</p>}
                 {expiresAt && (
                   <p>

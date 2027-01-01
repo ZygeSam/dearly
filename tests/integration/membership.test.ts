@@ -144,13 +144,13 @@ it("preserves legacy credits, spends exactly ten across packs, enforces consent 
       priceVersionId: price,
       idempotencyKey: randomUUID(),
     })) as { id: string };
-    expect(order).toMatchObject({ amount_minor: 6000000 });
+    expect(order).toMatchObject({ amount_minor: 6720000 });
     expect(await access()).toMatchObject({ plan: "" });
     const proof = {
       reference,
       orderId: order.id,
       letterId: "wallet",
-      amount: 6000000,
+      amount: 6720000,
       currency: "NGN",
       transactionId: "12345678",
       status: "success",

@@ -22,7 +22,7 @@ const rpcArgs: Record<string, string[]> = {
     "p_paid_only",
     "p_allow_debit",
   ],
-  app_login_guard_v33:["p_action","p_payload"],
+  app_login_guard_v33: ["p_action", "p_payload"],
   app_management_v27: ["p_admin", "p_payload"],
   app_media_v26: ["p_action", "p_payload"],
   app_reveals_v25: ["p_action", "p_payload"],
@@ -67,10 +67,10 @@ const rpcArgs: Record<string, string[]> = {
   app_payment_v10: ["p_action", "p_owner", "p_payload"],
   app_payment_v9: ["p_action", "p_owner", "p_payload"],
   app_contact_labels_v38: ["p_admin", "p_payload"],
-  app_support_v41: ["p_admin","p_action","p_data"],
+  app_support_v41: ["p_admin", "p_action", "p_data"],
   app_infrastructure_v39: ["p_admin"],
   app_console_v37: ["p_admin", "p_payload"],
-  app_mail_routing_v36: ["p_action","p_payload"],
+  app_mail_routing_v36: ["p_action", "p_payload"],
   app_mail_v8: ["p_action", "p_payload"],
   app_letter_v5: ["p_action", "p_owner", "p_id", "p_payload"],
   app_trial_usage_v7: ["p_owner", "p_limit", "p_trial_owner"],
@@ -151,7 +151,7 @@ export async function createLocalDb(directory?: string) {
     "create schema if not exists auth; create table if not exists auth.users(id uuid primary key); create table if not exists public.dearly_migrations(version text primary key)",
   );
   await db.exec(
-    "alter table auth.users add column if not exists email text, add column if not exists email_confirmed_at timestamptz, add column if not exists banned_until timestamptz, add column if not exists deleted_at timestamptz, add column if not exists encrypted_password text",
+    "alter table auth.users add column if not exists email text, add column if not exists email_confirmed_at timestamptz, add column if not exists banned_until timestamptz, add column if not exists deleted_at timestamptz, add column if not exists encrypted_password text, add column if not exists created_at timestamptz default now()",
   );
   await db.exec(
     "do $$ begin if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if; if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if; if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role bypassrls; end if; end $$",

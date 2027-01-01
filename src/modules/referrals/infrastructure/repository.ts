@@ -21,15 +21,26 @@ export const referralRepository = {
         p_action: "enroll",
         p_payload: {
           userId,
+          accepted: true,
           code,
           ...(recruiterCode ? { recruiterCode } : {}),
         },
       },
     ).then(requireResult),
-  attribute: (referredUserId: string, code: string, channel: "link" | "code") =>
+  registered: (userId: string, registrationStart: number) =>
+    rpc<{ fresh: boolean }>("app_referrals_v19", {
+      p_action: "registered",
+      p_payload: { userId, registrationStart },
+    }).then(requireResult),
+  attribute: (
+    registrationStart: number,
+    referredUserId: string,
+    code: string,
+    channel: "link" | "code",
+  ) =>
     rpc<{ attributed: boolean; code: string }>("app_referrals_v19", {
       p_action: "attribute",
-      p_payload: { referredUserId, code, channel },
+      p_payload: { registrationStart, referredUserId, code, channel },
     }).then(requireResult),
   summary: (userId: string) =>
     rpc<ReferralSummary>("app_referrals_v19", {

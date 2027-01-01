@@ -1,3 +1,4 @@
+import { paidMember } from "./ambassador-fixture";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomBytes, randomUUID } from "node:crypto";
 import { createLocalDb, rpcLocal } from "@/shared/infrastructure/database";
@@ -15,7 +16,11 @@ const refRpc = <T = Record<string, unknown>>(
 ) =>
   rpcLocal<T>(db, "app_referrals_v19", {
     p_action: action,
-    p_payload: payload,
+    p_payload: {
+      accepted: true,
+      registrationStart: Date.now() - 60000,
+      ...payload,
+    },
   });
 
 async function seedPaidPurchase(
@@ -31,7 +36,7 @@ async function seedPaidPurchase(
     `insert into public.purchases(
       id, owner_key, product_code, template_key, amount_minor, currency,
       paystack_reference, idempotency_key, credits, duration_days, status
-    ) values ($1, $2, 'wax-seal-pack', 'wax-seal', $3, $4, $5, $6, 1, 30, 'pending')`,
+    ) values ($1, $2, 'plan-basic-month', 'wax-seal', $3, $4, $5, $6, 1, 30, 'pending')`,
     [id, "user:" + userId, amountMinor, currency, ref, idem],
   );
   await db.query(
@@ -67,6 +72,8 @@ afterAll(async () => {
 
 describe("referrals & ambassador lifecycle (019)", () => {
   it("enrolls ambassadors, respects recruiter code, and blocks self/reciprocal attribution", async () => {
+    for (const id of [recruiterId, ambId, buyerIds[0]])
+      await paidMember(db, id);
     const rec = await refRpc<{ code: string; existing: boolean }>("enroll", {
       userId: recruiterId,
       code: "recruiter-one",
@@ -133,6 +140,7 @@ describe("referrals & ambassador lifecycle (019)", () => {
         "insert into auth.users(id,email,email_confirmed_at) values($1,$2,now())",
         [id, `cap-${i}@example.invalid`],
       );
+      await paidMember(db, id);
       await refRpc("enroll", {
         userId: id,
         code: `cap-amb-${i.toString().padStart(2, "0")}`,

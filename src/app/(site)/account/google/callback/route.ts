@@ -1,3 +1,4 @@
+import { completeReferral, finishReferral } from "@/composition/referrals";
 import { NextRequest, NextResponse } from "next/server";
 import { handle } from "@/lib/http";
 import { appOrigin, rate } from "@/lib/security";
@@ -35,12 +36,20 @@ export async function GET(req: NextRequest) {
       state,
       accountCookie(req),
     );
-    return setAccount(
-      NextResponse.redirect(
-        new URL("/dashboard?welcome=1", appOrigin(req)),
-        303,
+    const fresh = await completeReferral(req, account.identity.userId).catch(
+      () => false,
+    );
+    return finishReferral(
+      setAccount(
+        NextResponse.redirect(
+          new URL(
+            fresh ? "/dashboard?welcome=1&cashback=1" : "/dashboard?welcome=1",
+            appOrigin(req),
+          ),
+          303,
+        ),
+        account.token,
       ),
-      account.token,
     );
   });
   // Pass only a fixed, safe error category and server-generated reference.

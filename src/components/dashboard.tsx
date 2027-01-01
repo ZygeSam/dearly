@@ -1,4 +1,5 @@
 "use client";
+import { Cashback } from "./ambassador";
 import { DeskMenu, useDesk } from "./desk-menu";
 import { expiryCalendar } from "./expiry-calendar";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -228,6 +229,7 @@ export default function Dashboard({
     const a = allowance.trials.access;
     return (
       <main className="container narrow legal">
+        {referrals && welcome && <Cashback />}
         <span className="eyebrow">MY ACCOUNT</span>
         <h1>
           {a.purchased ? "Your credits" : "Your next letter starts here."}
@@ -335,6 +337,7 @@ export default function Dashboard({
       : "No automatic expiry";
   return (
     <main className={"container " + styles.desk}>
+      {referrals && welcome && <Cashback />}
       <DeskMenu
         panel={panel}
         responses={responses}
@@ -353,6 +356,17 @@ export default function Dashboard({
           {panel !== "letters" && <a href="#letters">Back to letters</a>}
         </header>
         <div hidden={panel !== "settings"} className={styles.preferences}>
+          {referrals && account.namespace && (
+            <section>
+              <h2>Monetization</h2>
+              <p>Earn from eligible new members who subscribe.</p>
+              <a href="/referrals" className="btn btn-primary">
+                {enrolledAs === account.namespace
+                  ? "Manage monetization"
+                  : "Turn on monetization"}
+              </a>
+            </section>
+          )}
           {account.namespace && (
             <DeskPreferences
               key={"pref:" + account.namespace}

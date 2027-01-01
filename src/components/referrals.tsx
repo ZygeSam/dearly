@@ -1,9 +1,10 @@
 "use client";
+import { Terms, Progress } from "./ambassador";
 import ui from "./member-space.module.css";
 import { HeartHandshake } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { errorMessage, request } from "@/lib/client";
+import { copyText, errorMessage, request } from "@/lib/client";
 import {
   referralMilestones,
   type ReferralSummary,
@@ -12,9 +13,20 @@ import {
 import { price, type CatalogueResponse } from "./plan-menu";
 type SummaryWithPending = ReferralSummary & {
   packs: CatalogueResponse["items"];
-  pendingCode?: string;
+  subscriptionState: "free" | "active" | "grace" | "paused" | "inactive";
+  rateBps: number;
+  acceptedTerms: boolean;
+  planEnd: string | null;
 };
 
+function reward(i: CatalogueResponse["items"][number]) {
+  if (i.code.startsWith("plan-"))
+    return i.code.split("-")[1] + " monthly renewal";
+  return (
+    Math.floor((i.credits ?? 0) * (i.currency === "NGN" ? 1.2 : 1)) +
+    " letter credits"
+  );
+}
 function formatMoney(minor: number, currency: string) {
   try {
     const f = new Intl.NumberFormat(undefined, {
@@ -34,7 +46,7 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [codeInput, setCodeInput] = useState("");
-  const [refInput, setRefInput] = useState("");
+
   const [accepted, accept] = useState(false);
   const [choice, choose] = useState<{ price: string; key: string }>();
   const [busy, setBusy] = useState(false);
@@ -86,8 +98,13 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
     }
   }
 
+  const active = data?.subscriptionState === "active";
+  const earning = active || data?.subscriptionState === "grace";
   const shareUrl =
-    data?.enrolled && typeof window !== "undefined"
+    data?.enrolled &&
+    earning &&
+    data.status === "active" &&
+    typeof window !== "undefined"
       ? `${window.location.origin}/api/referrals/go/${data.code}`
       : "";
 
@@ -119,14 +136,26 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
 
       {!data && !error && <p className="text-sm opacity-75">Loading…</p>}
 
-      {data && !data.enrolled && (
+      {data && !data.enrolled && !active && (
+        <section>
+          <h2>Monetization is available with every paid plan</h2>
+          <p>
+            Choose Basic, Standard or Premium, then accept the terms to get your
+            personal referral ID.
+          </p>
+          <Terms />
+          <Link className="btn btn-primary" href="/pricing">
+            Compare plans
+          </Link>
+        </section>
+      )}
+      {data && active && (!data.enrolled || data.acceptedTerms === false) && (
         <section className="rounded-lg border p-6 space-y-4">
           <h2 className="text-lg font-medium">Join as an ambassador</h2>
           <p className="text-sm opacity-80">
-            Earn {(data.settings.directBps / 100).toFixed(1)}% on eligible net
-            sales for {data.settings.attributionDays} days after referral
-            attribution. Commissions clear after a {data.settings.holdDays}-day
-            review window.
+            Earn 10% to 20% for the first three subscription months. New members
+            must subscribe within {data.settings.attributionDays} days of
+            joining. Earnings clear after {data.settings.holdDays} days.
           </p>
           <label className="block text-sm space-y-1">
             <span>
@@ -139,14 +168,16 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
               className="w-full rounded border px-3 py-2"
             />
           </label>
+          <Terms />
           <label>
             <input
               type="checkbox"
               checked={accepted}
               onChange={(e) => accept(e.target.checked)}
             />{" "}
-            I agree to join the ambassador programme. Refunded or disputed sales
-            can reverse earnings. Only cleared funds can be spent on credits.
+            I accept the ambassador terms and conditions. Refunded or disputed
+            sales can reverse earnings. Only cleared funds can be spent on
+            credits.
           </label>
           <button
             type="button"
@@ -170,6 +201,42 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
 
       {data?.enrolled && (
         <>
+          <Progress buyers={data.eligibleBuyers} />
+          {!active && (
+            <section>
+              <h2>Cash withdrawals are paused</h2>
+              <p>
+                Your plan has expired.{" "}
+                {data.subscriptionState === "grace"
+                  ? "Your referral link continues earning for 14 days after expiry."
+                  : "New commissions are paused."}{" "}
+                Renew any paid plan to unlock withdrawals.
+              </p>
+              {data.balances.map((b) => (
+                <p key={b.currency}>
+                  {formatMoney(b.available_minor, b.currency)} available in your
+                  wallet.
+                </p>
+              ))}
+              {data.planEnd && data.acceptedTerms && (
+                <p>
+                  Unreserved cleared naira converts to non-expiring credits
+                  after{" "}
+                  {new Date(
+                    Date.parse(data.planEnd) + 90 * 86400000,
+                  ).toLocaleDateString()}
+                  .
+                </p>
+              )}
+              <a href="#earnings" className="btn btn-secondary">
+                Renew plan with wallet
+              </a>{" "}
+              <Link className="link-button" href="/pricing">
+                Renew via card or transfer
+              </Link>
+            </section>
+          )}
+          <Terms />
           <section className="rounded-lg border p-6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -177,6 +244,18 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
                   Your referral code
                 </p>
                 <p className="font-mono text-lg font-semibold">{data.code}</p>
+                {shareUrl && (
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() =>
+                      copyText(data.code)
+                        .then(() => setNotice("Referral ID copied."))
+                        .catch(() => setError("Select the ID to copy it."))
+                    }
+                  >
+                    Copy referral ID
+                  </button>
+                )}
               </div>
               <span className="rounded border px-2 py-1 text-xs uppercase">
                 {data.status}
@@ -193,8 +272,9 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard?.writeText(shareUrl);
-                    setNotice("Referral link copied.");
+                    void copyText(shareUrl)
+                      .then(() => setNotice("Referral link copied."))
+                      .catch(() => setError("Select the link to copy it."));
                   }}
                   className="rounded border px-3 py-2 text-sm"
                 >
@@ -212,9 +292,9 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
                 <dd className="text-lg font-semibold">{data.eligibleBuyers}</dd>
               </div>
               <div>
-                <dt className="opacity-70">Direct rate</dt>
+                <dt className="opacity-70">Standard / Premium</dt>
                 <dd className="text-lg font-semibold">
-                  {(data.settings.directBps / 100).toFixed(1)}%
+                  {(data.rateBps / 100).toFixed(1)}%
                 </dd>
               </div>
               <div>
@@ -227,7 +307,14 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
           </section>
 
           <section className="rounded-lg border p-6 space-y-3">
-            <h2 className="text-lg font-medium">Earnings wallet</h2>
+            <h2 className="text-lg font-medium" id="earnings">
+              Earnings wallet
+            </h2>
+            <p>
+              Withdrawal minimum &#8358;5,000. Exchange cleared naira for 20%
+              extra credits. One promotional point equals one app credit and
+              cannot be withdrawn.
+            </p>
             {data.balances.length === 0 ? (
               <p className="text-sm opacity-75">No commissions recorded yet.</p>
             ) : (
@@ -264,14 +351,20 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
                     </dl>
                     {data.status === "active" &&
                       data.packs
-                        .filter((i) => i.currency === b.currency)
+                        .filter(
+                          (i) =>
+                            i.currency === b.currency &&
+                            (!i.code.startsWith("plan-") ||
+                              (!active &&
+                                data.subscriptionState !== "inactive")),
+                        )
                         .map((i) => (
                           <div key={i.priceVersionId}>
                             {choice?.price === i.priceVersionId ? (
                               <div>
                                 <p>
                                   Spend {price(i)} from your earnings for{" "}
-                                  {i.credits} letter credits? You will have{" "}
+                                  {reward(i)}? You will have{" "}
                                   {formatMoney(
                                     b.available_minor - i.amountMinor,
                                     b.currency,
@@ -294,14 +387,16 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
                                       });
                                       choose(undefined);
                                       setNotice(
-                                        "Added " +
-                                          r.credits +
-                                          " letter credits. View them in My letters.",
+                                        i.code.startsWith("plan-")
+                                          ? "Your paid plan is active. Cash withdrawals are unlocked."
+                                          : "Added " +
+                                              r.credits +
+                                              " letter credits. View them in My letters.",
                                       );
                                     })
                                   }
                                 >
-                                  Confirm purchase
+                                  Confirm exchange
                                 </button>
                                 <button
                                   className="link-button"
@@ -324,12 +419,13 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
                                   })
                                 }
                               >
-                                Buy {i.credits} credits for {price(i)}
+                                Buy {reward(i)} for {price(i)}
                               </button>
                             )}
                           </div>
                         ))}
                     {data.status === "active" &&
+                      active &&
                       b.available_minor >= data.settings.minPayoutMinor && (
                         <button
                           type="button"
@@ -420,43 +516,6 @@ export function ReferralsCentre({ enabled }: { enabled: boolean }) {
             )}
           </section>
         </>
-      )}
-
-      {data && (
-        <section className="rounded-lg border p-6 space-y-3">
-          <h2 className="text-base font-medium">Were you invited?</h2>
-          <div className="flex flex-wrap gap-2">
-            <input
-              aria-label="Invitation code"
-              value={refInput || data.pendingCode || ""}
-              onChange={(e) => setRefInput(e.target.value)}
-              placeholder="Enter ambassador code"
-              className="flex-1 rounded border px-3 py-2 text-sm"
-            />
-            <button
-              type="button"
-              disabled={busy || !(refInput.trim() || data.pendingCode)}
-              onClick={() =>
-                submit(async () => {
-                  const code = (
-                    refInput.trim() ||
-                    data.pendingCode ||
-                    ""
-                  ).toLowerCase();
-                  await request("/api/referrals", "POST", {
-                    action: "attribute",
-                    code,
-                  });
-                  setNotice("Referral code applied.");
-                  setRefInput("");
-                })
-              }
-              className="rounded border px-4 py-2 text-sm"
-            >
-              Apply code
-            </button>
-          </div>
-        </section>
       )}
     </main>
   );

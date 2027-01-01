@@ -6,7 +6,6 @@ import { json, originGuard, rate } from "@/lib/security";
 import { requireAccount } from "@/composition/identity";
 import { checkRisk, setDevice } from "@/composition/safety";
 import {
-  clearReferralCookie,
   generateReferralCode,
   readReferralCookie,
   referrals,
@@ -30,10 +29,7 @@ const postSchema = z.discriminatedUnion("action", [
     code: codeSchema.optional(),
     recruiterCode: codeSchema.optional(),
   }),
-  z.strictObject({
-    action: z.literal("attribute"),
-    code: codeSchema.optional(),
-  }),
+
   z.strictObject({
     action: z.literal("request_payout"),
     currency: z.string().regex(/^[A-Z]{3}$/),
@@ -51,7 +47,11 @@ export const GET = api(async (req) => {
     ...summary,
     packs:
       summary.enrolled && walletEnabled()
-        ? (await catalogue.list()).filter((i) => (i.credits ?? 0) > 0)
+        ? (await catalogue.list()).filter(
+            (i) =>
+              ((i.credits ?? 0) > 0 && !i.code.startsWith("plan-")) ||
+              i.code.endsWith("-month"),
+          )
         : [],
     ...(pendingCode ? { pendingCode } : {}),
   });
@@ -71,24 +71,6 @@ export const POST = api(async (req) => {
       data.recruiterCode ?? (await readReferralCookie(req)) ?? undefined;
     const result = await referrals.enroll(identity.userId, code, recruiterCode);
     return reply(result, result.existing ? 200 : 201);
-  }
-
-  if (data.action === "attribute") {
-    const cookieCode = await readReferralCookie(req);
-    const code = data.code ?? cookieCode;
-    if (!code) throw new DomainError("invalid_input");
-    const channel = data.code ? "code" : "link";
-    const target = await referrals.lookupCode(code);
-    const risk = await checkRisk(req, "referral_attribute", owner, {
-      targetKey: "user:" + target.userId,
-      failClosed: true,
-    });
-    const result = await referrals.attribute(identity.userId, code, channel);
-    const res = reply(result);
-    return setDevice(
-      cookieCode === code ? clearReferralCookie(res) : res,
-      risk.deviceCookie,
-    );
   }
 
   const risk = await checkRisk(req, "reward_claim", owner);

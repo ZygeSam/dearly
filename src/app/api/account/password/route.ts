@@ -1,3 +1,8 @@
+import {
+  startReferral,
+  completeReferral,
+  finishReferral,
+} from "@/composition/referrals";
 import { guard, protectedLogin } from "@/composition/login-security";
 import { accountEmail, mailbox, taggedGmail } from "@/lib/form-input";
 import { api, reply } from "@/lib/http";
@@ -21,7 +26,19 @@ const password = z
   .refine((v) => v.trim().length > 0);
 const code = z.string().regex(/^\d{6,10}$/);
 const schema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("register"), email, password }).strict(),
+  z
+    .object({
+      action: z.literal("register"),
+      email,
+      password,
+      referralId: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .regex(/^[a-z0-9][a-z0-9-]{4,23}$/)
+        .optional(),
+    })
+    .strict(),
   z.object({ action: z.literal("resend"), email }).strict(),
   z.object({ action: z.literal("verify"), email, code }).strict(),
   z
@@ -68,9 +85,11 @@ export const POST = api(async (req) => {
         )
       : { deviceCookie: null };
   switch (input.action) {
-    case "register":
+    case "register": {
+      const attach = await startReferral(req, input.referralId);
       await accounts.register(input.email, input.password);
-      break;
+      return attach(setDevice(reply({ ok: true }), risk.deviceCookie));
+    }
     case "resend":
       await accounts.resendVerification(input.email);
       break;
@@ -80,7 +99,12 @@ export const POST = api(async (req) => {
         input.code,
         accountCookie(req),
       );
-      return setAccount(reply({ ok: true }), result.token);
+      const fresh = await completeReferral(req, result.identity.userId).catch(
+        () => false,
+      );
+      return finishReferral(
+        setAccount(reply({ ok: true, fresh }), result.token),
+      );
     }
     case "login": {
       const result = await protectedLogin(owner, () =>

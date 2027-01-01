@@ -62,7 +62,8 @@ CREATE TABLE "stage_ambassadors" (
   "status" clob,
   "recruited_by" varchar2(36),
   "created_at" timestamp(6) with time zone NOT NULL,
-  "updated_at" timestamp(6) with time zone NOT NULL
+  "updated_at" timestamp(6) with time zone NOT NULL,
+  "accepted_terms_at" timestamp(6) with time zone
 );
 
 CREATE TABLE "stage_analytics_events" (
@@ -417,7 +418,7 @@ CREATE TABLE "stage_membership_offers" (
   "letters" number(10) NOT NULL,
   "extras" number(10) NOT NULL,
   "ngn" number(19) NOT NULL,
-  "usd" number(19) NOT NULL
+  "usd" number(19)
 );
 
 CREATE TABLE "stage_membership_uses" (
@@ -565,7 +566,9 @@ CREATE TABLE "stage_referral_attributions" (
   "source_channel" clob,
   "attributed_at" timestamp(6) with time zone NOT NULL,
   "expires_at" timestamp(6) with time zone NOT NULL,
-  "first_purchase_id" varchar2(36)
+  "first_purchase_id" varchar2(36),
+  "commission_start" timestamp(6) with time zone,
+  "months_used" number(10) NOT NULL
 );
 
 CREATE TABLE "stage_referral_milestones" (

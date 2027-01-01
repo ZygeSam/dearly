@@ -62,7 +62,8 @@ CREATE TABLE "stage_ambassadors" (
   "status" text NOT NULL,
   "recruited_by" uuid,
   "created_at" timestamptz NOT NULL,
-  "updated_at" timestamptz NOT NULL
+  "updated_at" timestamptz NOT NULL,
+  "accepted_terms_at" timestamptz
 );
 
 CREATE TABLE "stage_analytics_events" (
@@ -417,7 +418,7 @@ CREATE TABLE "stage_membership_offers" (
   "letters" integer NOT NULL,
   "extras" integer NOT NULL,
   "ngn" bigint NOT NULL,
-  "usd" bigint NOT NULL
+  "usd" bigint
 );
 
 CREATE TABLE "stage_membership_uses" (
@@ -565,7 +566,9 @@ CREATE TABLE "stage_referral_attributions" (
   "source_channel" text NOT NULL,
   "attributed_at" timestamptz NOT NULL,
   "expires_at" timestamptz NOT NULL,
-  "first_purchase_id" uuid
+  "first_purchase_id" uuid,
+  "commission_start" timestamptz,
+  "months_used" integer NOT NULL
 );
 
 CREATE TABLE "stage_referral_milestones" (

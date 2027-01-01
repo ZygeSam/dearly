@@ -83,6 +83,13 @@ export function Reveal({
     const update = () => setReduce(pref.matches);
     update();
     pref.addEventListener("change", update);
+    if (!preview) {
+      const ref = new URLSearchParams(location.search).get("ref");
+      if (ref && /^[a-z0-9][a-z0-9-]{4,23}$/.test(ref))
+        void request("/api/referrals/invite", "POST", { code: ref }).catch(
+          () => {},
+        );
+    }
     if (!preview) track("recipient_opened", { template: letter.template });
     return () => pref.removeEventListener("change", update);
   }, [letter.template, preview]);

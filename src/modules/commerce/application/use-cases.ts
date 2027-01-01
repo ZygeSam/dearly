@@ -70,7 +70,7 @@ export function createCommerceService(
           status: p.status,
           letterId: p.letter_id,
           ...(p.product_code?.startsWith("plan-")
-            ? { membership: true }
+            ? { membership: true, planCode: p.product_code }
             : p.credits
               ? { credits: p.credits }
               : {}),
@@ -84,7 +84,7 @@ export function createCommerceService(
         status: result.status,
         letterId: p.letter_id,
         ...(p.product_code?.startsWith("plan-")
-          ? { membership: true }
+          ? { membership: true, planCode: p.product_code }
           : p.credits
             ? { credits: p.credits }
             : {}),

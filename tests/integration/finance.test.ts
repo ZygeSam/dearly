@@ -1,3 +1,4 @@
+import { paidMember } from "./ambassador-fixture";
 import { it, expect } from "vitest";
 import { randomUUID } from "node:crypto";
 import { createLocalDb, rpcLocal } from "@/shared/infrastructure/database";
@@ -46,6 +47,7 @@ it("exchanges cleared earnings once, respects payouts and separates revenue", as
     expect(await buy()).toMatchObject({
       error: "insufficient_commission_balance",
     });
+    await paidMember(db, uid);
     await db.exec("update commission_ledger set status='available'");
     expect(
       await rpcLocal(db, "app_referrals_v19", {
@@ -68,6 +70,9 @@ it("exchanges cleared earnings once, respects payouts and separates revenue", as
     await db.query(
       "insert into purchases(owner_key,product_code,template_key,amount_minor,currency,paystack_reference,idempotency_key,credits,duration_days,status,paid_at) values($1,'amb-pack','wax-seal',75000,'NGN','dearly-test',gen_random_uuid(),2,30,'paid',now())",
       ["user:" + uid],
+    );
+    await db.exec(
+      "delete from purchases where product_code='plan-basic-month'",
     );
     const expense = {
       id: randomUUID(),

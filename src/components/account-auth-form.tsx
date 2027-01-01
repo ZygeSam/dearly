@@ -26,6 +26,9 @@ export default function AccountAuthForm({
   const [mode, setMode] = useState<Mode>(
     intent === "signup" ? "signup" : "signin",
   );
+  const [referralId, refer] = useState("");
+  const referral = () =>
+    mode === "signup" ? referralId.trim().toLowerCase() : "";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -91,13 +94,20 @@ export default function AccountAuthForm({
       switch (mode) {
         case "signup":
           if (taggedGmail(email)) throw new ClientError("gmail_alias");
-          await passwordRequest("register", { password });
+          await passwordRequest("register", {
+            password,
+            ...(referral() ? { referralId: referral() } : {}),
+          });
           changeMode("verify");
           setCooldown(60);
           break;
         case "verify":
-          await passwordRequest("verify", { code });
-          window.location.replace("/dashboard?welcome=1");
+          window.location.replace(
+            ((await passwordRequest("verify", { code })) as { fresh?: boolean })
+              .fresh
+              ? "/dashboard?welcome=1&cashback=1"
+              : "/dashboard?welcome=1",
+          );
           break;
         case "signin":
           await passwordRequest("login", { password });
@@ -190,6 +200,20 @@ export default function AccountAuthForm({
         <h1>{titles[mode]}</h1>
         <p>{descriptions[mode]}</p>
       </div>
+      {mode === "signup" && (
+        <div className="auth-fields">
+          <label>
+            Referral ID (optional)
+            <input
+              autoComplete="off"
+              maxLength={24}
+              placeholder="Enter an ambassador code"
+              value={referralId}
+              onChange={(e) => refer(e.target.value)}
+            />
+          </label>
+        </div>
+      )}
       {entry && googleEnabled && (
         <>
           <button
@@ -199,7 +223,10 @@ export default function AccountAuthForm({
             onClick={() =>
               void perform(async () => {
                 const { url } = await request<{ url: string }>(
-                  "/api/account/google",
+                  "/api/account/google" +
+                    (referral()
+                      ? "?referralId=" + encodeURIComponent(referral())
+                      : ""),
                   "POST",
                 );
                 window.location.assign(url);

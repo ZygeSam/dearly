@@ -384,12 +384,11 @@ export function Management({ token }: { token: string }) {
               ))}
               <h3>Commission terms for future referrals</h3>
               <form onSubmit={change("commission", {})}>
-                {n(
-                  "bps",
-                  "Commission in basis points (100 = 1%)",
-                  data.rates[0].direct_bps,
-                  3000,
-                )}
+                <input type="hidden" name="bps" value={1000} />
+                <p>
+                  Basic pays 10%. Standard and Premium scale from 10% to 20%
+                  over seven levels. Only the first three months qualify.
+                </p>
                 {n("hold", "Hold days", data.rates[0].hold_days, 90)}
                 {n(
                   "days",

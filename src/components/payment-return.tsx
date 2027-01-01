@@ -15,6 +15,7 @@ export default function PaymentReturn() {
   const [status, setStatus] = useState("checking"),
     [credits, setCredits] = useState(0),
     [membership, member] = useState(false),
+    [planName, identifyPlan] = useState(""),
     [detail, setDetail] = useState(""),
     [previewHref, setPreviewHref] = useState("/dashboard");
   useEffect(() => {
@@ -38,6 +39,7 @@ export default function PaymentReturn() {
           letterId: string;
           credits?: number;
           membership?: boolean;
+          planCode?: string;
         }>(
           "/api/payments/verify?" +
             (ref
@@ -57,6 +59,7 @@ export default function PaymentReturn() {
           return;
         }
         member(!!result.membership);
+        identifyPlan(result.planCode?.split("-")[1] || "");
         setCredits(result.credits ?? 0);
         if (result.letterId === "wallet") {
           setPreviewHref("/dashboard#wallet");
@@ -105,7 +108,11 @@ export default function PaymentReturn() {
           <h1>Payment verified.</h1>
           <p>
             {membership
-              ? "Your plan is active. Your allowances refresh monthly."
+              ? "Your " +
+                (planName
+                  ? planName[0].toUpperCase() + planName.slice(1) + " "
+                  : "") +
+                "plan is active. Your allowances refresh monthly."
               : credits
                 ? credits +
                   " app " +
@@ -118,6 +125,21 @@ export default function PaymentReturn() {
                 ? "Your credits are ready to use."
                 : "Return to the preview to publish your letter."}
           </p>
+          {membership && (
+            <section>
+              <h2>Want to earn 10% to 20% sharing the love?</h2>
+              <p>
+                Earn on eligible new subscriptions. Basic referrals pay 10%.
+                Review the terms before joining.
+              </p>
+              <a className="btn btn-primary" href="/referrals">
+                Activate my ambassador link
+              </a>
+              <a className="link-button" href="/dashboard">
+                No thanks, take me to my dashboard
+              </a>
+            </section>
+          )}
         </>
       ) : status === "checking" || status === "pending" ? (
         <>

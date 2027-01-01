@@ -1,3 +1,4 @@
+import { paidMember } from "./ambassador-fixture";
 import { expect, it } from "vitest";
 import { createLocalDb, rpcLocal } from "@/shared/infrastructure/database";
 import { PGlite } from "@electric-sql/pglite";
@@ -20,9 +21,14 @@ it("reconciles Paystack duplicates, referral maturity, concurrent redemption and
     );
     const ref = (p_action: string, p_payload = {}) =>
       rpcLocal(db, "app_referrals_v19", { p_action, p_payload });
-    await ref("enroll", { userId: amb, code: "recovery" });
+    await paidMember(db, amb);
+    await ref("enroll", { accepted: true, userId: amb, code: "recovery" });
     expect(
-      await ref("attribute", { code: "recovery", referredUserId: buyer }),
+      await ref("attribute", {
+        registrationStart: Date.now() - 50000,
+        code: "recovery",
+        referredUserId: buyer,
+      }),
     ).toMatchObject({ attributed: true });
     const packs = await rpcLocal<CatalogueItem[]>(db, "app_catalogue_v9", {
       p_market: "NG",
@@ -104,6 +110,17 @@ it("reconciles Paystack duplicates, referral maturity, concurrent redemption and
     expect(
       await pay("fulfill", { ...proof, transactionId: "9999" }),
     ).toMatchObject({ error: "verification_mismatch" });
+    // A credit pack is not a subscription. Only the verified plan contributes commission.
+    expect(
+      (await db.query("select count(*)::int n from commission_ledger")).rows,
+    ).toEqual([{ n: 0 }]);
+    await db.query(
+      "insert into purchases(owner_key,product_code,template_key,amount_minor,currency,paystack_reference,idempotency_key,credits,duration_days,status) values($1,'plan-basic-month','wax-seal',750000,'NGN','plan-recovery',gen_random_uuid(),1,30,'pending')",
+      [owner],
+    );
+    await db.exec(
+      "update purchases set status='paid',paid_at=now() where paystack_reference='plan-recovery'",
+    );
     expect(
       (
         await db.query(
@@ -128,7 +145,7 @@ it("reconciles Paystack duplicates, referral maturity, concurrent redemption and
     const spends = await Promise.all(Array.from({ length: 10 }, exchange));
     expect(spends.filter((x) => x.credits === 1)).toHaveLength(1);
     const balances =
-      "select owner_key,sum(credits)::int credits from purchases where status='paid' group by owner_key order by owner_key";
+      "select owner_key,sum(credits)::int credits from purchases where status='paid' and product_code not like 'plan-%' group by owner_key order by owner_key";
     const before = (await db.query(balances)).rows;
     expect(before).toContainEqual({ owner_key: owner, credits: 15 });
     expect(before).toContainEqual({ owner_key: "user:" + amb, credits: 1 });

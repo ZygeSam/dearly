@@ -40,7 +40,8 @@
     "202612310038_admin_contact_labels.sql",
     "202612310039_infrastructure.sql",
     "202701010040_included_experiences.sql",
-    "202701010041_support.sql"
+    "202701010041_support.sql",
+    "202701010042_ambassador_terms.sql"
   ],
   "columns": [
     {
@@ -491,6 +492,16 @@
       "udt_name": "timestamptz",
       "is_nullable": "NO",
       "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "ambassadors",
+      "column_name": "accepted_terms_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null,
       "is_identity": "NO"
     },
     {
@@ -2989,7 +3000,7 @@
       "data_type": "bigint",
       "character_maximum_length": null,
       "udt_name": "int8",
-      "is_nullable": "NO",
+      "is_nullable": "YES",
       "column_default": null,
       "is_identity": "NO"
     },
@@ -3991,6 +4002,26 @@
       "udt_name": "uuid",
       "is_nullable": "YES",
       "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "referral_attributions",
+      "column_name": "commission_start",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "referral_attributions",
+      "column_name": "months_used",
+      "data_type": "integer",
+      "character_maximum_length": null,
+      "udt_name": "int4",
+      "is_nullable": "NO",
+      "column_default": "0",
       "is_identity": "NO"
     },
     {
@@ -6208,7 +6239,7 @@
     {
       "source": "membership_offers",
       "conname": "membership_offers_months_check",
-      "definition": "CHECK ((months = ANY (ARRAY[1, 12])))"
+      "definition": "CHECK ((months = ANY (ARRAY[1, 3, 12])))"
     },
     {
       "source": "membership_offers",
@@ -6473,7 +6504,7 @@
     {
       "source": "purchases",
       "conname": "purchases_credits_check",
-      "definition": "CHECK (((credits >= 0) AND (credits <= 1000)))"
+      "definition": "CHECK (((credits >= 0) AND ((credits <= 1000) OR (funding_source = 'earnings'::text))))"
     },
     {
       "source": "purchases",
@@ -6569,6 +6600,11 @@
       "source": "referral_attributions",
       "conname": "referral_attributions_first_purchase_id_fkey",
       "definition": "FOREIGN KEY (first_purchase_id) REFERENCES purchases(id) ON DELETE SET NULL"
+    },
+    {
+      "source": "referral_attributions",
+      "conname": "referral_attributions_months_used_check",
+      "definition": "CHECK (((months_used >= 0) AND (months_used <= 3)))"
     },
     {
       "source": "referral_attributions",
@@ -7737,6 +7773,16 @@
   ],
   "functions": [
     {
+      "proname": "ambassador_rate_v42",
+      "arguments": "n bigint",
+      "security_definer": false
+    },
+    {
+      "proname": "ambassador_state_v42",
+      "arguments": "u uuid",
+      "security_definer": true
+    },
+    {
       "proname": "app_access_v28",
       "arguments": "p_owner text",
       "security_definer": true
@@ -8102,6 +8148,11 @@
       "security_definer": true
     },
     {
+      "proname": "convert_expired_v42",
+      "arguments": "u uuid",
+      "security_definer": true
+    },
+    {
       "proname": "dearly_gmail_key",
       "arguments": "address text",
       "security_definer": false
@@ -8134,6 +8185,11 @@
     {
       "proname": "queue_response_delivery",
       "arguments": "",
+      "security_definer": true
+    },
+    {
+      "proname": "referrals_before_v42",
+      "arguments": "p_action text, p_payload jsonb",
       "security_definer": true
     },
     {
