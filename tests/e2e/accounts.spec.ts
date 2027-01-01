@@ -313,6 +313,7 @@ test("password account entry points, verification and recovery use the new flow"
   ).toBeVisible();
   await page.getByLabel("Verification code").fill("123456");
   await page.getByRole("button", { name: "Verify email", exact: true }).click();
+  await page.waitForURL(/\/dashboard\?welcome=1$/, { waitUntil: "domcontentloaded", timeout: 45000 });
   await expect(
     page.getByRole("heading", { name: "My letters." }),
   ).toBeVisible();
