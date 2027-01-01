@@ -8,7 +8,7 @@ async function expectRecipientOnly(page: Page) {
   await expect(page.locator('a[href^="/account"]')).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Write a letter", exact: true }),
-  ).toHaveCount(0);
+  ).toHaveAttribute("href", "/create?new=1&source=recipient");
 }
 test("guest mobile letter lifecycle, ownership, report, plain text and account-gated management", async ({
   browser,
