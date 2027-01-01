@@ -106,6 +106,14 @@ test("conversion ad sits above the persistent banner only on active invites", as
   expect((await promo.boundingBox())!.y).toBeLessThan(
     (await banner.boundingBox())!.y,
   );
+  const upper = page.getByLabel("Sponsored placement");
+  await expect(upper).toBeVisible();
+  expect((await promo.boundingBox())!.y).toBeLessThan(
+    (await upper.boundingBox())!.y,
+  );
+  expect((await upper.boundingBox())!.y).toBeLessThan(
+    (await banner.boundingBox())!.y,
+  );
   await page.getByLabel("Dismiss advertisement").click();
   await expect(promo).toHaveCount(0);
   await expect(banner).toBeVisible();

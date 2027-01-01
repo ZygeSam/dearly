@@ -20,7 +20,9 @@ export function contentSecurityPolicy(
     "connect-src 'self'" + origin + (development ? " ws: wss:" : ""),
     "worker-src 'self' blob:",
     "manifest-src 'self'",
-    "frame-src 'none'",
+    process.env.NEXT_PUBLIC_ADSTERRA_ENABLED === "true"
+      ? "frame-src 'self'"
+      : "frame-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
