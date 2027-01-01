@@ -378,6 +378,7 @@ async function verify() {
   const html = await call(path);
   assert.equal(html.status, 200);
   assertRecipientShell(html.value);
+  assert.match(html.value,/reader-write/);
   const ownerReader = await call(path, { owner: true });
   assertRecipientShell(ownerReader.value);
   assert.match(html.headers.get("cache-control"), /no-store/);

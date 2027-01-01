@@ -1,3 +1,4 @@
+import { RecipientHeader } from "@/components/recipient-header";
 import { Membership, MembersOnly } from "@/components/account-entry";
 import { GroupOpenClient } from "@/components/group-open";
 
@@ -22,11 +23,18 @@ export default async function Page({
       invite={query.mode === "invite"}
     />
   );
-  return query.mode === "invite" ? (
-    <Membership>
-      <MembersOnly action="add your message">{letter}</MembersOnly>
-    </Membership>
-  ) : (
-    letter
+  const content =
+    query.mode === "invite" ? (
+      <Membership>
+        <MembersOnly action="add your message">{letter}</MembersOnly>
+      </Membership>
+    ) : (
+      letter
+    );
+  return (
+    <>
+      <RecipientHeader write={query.mode !== "invite"} />
+      <div id="main-content">{content}</div>
+    </>
   );
 }

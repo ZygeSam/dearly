@@ -1,3 +1,4 @@
+import { RecipientHeader } from "@/components/recipient-header";
 import { headers } from "next/headers";
 import { NextRequest } from "next/server";
 import { resolvePublicLetter } from "@/lib/public-letter";
@@ -25,31 +26,34 @@ export default async function TextPage({
     );
   } catch {}
   return (
-    <main className="recipient-page">
-      <div className="container recipient-container recipient-text">
-        {letter ? (
-          <>
-            <ReadingView letter={letter} />
-            <a
-              className="btn btn-secondary"
-              href={"/open/" + encodeURIComponent(token)}
-            >
-              Return to the reveal
-            </a>
-            <a className="recipient-next" href="/create?source=recipient">
-              Write your own letter <ArrowRight size={15} />
-            </a>
-          </>
-        ) : (
-          <>
-            <h1>This letter is unavailable.</h1>
-            <p>
-              The link may have expired or been removed, or the service may be
-              temporarily unavailable.
-            </p>
-          </>
-        )}
-      </div>
-    </main>
+    <>
+      <RecipientHeader write={!!letter} />
+      <main id="main-content" className="recipient-page">
+        <div className="container recipient-container recipient-text">
+          {letter ? (
+            <>
+              <ReadingView letter={letter} />
+              <a
+                className="btn btn-secondary"
+                href={"/open/" + encodeURIComponent(token)}
+              >
+                Return to the reveal
+              </a>
+              <a className="recipient-next" href="/create?source=recipient">
+                Write your own letter <ArrowRight size={15} />
+              </a>
+            </>
+          ) : (
+            <>
+              <h1>This letter is unavailable.</h1>
+              <p>
+                The link may have expired or been removed, or the service may be
+                temporarily unavailable.
+              </p>
+            </>
+          )}
+        </div>
+      </main>
+    </>
   );
 }
