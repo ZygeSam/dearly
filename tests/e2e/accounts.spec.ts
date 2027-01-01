@@ -338,6 +338,7 @@ test("password account entry points, verification and recovery use the new flow"
     .getByLabel("Password", { exact: true })
     .fill("updated-synthetic-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.waitForURL(/\/dashboard\?welcome=1$/, {waitUntil:"domcontentloaded",timeout:45000});
   await expect(
     page.getByRole("heading", { name: "My letters." }),
   ).toBeVisible();
