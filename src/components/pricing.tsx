@@ -313,18 +313,21 @@ export default function Pricing() {
                   ][index]
                 }
               </p>
-              <div>
-                <strong>{money(total / months)}</strong> / month
+              <div className={m.billing} data-billing="">
+                <div className={m.due}>
+                  Billed <strong>{money(total)}</strong>
+                </div>
+                <div>
+                  {currency === "USD" ? "Once" : "Upfront"} for {months}{" "}
+                  {months === 1 ? "month" : "months"}.
+                </div>
+                <span>No automatic renewal.</span>
               </div>
-              <small>
-                {months === 1
-                  ? "One-time payment for 1 month. No automatic renewal."
-                  : "Billed " +
-                    money(total) +
-                    (currency === "USD" ? " once for " : " upfront for ") +
-                    months +
-                    " months. No automatic renewal."}
-              </small>
+              {months > 1 && (
+                <div className={m.equivalent}>
+                  {money(total / months)} / month equivalent
+                </div>
+              )}
               {saving > 0 && (
                 <b>
                   Save {money(saving)}

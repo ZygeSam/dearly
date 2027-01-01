@@ -68,6 +68,35 @@
   font-size: clamp(21px, 2vw, 28px);
   letter-spacing: -0.04em;
 }
+.billing {
+  background: #124b3e;
+  color: #fffdf7;
+  border-radius: 14px;
+  padding: 16px;
+  font: 550 16px/1.45 system-ui, sans-serif;
+}
+.due {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-bottom: 6px;
+}
+.billing .due strong {
+  color: #ffe1a4;
+  font: 750 clamp(28px, 2.3vw, 34px)/1.15 system-ui, sans-serif;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.billing span {
+  display: block;
+  font-weight: 400;
+}
+.equivalent {
+  color: #34554b;
+  font: 500 16px/1.5 system-ui, sans-serif;
+}
 .grid b,
 .review b {
   color: #146049;

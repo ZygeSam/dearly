@@ -5,7 +5,11 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
   test.setTimeout(180000);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/pricing");
-  await expect(page.getByText(/4,000 upfront for 3 months/)).toBeVisible();
+  const totals = page.locator("[data-billing] strong");
+  await expect(totals).toHaveText([/4,000$/, /18,900$/, /35,100$/]);
+  await expect(page.locator("[data-billing]")).toHaveText(
+    Array(3).fill(/Upfront for 3 months.*No automatic renewal/),
+  );
   await page.getByRole("button", { name: "Pay monthly" }).click();
   await expect(
     page.locator("article").filter({ hasText: "Basic" }).first(),
@@ -14,13 +18,11 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
     .getByRole("group", { name: "Billing cycle" })
     .getByRole("button", { name: /Annual/ })
     .click();
+  await expect(totals).toHaveText([/14,400$/, /67,200$/, /124,800$/]);
   await page.getByLabel("Currency").selectOption("USD");
-  await expect(page.getByText(/96 once for 12 months/)).toBeVisible();
+  await expect(totals).toHaveText(["US$9.60", "US$48", "US$96"]);
   await page.getByRole("button", { name: /^3 Months/ }).click();
-  for (const total of ["US$2.70", "US$13.50", "US$27"])
-    await expect(
-      page.getByText("Billed " + total + " once for 3 months"),
-    ).toBeVisible();
+  await expect(totals).toHaveText(["US$2.70", "US$13.50", "US$27"]);
   await page.goto("/create?new=1");
   await expect(page.getByRole("searchbox")).toBeVisible();
   await expect(page.getByText(/Find an experience \(66\)/)).toBeVisible({
