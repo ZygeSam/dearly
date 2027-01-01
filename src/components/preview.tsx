@@ -392,8 +392,8 @@ export default function Preview({ scope }: { scope?: string }) {
       a.href = URL.createObjectURL(file);
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-      setNotice("Cover saved. Attach Dearly.png and paste the copied link.");
       await copyText(url);
+      setNotice("Cover saved. Attach Dearly.png and paste the copied link.");
     } catch {
       setNotice(
         "Share cancelled or unavailable. Use Copy link to share manually.",
@@ -453,7 +453,10 @@ export default function Preview({ scope }: { scope?: string }) {
         </span>
       </div>
       <Stepper step={3} />
-      <div className="preview-grid" data-published={draft.published?"yes":"no"}>
+      <div
+        className="preview-grid"
+        data-published={draft.published ? "yes" : "no"}
+      >
         <section className="preview-stage">
           <div className="preview-top">
             <span>RECIPIENT PREVIEW</span>
@@ -484,7 +487,9 @@ export default function Preview({ scope }: { scope?: string }) {
           </PreviewLock>
         </section>
         <aside className="publish-panel">
-          <span className="eyebrow">{draft.published?"PRIVATE LINK CREATED":"PREVIEW & SHARE"}</span>
+          <span className="eyebrow">
+            {draft.published ? "PRIVATE LINK CREATED" : "PREVIEW & SHARE"}
+          </span>
           <h1>
             {draft.published ? (
               <>
@@ -643,7 +648,8 @@ export default function Preview({ scope }: { scope?: string }) {
                 )}
                 {url ? (
                   <p className="muted">
-                    Keep a copy before leaving. Only people with this link can read the letter.
+                    Keep a copy before leaving. Only people with this link can
+                    read the letter.
                   </p>
                 ) : (
                   <p className="muted">
@@ -689,7 +695,24 @@ export default function Preview({ scope }: { scope?: string }) {
                   </a>
                 )}
               </div>
-              {namespace === "guest" ? (
+              {namespace === "guest" && exhausted ? (
+                <section
+                  className="bonus-letter"
+                  aria-label="Free member trial"
+                >
+                  <h2>One more letter, on us.</h2>
+                  <p>
+                    Register for one free send with any experience. Save your
+                    private link first.
+                  </p>
+                  <Link
+                    className="btn btn-primary"
+                    href="/account?intent=signup"
+                  >
+                    Register for one free letter
+                  </Link>
+                </section>
+              ) : namespace === "guest" ? (
                 <AccountPrompt
                   title="Save your letters securely."
                   description="Create a free account to unlock your separate member allowance, save your letters and manage their private links."

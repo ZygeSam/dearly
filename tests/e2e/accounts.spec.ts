@@ -58,7 +58,7 @@ test("expired account cookies fail closed and can be explicitly cleared", async 
   ).toBe(false);
 });
 
-test("the last free trial reveals pricing while keeping the share link available", async ({
+test("the final trial keeps sharing available and offers registration before pricing", async ({
   page,
   baseURL,
 }) => {
@@ -99,13 +99,22 @@ test("the last free trial reveals pricing while keeping the share link available
   await expect(
     page.getByRole("textbox", { name: "Private share link" }),
   ).toHaveValue(/\/open\//);
+  await expect(page.getByRole("region", { name: "Pricing plans" })).toHaveCount(
+    0,
+  );
   await expect(
-    page.getByRole("region", { name: "Pricing plans" }),
-  ).toBeVisible();
+    page.getByRole("button", { name: "Share", exact: true }),
+  ).toBeEnabled();
   await expect(
-    page.getByRole("heading", { name: "Save your letters securely." }),
-  ).toBeVisible();
+    page.getByRole("region", { name: "Free member trial" }).getByRole("link"),
+  ).toHaveAttribute("href", "/account?intent=signup");
   await page.goto("/create?new=1");
+  const popup = page.getByRole("dialog", { name: "One more letter, on us." });
+  await expect(popup.getByRole("link")).toHaveAttribute(
+    "href",
+    "/account?intent=signup",
+  );
+  await popup.getByRole("button", { name: "Keep writing" }).click();
   await expect(
     page.getByText("More moments await", { exact: true }),
   ).toBeVisible();

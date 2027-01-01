@@ -3049,3 +3049,5 @@ body :is(.btn,.plan-tag,.badge,.pill,.tag,nav button,nav a,header button,[role=m
 @media(prefers-reduced-motion:no-preference){.trial-invitation[open]{animation:invitation .7s cubic-bezier(.16,.8,.22,1) both}.trial-invitation[open]>svg{animation:invitation .75s .14s both}@keyframes invitation{from{opacity:0;transform:translateY(25px) scale(.91)}to{opacity:1;transform:none}}}
 
 .preview-grid[data-published="yes"]{display:block;max-width:640px;margin-inline:auto}.preview-grid[data-published="yes"] .preview-stage{display:none}.preview-grid[data-published="yes"] .publish-panel{position:static;width:100%}.share-row{display:flex;flex-wrap:wrap;gap:.75rem}.share-row button{flex:1;min-height:48px}
+
+.bonus-letter{padding:1.5rem;background:linear-gradient(135deg,#e1f3e9,#fff5dd);border:1px solid #c9ddc8;border-radius:18px;margin-block:1rem;color:#154637}.bonus-letter h2{font:1.6rem var(--display);margin:0}.bonus-letter p{line-height:1.55}@media(prefers-reduced-motion:no-preference){.bonus-letter{animation:invitation .75s ease-out both}}
