@@ -47,7 +47,8 @@
     "202701010045_usd_passes.sql",
     "202701010046_us_pass_catalogue.sql",
     "202701010047_collaboration_allowances.sql",
-    "202701010048_member_resends.sql"
+    "202701010048_member_resends.sql",
+    "202701010049_crypto_invoices.sql"
   ],
   "columns": [
     {
@@ -1113,6 +1114,56 @@
     {
       "table_name": "credit_spend",
       "column_name": "used_at",
+      "data_type": "timestamp with time zone",
+      "character_maximum_length": null,
+      "udt_name": "timestamptz",
+      "is_nullable": "NO",
+      "column_default": "now()",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "crypto_invoices",
+      "column_name": "reference",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "crypto_invoices",
+      "column_name": "invoice",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "crypto_invoices",
+      "column_name": "payment",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "crypto_invoices",
+      "column_name": "state",
+      "data_type": "text",
+      "character_maximum_length": null,
+      "udt_name": "text",
+      "is_nullable": "NO",
+      "column_default": "'waiting'::text",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "crypto_invoices",
+      "column_name": "updated_at",
       "data_type": "timestamp with time zone",
       "character_maximum_length": null,
       "udt_name": "timestamptz",
@@ -5968,6 +6019,26 @@
       "definition": "FOREIGN KEY (purchase_id) REFERENCES purchases(id)"
     },
     {
+      "source": "crypto_invoices",
+      "conname": "crypto_invoices_invoice_key",
+      "definition": "UNIQUE (invoice)"
+    },
+    {
+      "source": "crypto_invoices",
+      "conname": "crypto_invoices_payment_key",
+      "definition": "UNIQUE (payment)"
+    },
+    {
+      "source": "crypto_invoices",
+      "conname": "crypto_invoices_pkey",
+      "definition": "PRIMARY KEY (reference)"
+    },
+    {
+      "source": "crypto_invoices",
+      "conname": "crypto_invoices_reference_fkey",
+      "definition": "FOREIGN KEY (reference) REFERENCES purchases(paystack_reference)"
+    },
+    {
       "source": "daily_metrics",
       "conname": "daily_metrics_pkey",
       "definition": "PRIMARY KEY (day, event_type)"
@@ -7566,6 +7637,18 @@
       "indexdef": "CREATE UNIQUE INDEX credit_spend_pkey ON public.credit_spend USING btree (letter_id)"
     },
     {
+      "tablename": "crypto_invoices",
+      "indexdef": "CREATE UNIQUE INDEX crypto_invoices_invoice_key ON public.crypto_invoices USING btree (invoice)"
+    },
+    {
+      "tablename": "crypto_invoices",
+      "indexdef": "CREATE UNIQUE INDEX crypto_invoices_payment_key ON public.crypto_invoices USING btree (payment)"
+    },
+    {
+      "tablename": "crypto_invoices",
+      "indexdef": "CREATE UNIQUE INDEX crypto_invoices_pkey ON public.crypto_invoices USING btree (reference)"
+    },
+    {
       "tablename": "daily_metrics",
       "indexdef": "CREATE UNIQUE INDEX daily_metrics_pkey ON public.daily_metrics USING btree (day, event_type)"
     },
@@ -8277,6 +8360,11 @@
       "security_definer": false
     },
     {
+      "proname": "app_crypto_v49",
+      "arguments": "p_action text, p_payload jsonb",
+      "security_definer": true
+    },
+    {
       "proname": "app_event",
       "arguments": "p_action text, p_fingerprint text, p_event text, p_reference text",
       "security_definer": false
@@ -8729,6 +8817,10 @@
     },
     {
       "tablename": "credit_spend",
+      "rowsecurity": true
+    },
+    {
+      "tablename": "crypto_invoices",
       "rowsecurity": true
     },
     {

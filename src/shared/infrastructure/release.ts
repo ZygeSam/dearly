@@ -56,7 +56,7 @@ export function configurationReady(
     return false;
   if (
     !["", "disabled", "test"].includes(env.FLUTTERWAVE_MODE || "") ||
-    !["", "paystack", "flutterwave", "stripe", "bachs"].includes(
+    !["", "paystack", "flutterwave", "stripe", "bachs", "nowpayments"].includes(
       env.PAYMENT_DEFAULT_PROVIDER || "",
     )
   )

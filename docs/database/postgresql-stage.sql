@@ -154,6 +154,14 @@ CREATE TABLE "stage_credit_spend" (
   "used_at" timestamptz NOT NULL
 );
 
+CREATE TABLE "stage_crypto_invoices" (
+  "reference" text NOT NULL,
+  "invoice" text NOT NULL,
+  "payment" text,
+  "state" text NOT NULL,
+  "updated_at" timestamptz NOT NULL
+);
+
 CREATE TABLE "stage_daily_metrics" (
   "day" date NOT NULL,
   "event_type" text NOT NULL,

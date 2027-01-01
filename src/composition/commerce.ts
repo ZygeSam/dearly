@@ -15,7 +15,13 @@ export {
 const primary = process.env.PAYMENT_DEFAULT_PROVIDER || "paystack";
 import { hostedProvider } from "@/modules/commerce/infrastructure/hosted";
 export { hostedEvent } from "@/modules/commerce/infrastructure/hosted";
+import { nowPayments } from "@/modules/commerce/infrastructure/nowpayments";
+export {
+  cryptoEvent,
+  refreshCrypto,
+} from "@/modules/commerce/infrastructure/nowpayments";
 const providers = {
+  nowpayments: nowPayments,
   stripe: hostedProvider("stripe"),
   bachs: hostedProvider("bachs"),
   paystack: paystackProvider,
@@ -27,6 +33,7 @@ function service(selected: string, source = catalogue) {
     paymentRouter(providers, selected, "paystack"),
     () => {
       const market = source.market();
+      if (selected === "nowpayments" && market?.currency !== "USD") return null;
       return selected === "flutterwave" && market?.currency !== "NGN"
         ? null
         : market;

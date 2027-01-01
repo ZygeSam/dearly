@@ -154,6 +154,14 @@ CREATE TABLE [stage_credit_spend] (
   [used_at] datetimeoffset(6) NOT NULL
 );
 
+CREATE TABLE [stage_crypto_invoices] (
+  [reference] nvarchar(max) NOT NULL,
+  [invoice] nvarchar(max) NOT NULL,
+  [payment] nvarchar(max),
+  [state] nvarchar(max) NOT NULL,
+  [updated_at] datetimeoffset(6) NOT NULL
+);
+
 CREATE TABLE [stage_daily_metrics] (
   [day] date NOT NULL,
   [event_type] nvarchar(max) NOT NULL,

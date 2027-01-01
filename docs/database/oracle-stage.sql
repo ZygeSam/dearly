@@ -154,6 +154,14 @@ CREATE TABLE "stage_credit_spend" (
   "used_at" timestamp(6) with time zone NOT NULL
 );
 
+CREATE TABLE "stage_crypto_invoices" (
+  "reference" clob,
+  "invoice" clob,
+  "payment" clob,
+  "state" clob,
+  "updated_at" timestamp(6) with time zone NOT NULL
+);
+
 CREATE TABLE "stage_daily_metrics" (
   "day" date NOT NULL,
   "event_type" clob,

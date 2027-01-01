@@ -334,7 +334,9 @@ export default function Pricing() {
           <p>
             No pass required. One letter costs 10 credits after any included
             letters. We ask before charging. Add-ons have individual prices. You
-            can revisit saved account letters. Resend an unchanged letter for free with a personal trial left, 10 or more credits, or an active pass.
+            can revisit saved account letters. Resend an unchanged letter for
+            free with a personal trial left, 10 or more credits, or an active
+            pass.
           </p>
           {data && (
             <CreditCalculator
@@ -440,7 +442,9 @@ export default function Pricing() {
             <select name="processor">
               {data?.processors.map((p) => (
                 <option key={p} value={p}>
-                  {p.charAt(0).toUpperCase() + p.slice(1)}
+                  {p === "nowpayments"
+                    ? "NOWPayments (crypto)"
+                    : p.charAt(0).toUpperCase() + p.slice(1)}
                 </option>
               ))}
             </select>
@@ -455,7 +459,7 @@ export default function Pricing() {
           </button>
           <small>
             {currency === "USD"
-              ? "One-time payment in USD. Card, Apple Pay or Google Pay where supported."
+              ? "One-time USD price. Available methods and network minimums depend on your provider."
               : "One-time payment in NGN."}{" "}
             No subscription lock-in or automatic charges.
           </small>

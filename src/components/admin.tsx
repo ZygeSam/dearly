@@ -215,6 +215,7 @@ export default function Admin({
     id: string,
     reference?: string,
     flutterwaveRefundId?: number,
+    cryptoPaymentId?: string,
   ) {
     setBusy(true);
     setNotice(action === "reconcile" ? "Verifying payment..." : "");
@@ -231,6 +232,7 @@ export default function Admin({
           id,
           ...(reference ? { reference } : {}),
           flutterwaveRefundId,
+          cryptoPaymentId,
         }),
       });
       if (!res.ok) {
@@ -246,7 +248,11 @@ export default function Admin({
         );
       } else if (action === "reconcile") {
         const result = await res.json();
-        setNotice("Payment verification: " + (result.status ?? "unconfirmed"));
+        setNotice(
+          "Payment verification: " +
+            (result.status ?? "unconfirmed") +
+            (result.cryptoState ? " (" + result.cryptoState + ")" : ""),
+        );
       }
       bump((v) => v + 1);
       await load(access);
@@ -647,6 +653,37 @@ export default function Admin({
                         units · {r.paystack_reference}
                       </small>
                     </div>
+                    {String(r.paystack_reference).startsWith(
+                      "dearly-nowpayments-",
+                    ) && (
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void action(
+                            "reconcile",
+                            String(r.id),
+                            String(r.paystack_reference),
+                            undefined,
+                            String(
+                              new FormData(e.currentTarget).get("paymentId"),
+                            ),
+                          );
+                        }}
+                      >
+                        <label>
+                          NOWPayments payment ID
+                          <input
+                            required
+                            name="paymentId"
+                            inputMode="numeric"
+                            pattern="[0-9]{1,32}"
+                          />
+                        </label>
+                        <button className="btn btn-secondary" disabled={busy}>
+                          Check crypto payment
+                        </button>
+                      </form>
+                    )}
                     {r.status === "paid" &&
                       String(r.paystack_reference).startsWith(
                         "dearly-flutterwave-",

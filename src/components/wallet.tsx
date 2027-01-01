@@ -256,7 +256,9 @@ export function Wallet({
                     <select name="processor">
                       {catalogue.processors.map((id) => (
                         <option key={id} value={id}>
-                          {id.charAt(0).toUpperCase() + id.slice(1)}
+                          {id === "nowpayments"
+                            ? "NOWPayments (crypto)"
+                            : id.charAt(0).toUpperCase() + id.slice(1)}
                         </option>
                       ))}
                     </select>

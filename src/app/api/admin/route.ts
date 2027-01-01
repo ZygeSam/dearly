@@ -6,7 +6,11 @@ import { operations, requireAdmin, adminOperations } from "@/composition/admin";
 import { riskAdmin } from "@/composition/safety";
 import { originGuard, json, rate } from "@/lib/security";
 import { z } from "zod";
-import { commerce, verifiedFlutterwaveRefund } from "@/composition/commerce";
+import {
+  commerce,
+  refreshCrypto,
+  verifiedFlutterwaveRefund,
+} from "@/composition/commerce";
 export const GET = api(async (req) => {
   await rate(req, "admin", 120);
   const id = await requireAdmin(req);
@@ -94,13 +98,20 @@ export const POST = api(async (req) => {
           action: z.literal("reconcile"),
           id: z.uuid(),
           reference: z.string().regex(paymentReference),
+          cryptoPaymentId: z
+            .string()
+            .regex(/^\d{1,32}$/)
+            .optional(),
           flutterwaveRefundId: z.number().int().positive().optional(),
         })
         .strict(),
     ])
     .parse(await json(req));
   if (data.action === "award") {
-    if (!internalCreditsEnabled() || process.env.PRICING_ADMIN_ENABLED !== "true")
+    if (
+      !internalCreditsEnabled() ||
+      process.env.PRICING_ADMIN_ENABLED !== "true"
+    )
       return reply({ error: "not_found" }, 404);
     return reply(await adminOperations.award(id, data));
   }
@@ -114,6 +125,11 @@ export const POST = api(async (req) => {
       id: data.id,
       reference: data.reference,
     });
+    if (data.cryptoPaymentId) {
+      const record = await refreshCrypto(data.reference, data.cryptoPaymentId);
+      const result = await commerce.verifyPurchase(data.reference, null);
+      return reply({ ...result, cryptoState: record.state });
+    }
     if (data.flutterwaveRefundId) {
       if (!data.reference.startsWith("dearly-flutterwave-"))
         return reply({ error: "verification_mismatch" }, 409);
