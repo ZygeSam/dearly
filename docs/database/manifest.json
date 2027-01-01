@@ -43,7 +43,9 @@
     "202701010041_support.sql",
     "202701010042_ambassador_terms.sql",
     "202701010043_payouts_and_checkout.sql",
-    "202701010044_payout_snapshot.sql"
+    "202701010044_payout_snapshot.sql",
+    "202701010045_usd_passes.sql",
+    "202701010046_us_pass_catalogue.sql"
   ],
   "columns": [
     {
@@ -6967,6 +6969,11 @@
       "source": "referral_payouts",
       "conname": "referral_payouts_status_check",
       "definition": "CHECK ((status = ANY (ARRAY['requested'::text, 'approved'::text, 'paid'::text, 'rejected'::text])))"
+    },
+    {
+      "source": "referral_payouts",
+      "conname": "usd_payout_floor",
+      "definition": "CHECK (((currency <> 'USD'::text) OR (amount_minor >= 500))) NOT VALID"
     },
     {
       "source": "referral_settings",

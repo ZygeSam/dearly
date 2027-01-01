@@ -201,8 +201,8 @@ export default function Landing() {
             "A guest link lasts three days. Once it expires, the reader cannot reopen the online letter. A copy saved beforehand stays on their device.",
           ],
           [
-            "How do credits work?",
-            "A letter costs 10 credits after your allowance runs out. Changing the opening costs nothing. Optional add-ons are priced separately.",
+            "Should I buy a pass or credits?",
+            "Choose a 1, 3 or 12-month pass for a monthly letter allowance. Pay once with no automatic renewal. For occasional letters, buy credits without a pass. Each letter costs 10 credits after any allowance runs out. Changing the opening costs nothing. Optional add-ons are priced separately.",
           ],
           [
             "Can several people sign one letter?",

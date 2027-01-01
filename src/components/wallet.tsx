@@ -135,8 +135,9 @@ export function Wallet({
         </Link>
       </header>
       <p>
-        One letter costs 10 credits. Available allowances are used first, then
-        promotional credits before purchased credits.
+        A pass includes monthly letters. You can also buy credits without a
+        pass. One letter costs 10 credits. Available allowances are used first,
+        then promotional credits before purchased credits.
       </p>
       {balance && (
         <p>

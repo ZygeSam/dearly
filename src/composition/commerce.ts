@@ -21,12 +21,12 @@ const providers = {
   paystack: paystackProvider,
   flutterwave: flutterwaveProvider,
 };
-function service(selected: string) {
+function service(selected: string, source = catalogue) {
   return createCommerceService(
     purchaseRepository,
     paymentRouter(providers, selected, "paystack"),
     () => {
-      const market = catalogue.market();
+      const market = source.market();
       return selected === "flutterwave" && market?.currency !== "NGN"
         ? null
         : market;
@@ -38,14 +38,15 @@ function service(selected: string) {
 }
 const services = new Map(Object.keys(providers).map((id) => [id, service(id)]));
 export const commerce = services.get(primary) ?? service(primary);
-export function processors() {
+export function processors(source = catalogue) {
   return [...services]
-    .filter(([, value]) => value.checkoutEnabled())
+    .filter(([id]) => service(id, source).checkoutEnabled())
     .map(([id]) => id)
     .sort((a, b) => Number(b === primary) - Number(a === primary));
 }
-export function checkoutService(id?: string) {
-  return id ? services.get(id) : commerce;
+export function checkoutService(id?: string, source = catalogue) {
+  const key = id || (services.has(primary) ? primary : "paystack");
+  return services.has(key) ? service(key, source) : undefined;
 }
 import { rpc } from "@/shared/infrastructure/database";
 type EventArgs = {

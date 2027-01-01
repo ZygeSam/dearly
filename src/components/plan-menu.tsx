@@ -12,6 +12,10 @@ export type CatalogueResponse = {
   processors: string[];
 };
 export function price(item: CatalogueItem) {
+  if (item.currency === "USD")
+    return (
+      "US$" + (item.amountMinor / 100).toFixed(item.amountMinor % 100 ? 2 : 0)
+    );
   const formatter = new Intl.NumberFormat("en-NG", {
     style: "currency",
     currency: item.currency,
@@ -52,7 +56,9 @@ export function PlanMenu({
             <strong>{planName(item)}</strong>
             {!!item.credits && (
               <small>
-                {Math.floor(item.credits / 10)} letters before extras
+                {Math.floor(item.credits / 10)}{" "}
+                {Math.floor(item.credits / 10) === 1 ? "letter" : "letters"}{" "}
+                before extras
               </small>
             )}
             <small>

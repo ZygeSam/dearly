@@ -8,3 +8,15 @@ export const catalogue = createCatalogueService(
   catalogueRepository,
   configuredMarket,
 );
+
+export function marketCatalogue(req: Request) {
+  const currency = new URL(req.url).searchParams.get("currency");
+  if (!configuredMarket() || !currency) return catalogue;
+  const selected =
+    currency === "USD"
+      ? { market: "US", currency }
+      : currency === "NGN"
+        ? { market: "NG", currency }
+        : null;
+  return createCatalogueService(catalogueRepository, () => selected);
+}

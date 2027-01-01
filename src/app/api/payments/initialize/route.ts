@@ -1,6 +1,6 @@
 import { creditPacks, quote } from "@/shared/domain/credit-quote";
 import { accessFor } from "@/composition/letters";
-import { catalogue } from "@/composition/catalogue";
+import { marketCatalogue } from "@/composition/catalogue";
 import {
   walletEnabled,
   letterPlansEnabled,
@@ -13,6 +13,7 @@ import { purchaseSchema } from "@/lib/contracts";
 import { DomainError } from "@/shared/domain/errors";
 import { checkoutService } from "@/composition/commerce";
 export const POST = api(async (req) => {
+  const catalogue = marketCatalogue(req);
   originGuard(req);
   const g = await creator(req);
   await rate(req, "payment-init", 20, g.owner);
@@ -20,7 +21,7 @@ export const POST = api(async (req) => {
   const risk = await checkRisk(req, "payment_init", g.owner, {
     email: input.email,
   });
-  const service = checkoutService(processor);
+  const service = checkoutService(processor, catalogue);
   if (!service?.checkoutEnabled())
     throw new DomainError("payments_not_configured");
   const items = await catalogue.list();

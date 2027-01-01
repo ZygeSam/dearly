@@ -52,3 +52,41 @@ test("quarterly is upfront, monthly nudge replaces the order and annual displays
     ),
   ).toBe(true);
 });
+
+test("USD one-time pass upgrades use the published quarterly order", async ({
+  page,
+}) => {
+  const offers = ["month", "quarter", "year"].map((term, i) => ({
+    code: "plan-standard-" + term,
+    priceVersionId: "usd" + i,
+    amountMinor: [500, 1350, 4800][i],
+    currency: "USD",
+    credits: 1,
+    template: "wax-seal",
+  }));
+  await page.route("**/api/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    return route.fulfill({
+      json:
+        path === "/api/account"
+          ? { enabled: true, signedIn: true, namespace: "account:synthetic" }
+          : path === "/api/catalogue"
+            ? {
+                items: [],
+                offers,
+                checkoutEnabled: true,
+                processors: ["stripe"],
+              }
+            : {},
+    });
+  });
+  await page.goto("/pricing");
+  await page.getByLabel("Currency").selectOption("USD");
+  await page.getByRole("button", { name: "1 Month", exact: true }).click();
+  await page.getByRole("button", { name: "Choose Standard" }).click();
+  const review = page.locator("#order-review");
+  await expect(review).toContainText("US$1.50");
+  await review.getByRole("button", { name: /Switch to 3-Month Pass/ }).click();
+  await expect(review).toContainText("Total due today US$13.50");
+  await expect(review).toContainText("No subscription lock-in");
+});

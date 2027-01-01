@@ -43,7 +43,6 @@ export default function Pricing() {
           status(u?.access);
           if (c.items[0]?.currency === "USD") {
             market("USD");
-            bill("year");
           }
         }
       })
@@ -55,6 +54,9 @@ export default function Pricing() {
       live = false;
     };
   }, []);
+  const hasPacks = data?.items.some(
+    (i) => i.currency === currency && !!i.credits,
+  );
   const guest = ns === "guest";
   const months = cycle === "year" ? 12 : cycle === "quarter" ? 3 : 1;
   const money = (n: number) =>
@@ -62,8 +64,10 @@ export default function Pricing() {
       style: "currency",
       currency,
       maximumFractionDigits: currency === "NGN" ? 0 : 2,
-      minimumFractionDigits: 0,
-    }).format(n);
+      minimumFractionDigits: currency === "USD" && !Number.isInteger(n) ? 2 : 0,
+    })
+      .format(n)
+      .replace(/^\$/, "US$");
   function offer(name: string, term: string) {
     return data?.offers?.find(
       (i) =>
@@ -76,14 +80,11 @@ export default function Pricing() {
     return i
       ? i.amountMinor / 100
       : term === "quarter"
-        ? p.NGN[2]
+        ? p[currency][2]
         : p[currency][term === "year" ? 1 : 0];
   }
   const selected = memberships.find((p) => attempt?.name === p.name);
-  const quarter =
-    selected && currency === "NGN"
-      ? offer(selected.name, "quarter")
-      : undefined;
+  const quarter = selected ? offer(selected.name, "quarter") : undefined;
   function button(item: CatalogueItem | undefined, name: string) {
     if (guest)
       return (
@@ -113,11 +114,7 @@ export default function Pricing() {
           );
         }}
       >
-        {name === "Basic"
-          ? "Start with Basic"
-          : name === "Premium"
-            ? "Go Premium"
-            : "Choose " + name}
+        {item.code.startsWith("plan-") ? "Choose " : "Review "} {name}
       </button>
     );
   }
@@ -129,7 +126,7 @@ export default function Pricing() {
     say("");
     try {
       const { checkoutUrl } = await request<{ checkoutUrl: string }>(
-        "/api/payments/initialize",
+        "/api/payments/initialize?currency=" + currency,
         "POST",
         {
           letterId: "wallet",
@@ -155,11 +152,16 @@ export default function Pricing() {
   }
   return (
     <main className="container legal plan-page" style={{ maxWidth: 1240 }}>
-      <span className="eyebrow">DEARLY / PLANS & CREDITS</span>
-      <h1>Give them a moment to keep.</h1>
+      <span className="eyebrow">DEARLY / PASSES & CREDITS</span>
+      <h1>How often do you write?</h1>
       <p>
-        Send two basic letters as a guest. Register for one fresh trial, then
-        choose a plan or buy credits when you need them.
+        <strong>Write regularly?</strong> Pay once for a pass. Your letters
+        refresh monthly. No automatic renewal.{" "}
+        {hasPacks && (
+          <a className="link-button" href="#pay-as-you-go">
+            Only need a letter or two? Buy credits
+          </a>
+        )}
       </p>
       {access?.purchased && (
         <Link className="link-button" href="/dashboard#wallet">
@@ -178,10 +180,22 @@ export default function Pricing() {
           <select
             disabled={busy}
             value={currency}
-            onChange={(e) => {
-              if (e.target.value === "USD" && cycle === "quarter") bill("year");
-              market(e.target.value as "NGN" | "USD");
+            onChange={async (e) => {
+              const next = e.target.value as "NGN" | "USD";
               save(undefined);
+              wait(true);
+              say("");
+              try {
+                const list = await request<CatalogueResponse>(
+                  "/api/catalogue?currency=" + next,
+                );
+                set(list);
+                market(next);
+              } catch {
+                say("Could not switch currency. Please try again.");
+              } finally {
+                wait(false);
+              }
             }}
           >
             <option>NGN</option>
@@ -190,37 +204,41 @@ export default function Pricing() {
         </label>
       </div>
       <div className={m.toggle} role="group" aria-label="Billing cycle">
-        {(["month", "quarter", "year"] as const)
-          .filter((c) => currency === "NGN" || c !== "quarter")
-          .map((c) => (
-            <button
-              key={c}
-              disabled={busy}
-              aria-pressed={cycle === c}
-              onClick={() => {
-                bill(c);
-                save(undefined);
-              }}
-            >
-              {c === "month"
+        {(["month", "quarter", "year"] as const).map((c) => (
+          <button
+            key={c}
+            disabled={busy}
+            aria-pressed={cycle === c}
+            onClick={() => {
+              bill(c);
+              save(undefined);
+            }}
+          >
+            {currency === "USD"
+              ? c === "month"
+                ? "1 Month"
+                : c === "quarter"
+                  ? "3 Months"
+                  : "12 Months"
+              : c === "month"
                 ? "Pay monthly"
                 : c === "quarter"
                   ? "Quarterly"
                   : "Annual"}
-              {currency === "NGN" && c !== "month" && (
-                <small>
-                  {c === "quarter" ? "Save 10%" : "Save 20% \u00b7 Best value"}
-                </small>
-              )}
-            </button>
-          ))}
+            {c !== "month" && (
+              <small>
+                {c === "quarter" ? "Save 10%" : "Save 20% \u00b7 Best value"}
+              </small>
+            )}
+          </button>
+        ))}
       </div>
       <div className={m.grid}>
         <article>
           <h2>Free</h2>
           <p>For your first letters</p>
           <div>
-            <strong>{money(0)}</strong> / month
+            <strong>{money(0)}</strong>
           </div>
           <small>No payment required</small>
           <ul>
@@ -240,7 +258,11 @@ export default function Pricing() {
           return (
             <article key={p.name}>
               {index !== 0 && (
-                <b>{index === 1 ? "Most Popular" : "Maximum Value"}</b>
+                <b>
+                  {index === 1
+                    ? "\u2b50 Most Popular"
+                    : "\u{1f48e} Maximum Value"}
+                </b>
               )}
               <h2>{p.name}</h2>
               <p>
@@ -257,12 +279,12 @@ export default function Pricing() {
               </div>
               <small>
                 {months === 1
-                  ? "Billed for one month. No automatic renewal."
+                  ? "One-time payment for 1 month. No automatic renewal."
                   : "Billed " +
                     money(total) +
-                    " upfront for " +
+                    (currency === "USD" ? " once for " : " upfront for ") +
                     months +
-                    " months."}
+                    " months. No automatic renewal."}
               </small>
               {saving > 0 && (
                 <b>
@@ -280,7 +302,10 @@ export default function Pricing() {
                 <li>Premium letter experiences</li>
                 <li>Creator dashboard and letter management</li>
                 <li>Shareable links without automatic expiry</li>
-                <li>Optional ambassador programme</li>
+                <li>
+                  Optional ambassador programme (earn 10%&ndash;20% referring
+                  friends)
+                </li>
               </ul>
               {!access?.plan && button(offer(p.name, cycle), p.name)}
             </article>
@@ -289,27 +314,32 @@ export default function Pricing() {
       </div>
       <p>
         Allowances refresh monthly. Each payment covers one term without
-        automatic renewal. Paid experiences cost extra.
+        automatic renewal. You don&apos;t need credits to use included letters.
       </p>
 
-      <h2 id="pay-as-you-go">Pay as you go</h2>
-      <p>
-        One letter costs 10 credits after your allowance. We ask before
-        charging. Add-ons have individual prices. You can revisit saved account
-        letters. Replacing a private link requires an active plan.
-      </p>
-      {data && (
-        <CreditCalculator
-          key={currency}
-          currency={currency}
-          items={data.items}
-          busy={busy}
-          onEdit={() => {
-            save(undefined);
-            say("");
-          }}
-          action={(i) => button(i, i.credits + " credits")}
-        />
+      {hasPacks && (
+        <>
+          <h2 id="pay-as-you-go">Pay as you go with credits</h2>
+          <p>
+            No pass required. One letter costs 10 credits after any included
+            letters. We ask before charging. Add-ons have individual prices. You
+            can revisit saved account letters. Replacing a private link requires
+            an active plan.
+          </p>
+          {data && (
+            <CreditCalculator
+              key={currency}
+              currency={currency}
+              items={data.items}
+              busy={busy}
+              onEdit={() => {
+                save(undefined);
+                say("");
+              }}
+              action={(i) => button(i, i.credits + " credits")}
+            />
+          )}
+        </>
       )}
       {attempt && (
         <form id="order-review" className="form-stack" onSubmit={buy}>
@@ -317,13 +347,19 @@ export default function Pricing() {
           {selected ? (
             <div className={m.review}>
               <p>
-                {selected.name} Plan (
-                {months === 1
-                  ? "Monthly"
-                  : months === 3
-                    ? "Quarterly"
-                    : "Annual"}
-                )
+                {selected.name} {months}-Month Pass
+                {currency === "NGN" && (
+                  <>
+                    {" "}
+                    (
+                    {months === 1
+                      ? "Monthly"
+                      : months === 3
+                        ? "Quarterly"
+                        : "Annual"}
+                    )
+                  </>
+                )}
               </p>
               <p>
                 {selected.letters} letters + {selected.extras} add-ons each
@@ -345,13 +381,14 @@ export default function Pricing() {
                 quarter.amountMinor < attempt.item.amountMinor * 3 && (
                   <>
                     <p>
-                      Switch to quarterly and save{" "}
+                      Upgrade to a 3-Month Pass and save{" "}
                       {money(
                         (attempt.item.amountMinor * 3 - quarter.amountMinor) /
                           100,
                       )}{" "}
                       over three months. Pay {price(quarter)} today, equivalent
-                      to {money(quarter.amountMinor / 300)} per month.
+                      to {money(quarter.amountMinor / 300)} per month. Letters
+                      refresh monthly. No recurring charges.
                     </p>
                     <button
                       type="button"
@@ -365,7 +402,9 @@ export default function Pricing() {
                         });
                       }}
                     >
-                      Switch to quarterly and save
+                      {currency === "USD"
+                        ? "Switch to 3-Month Pass & Save 10%"
+                        : "Switch to quarterly and save"}
                     </button>
                   </>
                 )}
@@ -399,6 +438,12 @@ export default function Pricing() {
           <button disabled={busy} className="btn btn-primary">
             Continue to checkout
           </button>
+          <small>
+            {currency === "USD"
+              ? "One-time payment in USD. Card, Apple Pay or Google Pay where supported."
+              : "One-time payment in NGN."}{" "}
+            No subscription lock-in or automatic charges.
+          </small>
         </form>
       )}
       {error && <p role="alert">{error}</p>}

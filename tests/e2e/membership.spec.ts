@@ -15,7 +15,12 @@ test("mobile pricing and experience selection, sharing and offline keepsake", as
     .getByRole("button", { name: /Annual/ })
     .click();
   await page.getByLabel("Currency").selectOption("USD");
-  await expect(page.getByText(/64 upfront for 12 months/)).toBeVisible();
+  await expect(page.getByText(/96 once for 12 months/)).toBeVisible();
+  await page.getByRole("button", { name: /^3 Months/ }).click();
+  for (const total of ["US$2.70", "US$13.50", "US$27"])
+    await expect(
+      page.getByText("Billed " + total + " once for 3 months"),
+    ).toBeVisible();
   await page.goto("/create?new=1");
   await expect(page.getByRole("searchbox")).toBeVisible();
   await expect(page.getByText(/Find an experience \(66\)/)).toBeVisible({

@@ -6,9 +6,10 @@ import {
   letterPlansEnabled,
 } from "@/shared/infrastructure/letter-plans";
 import { api, reply } from "@/lib/http";
-import { catalogue } from "@/composition/catalogue";
+import { marketCatalogue } from "@/composition/catalogue";
 import { processors } from "@/composition/commerce";
-export const GET = api(async () => {
+export const GET = api(async (req) => {
+  const catalogue = marketCatalogue(req);
   const list = await catalogue.list();
   return reply({
     ...(liveCheckoutReady() ? { live: true } : {}),
@@ -19,8 +20,8 @@ export const GET = api(async () => {
     items: list
       .filter((i) => !i.code.startsWith("plan-"))
       .filter((item) => letterPlansEnabled() || item.template !== "wax-seal"),
-    checkoutEnabled: processors().length > 0,
-    processors: processors(),
+    checkoutEnabled: processors(catalogue).length > 0,
+    processors: processors(catalogue),
     market: catalogue.market(),
   });
 });

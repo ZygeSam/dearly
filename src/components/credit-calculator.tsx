@@ -29,14 +29,11 @@ export function CreditCalculator({
     [count, setCount] = useState(String(base?.credits ?? 10)),
     [limit, setLimit] = useState(String((base?.amountMinor ?? 0) / 100)),
     [letters, setLetters] = useState("1"),
-    [extra, setExtra] = useState("0"),
-    [opening, setOpening] = useState(0);
+    [extra, setExtra] = useState("0");
   if (!base) return <p>Custom top-ups are unavailable in {currency}.</p>;
   const cap = budgetMinor(limit);
   const plan = mode === "Letters";
-  const qty = plan
-    ? Number(letters) * (10 + opening) + Number(extra)
-    : Number(count);
+  const qty = plan ? Number(letters) * 10 + Number(extra) : Number(count);
   const valid = plan
     ? /^[1-9]\d{0,2}$/.test(letters) && /^\d{1,4}$/.test(extra)
     : /^\d{1,4}$/.test(count);
@@ -104,23 +101,7 @@ export function CreditCalculator({
                   }}
                 />
               </label>
-              <label>
-                Experience per letter
-                <select
-                  value={opening}
-                  onChange={(e) => {
-                    setOpening(Number(e.target.value));
-                    onEdit();
-                  }}
-                >
-                  <option value={0}>Included opening</option>
-                  {[10, 15, 20].map((c) => (
-                    <option value={c} key={c}>
-                      {c} extra credits
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <small>All openings included. Each letter uses 10 credits.</small>
               <label>
                 Other add-ons (total credits)
                 <input
@@ -187,13 +168,12 @@ export function CreditCalculator({
                 <p>
                   {plan
                     ? letters +
-                      " letters at " +
-                      (10 + opening) +
-                      " credits each + " +
+                      (Number(letters) === 1 ? " letter" : " letters") +
+                      " at 10 credits each + " +
                       extra +
                       " for extras"
                     : Math.floor(result.credits / 10) +
-                      " basic " +
+                      " " +
                       (result.credits < 20 ? "letter" : "letters") +
                       (result.credits % 10
                         ? " + " + (result.credits % 10) + " credits left"
