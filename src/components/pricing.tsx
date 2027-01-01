@@ -231,7 +231,7 @@ export default function Pricing() {
             <li>No cash commissions</li>
           </ul>
           <Link className="btn btn-secondary" href="/create?new=1">
-            Write a free letter
+            Write a letter
           </Link>
         </article>
         {memberships.map((p, index) => {
