@@ -31,7 +31,8 @@ for (const width of [375, 1080, 1440]) {
     await menu.click();
     const dialog = page.getByRole("dialog", { name: "Site menu" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("link")).toHaveCount(8);
+    await expect(dialog.getByRole("link")).toHaveCount(9);
+    await expect(dialog.getByRole("link", { name: "Referrals" })).toBeVisible();
     await expect(
       dialog.getByRole("link", { name: "Help & feedback" }),
     ).toBeVisible();

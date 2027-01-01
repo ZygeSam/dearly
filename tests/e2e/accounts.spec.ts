@@ -317,7 +317,14 @@ test("password account entry points, verification and recovery use the new flow"
     route.fulfill({ json: { items: [], nextCursor: null } }),
   );
   await page.route("**/api/trials", async (route) =>
-    route.fulfill({ json: { limit: 1, used: 0, remaining: 1 } }),
+    route.fulfill({
+      json: {
+        limit: 3,
+        used: 0,
+        remaining: 3,
+        access: { plan: null, purchased: false },
+      },
+    }),
   );
   await page.route("**/api/account/password", async (route) => {
     const body = route.request().postDataJSON();
@@ -349,10 +356,12 @@ test("password account entry points, verification and recovery use the new flow"
     timeout: 45000,
   });
   await expect(
-    page.getByRole("heading", { name: "My letters." }),
+    page.getByRole("heading", { name: "Your next letter starts here." }),
   ).toBeVisible();
-  await page.goto("/dashboard#wallet");
-  await expect(page.getByText("1 of 1 member letter remaining")).toBeVisible();
+  await expect(page.getByText("3 of 3 free letters remaining.")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Referrals" }),
+  ).toBeVisible();
   expect(actions).toEqual(["register", "verify"]);
   signedIn = false;
   await page.goto("/account?intent=signin");
@@ -377,7 +386,7 @@ test("password account entry points, verification and recovery use the new flow"
     timeout: 45000,
   });
   await expect(
-    page.getByRole("heading", { name: "My letters." }),
+    page.getByRole("heading", { name: "Your next letter starts here." }),
   ).toBeVisible();
   expect(actions).toEqual([
     "register",
