@@ -14,6 +14,18 @@ it("requires every live deployment guard", () => {
     APP_BASE_URL: "https://example.org",
   };
   expect(livePaymentsReady(env)).toBe(true);
+  const legacy = {
+    ...env,
+    PAYSTACK_WEBHOOK_MODE: "legacy",
+    PAYSTACK_WEBHOOK_SECRET: undefined,
+  };
+  expect(livePaymentsReady(legacy)).toBe(true);
+  expect(livePaymentsReady({ ...env, PAYSTACK_WEBHOOK_MODE: "legacy" })).toBe(
+    false,
+  );
+  expect(
+    livePaymentsReady({ ...legacy, PAYSTACK_SECRET_KEY: "sk_test_fixture" }),
+  ).toBe(false);
   for (const key of Object.keys(env))
     expect(livePaymentsReady({ ...env, [key]: undefined })).toBe(false);
 });

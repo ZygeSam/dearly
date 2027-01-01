@@ -33,6 +33,12 @@ function service(selected: string, source = catalogue) {
     paymentRouter(providers, selected, "paystack"),
     () => {
       const market = source.market();
+      if (
+        selected === "paystack" &&
+        process.env.PAYSTACK_MODE === "live" &&
+        market?.currency !== "NGN"
+      )
+        return null;
       if (selected === "nowpayments" && market?.currency !== "USD") return null;
       return selected === "flutterwave" && market?.currency !== "NGN"
         ? null
