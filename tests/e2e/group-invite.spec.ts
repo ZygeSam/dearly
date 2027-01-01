@@ -211,3 +211,16 @@ test("organiser controls follow group status across reloads", async ({
   await expect(page.getByText(/Revoked permanently/)).toBeVisible();
   await expect(page.getByLabel("Group link")).toHaveCount(0);
 });
+
+test("the banner alone can be framed by Dearly", async ({ request }) => {
+  const banner = await request.get("/sponsor-frame?unit=mobile");
+  expect(banner.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+  expect(banner.headers()["content-security-policy"]).toContain(
+    "frame-ancestors 'self'",
+  );
+  const page = await request.get("/pricing");
+  expect(page.headers()["x-frame-options"]).toBe("DENY");
+  expect(page.headers()["content-security-policy"]).toContain(
+    "frame-ancestors 'none'",
+  );
+});

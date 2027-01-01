@@ -14,7 +14,7 @@ it.each([
   expect(response.headers.get("Content-Security-Policy")).not.toContain(
     "allow-same-origin",
   );
-  expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+  expect(response.headers.get("Referrer-Policy")).toBe("origin");
   const html = await response.text();
   expect(html).toContain(tag);
   expect(html).toContain('data-cfasync="false"');
